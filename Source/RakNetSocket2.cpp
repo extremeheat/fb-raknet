@@ -37,6 +37,11 @@ using namespace RakNet;
 #include <sys/types.h>
 #endif
 
+// HOTFIX fix missing header
+#if (defined(__GNUC__) || defined(__GCCXML__)) && !defined(__WIN32__)
+#include <netdb.h>
+#endif
+
 #ifdef TEST_NATIVE_CLIENT_ON_WINDOWS
 #else
 #define RAKNET_SOCKET_2_INLINE_FUNCTIONS

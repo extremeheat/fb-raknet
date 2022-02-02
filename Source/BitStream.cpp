@@ -384,8 +384,8 @@ void BitStream::WriteBits(const unsigned char *inByteArray, BitSize_t numberOfBi
       if (numberOfBitsToWrite < 8 && rightAlignedBits)  // rightAlignedBits means in the case of a partial byte, the
                                                         // bits are aligned from the right (bit 0) rather than the left
                                                         // (as in the normal internal representation)
-         dataByte <<= 8 - numberOfBitsToWrite;  // shift left to get the bits on the left, as in our
-                                                // internal representation
+         dataByte <<= 8 - numberOfBitsToWrite;          // shift left to get the bits on the left, as in our
+                                                        // internal representation
 
       // Writing to a new byte each time
       if (numberOfBitsUsedMod8 == 0)
