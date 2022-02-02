@@ -50,7 +50,9 @@ void NetworkIDObject::SetNetworkIDManager(NetworkIDManager *manager) {
 }
 
 NetworkIDManager *NetworkIDObject::GetNetworkIDManager(void) const { return networkIDManager; }
+
 NetworkID NetworkIDObject::GetNetworkID(void) { return networkID; }
+
 void NetworkIDObject::SetNetworkID(NetworkID id) {
    if (networkID == id) return;
 
@@ -67,4 +69,5 @@ void NetworkIDObject::SetNetworkID(NetworkID id) {
 }
 
 void NetworkIDObject::SetParent(void *_parent) { parent = _parent; }
+
 void *NetworkIDObject::GetParent(void) const { return parent; }

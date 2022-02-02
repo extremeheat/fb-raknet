@@ -32,6 +32,7 @@ void Rackspace::RemoveEventCallback(Rackspace2EventCallback *callback) {
 }
 
 void Rackspace::ClearEventCallbacks(void) { eventCallbacks.Clear(true, _FILE_AND_LINE_); }
+
 SystemAddress Rackspace::Authenticate(TCPInterface *_tcpInterface, const char *_authenticationURL,
                                       const char *_rackspaceCloudUsername,
                                       const char *_apiAccessKey) {
@@ -132,6 +133,7 @@ void Rackspace::AddOperation(RackspaceOperationType type, RakNet::RakString http
 }
 
 void Rackspace::ListServers(void) { AddOperation(RO_LIST_SERVERS, "GET", "servers", ""); }
+
 void Rackspace::ListServersWithDetails(void) {
    AddOperation(RO_LIST_SERVERS_WITH_DETAILS, "GET", "servers/detail", "");
 }
@@ -242,12 +244,14 @@ void Rackspace::RevertResizedServer(RakNet::RakString serverId) {
 }
 
 void Rackspace::ListFlavors(void) { AddOperation(RO_LIST_FLAVORS, "GET", "flavors", ""); }
+
 void Rackspace::GetFlavorDetails(RakNet::RakString flavorId) {
    AddOperation(RO_GET_FLAVOR_DETAILS, "GET", RakNet::RakString("flavors/%s", flavorId.C_String()),
                 "");
 }
 
 void Rackspace::ListImages(void) { AddOperation(RO_LIST_IMAGES, "GET", "images", ""); }
+
 void Rackspace::CreateImage(RakNet::RakString serverId, RakNet::RakString imageName) {
    RakNet::RakString xml(
        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"

@@ -26,6 +26,7 @@ using namespace RakNet;
 STATIC_FACTORY_DEFINITIONS(NatTypeDetectionClient, NatTypeDetectionClient);
 
 NatTypeDetectionClient::NatTypeDetectionClient() { c2 = 0; }
+
 NatTypeDetectionClient::~NatTypeDetectionClient() {
    if (c2 != 0) {
       RakNet::OP_DELETE(c2, _FILE_AND_LINE_);
@@ -154,7 +155,9 @@ void NatTypeDetectionClient::OnClosedConnection(const SystemAddress &systemAddre
 }
 
 void NatTypeDetectionClient::OnRakPeerShutdown(void) { Shutdown(); }
+
 void NatTypeDetectionClient::OnDetach(void) { Shutdown(); }
+
 void NatTypeDetectionClient::OnTestPortRestricted(Packet *packet) {
    RakNet::BitStream bsIn(packet->data, packet->length, false);
    bsIn.IgnoreBytes(sizeof(MessageID));

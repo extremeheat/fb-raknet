@@ -78,9 +78,13 @@ float frandomMT(unsigned int *state, unsigned int *&next, int &left);
 
 // Uses global vars
 void seedMT(unsigned int seed) { seedMT(seed, _state, _next, _left); }
+
 unsigned int reloadMT(void) { return reloadMT(_state, _next, _left); }
+
 unsigned int randomMT(void) { return randomMT(_state, _next, _left); }
+
 float frandomMT(void) { return frandomMT(_state, _next, _left); }
+
 void fillBufferMT(void *buffer, unsigned int bytes) {
    fillBufferMT(buffer, bytes, _state, _next, _left);
 }
@@ -207,7 +211,9 @@ float frandomMT(unsigned int *state, unsigned int *&next, int &left) {
 }
 
 RakNetRandom::RakNetRandom() { left = -1; }
+
 RakNetRandom::~RakNetRandom() {}
+
 void RakNetRandom::SeedMT(unsigned int seed) {
    printf("%i\n", seed);
    seedMT(seed, state, next, left);

@@ -47,7 +47,9 @@ int RakNet::RakString::RakStringComp(RakString const &key, RakString const &data
 }
 
 RakString::RakString() { sharedString = &emptyString; }
+
 RakString::RakString(RakString::SharedString *_sharedString) { sharedString = _sharedString; }
+
 RakString::RakString(char input) {
    char str[2];
    str[0] = input;
@@ -93,6 +95,7 @@ RakString::RakString(const RakString &rhs) {
 RakNet::RakString::RakString(std::string &string) { RakString(string.c_str()); }
 
 RakString::~RakString() { Free(); }
+
 RakString &RakString::operator=(const RakString &rhs) {
    Free();
    if (rhs.sharedString == &emptyString) return *this;
@@ -115,8 +118,11 @@ RakString &RakString::operator=(const char *str) {
 }
 
 RakString &RakString::operator=(char *str) { return operator=((const char *)str); }
+
 RakString &RakString::operator=(const unsigned char *str) { return operator=((const char *)str); }
+
 RakString &RakString::operator=(char unsigned *str) { return operator=((const char *)str); }
+
 RakString &RakString::operator=(const char c) {
    char buff[2];
    buff[0] = c;
@@ -173,8 +179,11 @@ RakString &RakString::operator+=(const char *str) {
 }
 
 RakString &RakString::operator+=(char *str) { return operator+=((const char *)str); }
+
 RakString &RakString::operator+=(const unsigned char *str) { return operator+=((const char *)str); }
+
 RakString &RakString::operator+=(unsigned char *str) { return operator+=((const char *)str); }
+
 RakString &RakString::operator+=(const char c) {
    char buff[2];
    buff[0] = c;
@@ -192,7 +201,9 @@ bool RakString::operator==(const RakString &rhs) const {
 }
 
 bool RakString::operator==(const char *str) const { return strcmp(sharedString->c_str, str) == 0; }
+
 bool RakString::operator==(char *str) const { return strcmp(sharedString->c_str, str) == 0; }
+
 bool RakString::operator<(const RakString &right) const {
    return strcmp(sharedString->c_str, right.C_String()) < 0;
 }
@@ -214,7 +225,9 @@ bool RakString::operator!=(const RakString &rhs) const {
 }
 
 bool RakString::operator!=(const char *str) const { return strcmp(sharedString->c_str, str) != 0; }
+
 bool RakString::operator!=(char *str) const { return strcmp(sharedString->c_str, str) != 0; }
+
 const RakNet::RakString operator+(const RakNet::RakString &lhs, const RakNet::RakString &rhs) {
    if (lhs.IsEmpty() && rhs.IsEmpty()) {
       return RakString(&RakString::emptyString);
@@ -310,6 +323,7 @@ void RakString::Set(const char *format, ...) {
 }
 
 bool RakString::IsEmpty(void) const { return sharedString == &emptyString; }
+
 size_t RakString::GetLength(void) const { return strlen(sharedString->c_str); }
 // http://porg.es/blog/counting-characters-in-utf-8-strings-is-faster
 int porges_strlen2(char *s) {
@@ -344,6 +358,7 @@ int porges_strlen2(char *s) {
 }
 
 size_t RakString::GetLengthUTF8(void) const { return porges_strlen2(sharedString->c_str); }
+
 void RakString::Replace(unsigned index, unsigned count, unsigned char c) {
    RakAssert(index + count < GetLength());
    Clone();
@@ -424,6 +439,7 @@ WCHAR *RakString::ToWideChar(void) {
 }
 
 void RakString::DeallocWideChar(WCHAR *w) { RakNet::OP_DELETE_ARRAY(w, __FILE__, __LINE__); }
+
 void RakString::FromWideChar(const wchar_t *source) {
    Clear();
    int bufSize = wcslen(source) * 4;
@@ -619,7 +635,9 @@ int RakString::StrICmp(const RakString &rhs) const {
 }
 
 void RakString::Printf(void) { RAKNET_DEBUG_PRINTF("%s", sharedString->c_str); }
+
 void RakString::FPrintf(FILE *fp) { fprintf(fp, "%s", sharedString->c_str); }
+
 bool RakString::IPAddressMatch(const char *IP) {
    unsigned characterIndex;
 
@@ -1007,6 +1025,7 @@ void RakString::FreeMemoryNoMutex(void) {
 }
 
 void RakString::Serialize(BitStream *bs) const { Serialize(sharedString->c_str, bs); }
+
 void RakString::Serialize(const char *str, BitStream *bs) {
    unsigned short l = (unsigned short)strlen(str);
    bs->Write(l);
@@ -1090,6 +1109,7 @@ const char *RakString::ToString(uint64_t i) {
 }
 
 void RakString::Clear(void) { Free(); }
+
 void RakString::Allocate(size_t len) {
    RakString::LockMutex();
    // sharedString = RakString::pool.Allocate( _FILE_AND_LINE_ );
@@ -1297,6 +1317,7 @@ unsigned char RakString::ToUpper(unsigned char c) {
 }
 
 void RakString::LockMutex(void) { GetPoolMutex().Lock(); }
+
 void RakString::UnlockMutex(void) { GetPoolMutex().Unlock(); }
 
 /*

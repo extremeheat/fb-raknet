@@ -34,7 +34,9 @@ enum NegotiationIdentifiers {
 };
 
 TwoWayAuthentication::NonceGenerator::NonceGenerator() { nextRequestId = 0; }
+
 TwoWayAuthentication::NonceGenerator::~NonceGenerator() { Clear(); }
+
 void TwoWayAuthentication::NonceGenerator::GetNonce(char nonce[TWO_WAY_AUTHENTICATION_NONCE_LENGTH],
                                                     unsigned short *requestId,
                                                     RakNet::AddressOrGUID remoteSystem) {
@@ -108,6 +110,7 @@ TwoWayAuthentication::TwoWayAuthentication() {
 }
 
 TwoWayAuthentication::~TwoWayAuthentication() { Clear(); }
+
 bool TwoWayAuthentication::AddPassword(RakNet::RakString identifier, RakNet::RakString password) {
    if (password.IsEmpty()) return false;
 
@@ -196,6 +199,7 @@ PluginReceiveResult TwoWayAuthentication::OnReceive(Packet *packet) {
 }
 
 void TwoWayAuthentication::OnRakPeerShutdown(void) { Clear(); }
+
 void TwoWayAuthentication::OnClosedConnection(const SystemAddress &systemAddress,
                                               RakNetGUID rakNetGUID,
                                               PI2_LostConnectionReason lostConnectionReason) {

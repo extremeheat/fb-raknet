@@ -124,8 +124,11 @@ CloudServer::CloudServer() {
 }
 
 CloudServer::~CloudServer() { Clear(); }
+
 void CloudServer::SetMaxUploadBytesPerClient(uint64_t bytes) { maxUploadBytesPerClient = bytes; }
+
 void CloudServer::SetMaxBytesPerDownload(uint64_t bytes) { maxBytesPerDowload = bytes; }
+
 void CloudServer::Update(void) {
    // Timeout getRequests
    RakNet::Time time = RakNet::Time();
@@ -923,6 +926,7 @@ void CloudServer::OnClosedConnection(const SystemAddress &systemAddress, RakNetG
 }
 
 void CloudServer::OnRakPeerShutdown(void) { Clear(); }
+
 void CloudServer::Clear(void) {
    unsigned int i, j;
    for (i = 0; i < dataRepository.Size(); i++) {

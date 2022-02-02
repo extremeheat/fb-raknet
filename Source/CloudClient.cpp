@@ -27,6 +27,7 @@ CloudClient::CloudClient() {
 }
 
 CloudClient::~CloudClient() {}
+
 void CloudClient::SetDefaultCallbacks(CloudAllocator *_allocator, CloudClientCallback *_callback) {
    callback = _callback;
    allocator = _allocator;

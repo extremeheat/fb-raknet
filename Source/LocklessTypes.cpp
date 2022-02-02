@@ -13,7 +13,9 @@
 using namespace RakNet;
 
 LocklessUint32_t::LocklessUint32_t() { value = 0; }
+
 LocklessUint32_t::LocklessUint32_t(uint32_t initial) { value = initial; }
+
 uint32_t LocklessUint32_t::Increment(void) {
 #ifdef _WIN32
    return (uint32_t)InterlockedIncrement(&value);

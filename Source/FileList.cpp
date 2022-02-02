@@ -106,7 +106,9 @@ void FLP_Printf::OnSendAborted(SystemAddress systemAddress) {
 }
 
 FileList::FileList() {}
+
 FileList::~FileList() { Clear(); }
+
 void FileList::AddFile(const char *filepath, const char *filename, FileListNodeContext context) {
    if (filepath == 0 || filename == 0) return;
 
@@ -723,6 +725,7 @@ void FileList::RemoveCallback(FileListProgress *cb) {
 }
 
 void FileList::ClearCallbacks(void) { fileListProgressCallbacks.Clear(true, _FILE_AND_LINE_); }
+
 void FileList::GetCallbacks(DataStructures::List<FileListProgress *> &callbacks) {
    callbacks = fileListProgressCallbacks;
 }

@@ -63,13 +63,17 @@ void RakNetSocket2Allocator::DeallocRNS2(RakNetSocket2 *s) {
 }
 
 RakNetSocket2::RakNetSocket2() { eventHandler = 0; }
+
 RakNetSocket2::~RakNetSocket2() {}
+
 void RakNetSocket2::SetRecvEventHandler(RNS2EventHandler *_eventHandler) {
    eventHandler = _eventHandler;
 }
 
 RNS2Type RakNetSocket2::GetSocketType(void) const { return socketType; }
+
 void RakNetSocket2::SetSocketType(RNS2Type t) { socketType = t; }
+
 bool RakNetSocket2::IsBerkleySocket(void) const {
    return socketType != RNS2T_CHROME && socketType != RNS2T_WINDOWS_STORE_8;
 }
@@ -115,6 +119,7 @@ unsigned int RakNetSocket2::GetUserConnectionSocketIndex(void) const {
 }
 
 void RakNetSocket2::SetUserConnectionSocketIndex(unsigned int i) { userConnectionSocketIndex = i; }
+
 RNS2EventHandler *RakNetSocket2::GetEventHandler(void) const { return eventHandler; }
 
 void RakNetSocket2::DomainNameToIP(const char *domainName, char ip[65]) {
@@ -258,6 +263,7 @@ void RNS2_NativeClient::GetMyIP(SystemAddress addresses[MAXIMUM_NUMBER_OF_INTERN
 }
 
 const NativeClientBindParameters *RNS2_NativeClient::GetBindings(void) const { return &binding; }
+
 void RNS2_NativeClient::Update(void) {
    // Don't send until bound
    if (bindState == BS_BOUND) {
@@ -361,6 +367,7 @@ unsigned RNS2_Berkley::RecvFromLoopInt(void) {
 }
 
 RNS2_Berkley::RNS2_Berkley() { rns2Socket = (RNS2Socket)INVALID_SOCKET; }
+
 RNS2_Berkley::~RNS2_Berkley() {
    if (rns2Socket != INVALID_SOCKET) {
       /*
@@ -382,6 +389,7 @@ int RNS2_Berkley::CreateRecvPollingThread(int threadPriority) {
 }
 
 void RNS2_Berkley::SignalStopRecvPollingThread(void) { endThreads = true; }
+
 void RNS2_Berkley::BlockOnStopRecvPollingThread(void) {
    endThreads = true;
 
@@ -403,12 +411,15 @@ void RNS2_Berkley::BlockOnStopRecvPollingThread(void) {
 }
 
 const RNS2_BerkleyBindParameters *RNS2_Berkley::GetBindings(void) const { return &binding; }
+
 RNS2Socket RNS2_Berkley::GetSocket(void) const { return rns2Socket; }
 // See RakNetSocket2_Berkley.cpp for WriteSharedIPV4, BindSharedIPV4And6 and other implementations
 
 #if defined(_WIN32)
 RNS2_Windows::RNS2_Windows() { slo = 0; }
+
 RNS2_Windows::~RNS2_Windows() {}
+
 RNS2BindResult RNS2_Windows::Bind(RNS2_BerkleyBindParameters *bindParameters, const char *file,
                                   unsigned int line) {
    RNS2BindResult bindResult = BindShared(bindParameters, file, line);
@@ -436,6 +447,7 @@ void RNS2_Windows::GetMyIP(SystemAddress addresses[MAXIMUM_NUMBER_OF_INTERNAL_ID
 }
 
 void RNS2_Windows::SetSocketLayerOverride(SocketLayerOverride *_slo) { slo = _slo; }
+
 SocketLayerOverride *RNS2_Windows::GetSocketLayerOverride(void) { return slo; }
 #else
 RNS2BindResult RNS2_Linux::Bind(RNS2_BerkleyBindParameters *bindParameters, const char *file,

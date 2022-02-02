@@ -85,7 +85,9 @@ RakNetCommandParser::RakNetCommandParser() {
 }
 
 RakNetCommandParser::~RakNetCommandParser() {}
+
 void RakNetCommandParser::SetRakPeerInterface(RakNet::RakPeerInterface *rakPeer) { peer = rakPeer; }
+
 bool RakNetCommandParser::OnCommand(const char *command, unsigned numParameters,
                                     char **parameterList, TransportInterface *transport,
                                     const SystemAddress &systemAddress,
@@ -241,6 +243,7 @@ bool RakNetCommandParser::OnCommand(const char *command, unsigned numParameters,
 }
 
 const char *RakNetCommandParser::GetName(void) const { return "RakNet"; }
+
 void RakNetCommandParser::SendHelp(TransportInterface *transport,
                                    const SystemAddress &systemAddress) {
    if (peer) {

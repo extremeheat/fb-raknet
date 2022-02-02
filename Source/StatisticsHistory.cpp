@@ -47,6 +47,7 @@ int TimeAndValueQueueCompDesc(StatisticsHistory::TimeAndValueQueue *const &key,
 }
 
 StatisticsHistory::TrackedObjectData::TrackedObjectData() {}
+
 StatisticsHistory::TrackedObjectData::TrackedObjectData(uint64_t _objectId, int _objectType,
                                                         void *_userData) {
    objectId = _objectId;
@@ -55,12 +56,15 @@ StatisticsHistory::TrackedObjectData::TrackedObjectData(uint64_t _objectId, int 
 }
 
 StatisticsHistory::StatisticsHistory() { timeToTrack = 30000; }
+
 StatisticsHistory::~StatisticsHistory() { Clear(); }
+
 void StatisticsHistory::SetDefaultTimeToTrack(Time defaultTimeToTrack) {
    timeToTrack = defaultTimeToTrack;
 }
 
 Time StatisticsHistory::GetDefaultTimeToTrack(void) const { return timeToTrack; }
+
 bool StatisticsHistory::AddObject(TrackedObjectData tod) {
    bool objectExists;
    unsigned int idx = objects.GetIndexFromKey(tod.objectId, &objectExists);
@@ -93,6 +97,7 @@ void StatisticsHistory::Clear(void) {
 }
 
 unsigned int StatisticsHistory::GetObjectCount(void) const { return objects.Size(); }
+
 StatisticsHistory::TrackedObjectData *StatisticsHistory::GetObjectAtIndex(
     unsigned int index) const {
    return &objects[index]->trackedObjectData;
@@ -265,18 +270,23 @@ void StatisticsHistory::GetUniqueKeyList(DataStructures::List<RakString> &keys) 
 }
 
 StatisticsHistory::TimeAndValueQueue::TimeAndValueQueue() { Clear(); }
+
 StatisticsHistory::TimeAndValueQueue::~TimeAndValueQueue() {}
+
 void StatisticsHistory::TimeAndValueQueue::SetTimeToTrackValues(Time t) { timeToTrackValues = t; }
+
 Time StatisticsHistory::TimeAndValueQueue::GetTimeToTrackValues(void) const {
    return timeToTrackValues;
 }
 
 SHValueType StatisticsHistory::TimeAndValueQueue::GetRecentSum(void) const { return recentSum; }
+
 SHValueType StatisticsHistory::TimeAndValueQueue::GetRecentSumOfSquares(void) const {
    return recentSumOfSquares;
 }
 
 SHValueType StatisticsHistory::TimeAndValueQueue::GetLongTermSum(void) const { return longTermSum; }
+
 SHValueType StatisticsHistory::TimeAndValueQueue::GetRecentAverage(void) const {
    if (values.Size() > 0)
       return recentSum / (SHValueType)values.Size();
@@ -650,6 +660,7 @@ StatisticsHistory::TimeAndValueQueue &StatisticsHistory::TimeAndValueQueue::oper
 }
 
 StatisticsHistory::TrackedObject::TrackedObject() {}
+
 StatisticsHistory::TrackedObject::~TrackedObject() {
    DataStructures::List<StatisticsHistory::TimeAndValueQueue *> itemList;
    DataStructures::List<RakString> keyList;
@@ -671,6 +682,7 @@ StatisticsHistoryPlugin::StatisticsHistoryPlugin() {
 }
 
 StatisticsHistoryPlugin::~StatisticsHistoryPlugin() {}
+
 void StatisticsHistoryPlugin::SetTrackConnections(bool _addNewConnections,
                                                   int _newConnectionsObjectType,
                                                   bool _removeLostConnections) {

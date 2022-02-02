@@ -31,8 +31,11 @@ static const int DEFAULT_UNRESPONSIVE_PING_TIME_COORDINATOR = 1000;
 STATIC_FACTORY_DEFINITIONS(UDPProxyClient, UDPProxyClient);
 
 UDPProxyClient::UDPProxyClient() { resultHandler = 0; }
+
 UDPProxyClient::~UDPProxyClient() { Clear(); }
+
 void UDPProxyClient::SetResultHandler(UDPProxyClientResultHandler *rh) { resultHandler = rh; }
+
 bool UDPProxyClient::RequestForwarding(SystemAddress proxyCoordinator, SystemAddress sourceAddress,
                                        RakNetGUID targetGuid, RakNet::TimeMS timeoutOnNoDataMS,
                                        RakNet::BitStream *serverSelectionBitstream) {
@@ -220,6 +223,7 @@ PluginReceiveResult UDPProxyClient::OnReceive(Packet *packet) {
 }
 
 void UDPProxyClient::OnRakPeerShutdown(void) { Clear(); }
+
 void UDPProxyClient::OnPingServers(Packet *packet) {
    RakNet::BitStream incomingBs(packet->data, packet->length, false);
    incomingBs.IgnoreBytes(2);

@@ -24,6 +24,7 @@ typedef uint32_t PTCPHeader;
 STATIC_FACTORY_DEFINITIONS(PacketizedTCP, PacketizedTCP);
 
 PacketizedTCP::PacketizedTCP() {}
+
 PacketizedTCP::~PacketizedTCP() { ClearAllConnections(); }
 
 void PacketizedTCP::Stop(void) {

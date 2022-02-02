@@ -45,6 +45,7 @@ FullyConnectedMesh2::FullyConnectedMesh2() {
 }
 
 FullyConnectedMesh2::~FullyConnectedMesh2() { Clear(); }
+
 RakNetGUID FullyConnectedMesh2::GetConnectedHost(void) const {
    if (ourFCMGuid == 0) return UNASSIGNED_RAKNET_GUID;
    return hostRakNetGuid;
@@ -94,6 +95,7 @@ bool FullyConnectedMesh2::IsConnectedHost(void) const {
 }
 
 void FullyConnectedMesh2::SetAutoparticipateConnections(bool b) { autoParticipateConnections = b; }
+
 void FullyConnectedMesh2::ResetHostCalculation(void) {
    hostRakNetGuid = UNASSIGNED_RAKNET_GUID;
    startupTime = RakNet::GetTimeUS();

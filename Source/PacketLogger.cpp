@@ -45,6 +45,7 @@ PacketLogger::PacketLogger() {
 }
 
 PacketLogger::~PacketLogger() {}
+
 void PacketLogger::FormatLine(char *into, const char *dir, const char *type,
                               unsigned int reliableMessageNumber, unsigned int frame,
                               unsigned char id, const BitSize_t bitLen, unsigned long long time,
@@ -210,7 +211,9 @@ void PacketLogger::OnInternalPacket(InternalPacket *internalPacket, unsigned fra
 }
 
 void PacketLogger::AddToLog(const char *str) { WriteLog(str); }
+
 void PacketLogger::WriteLog(const char *str) { RAKNET_DEBUG_PRINTF("%s\n", str); }
+
 void PacketLogger::WriteMiscellaneous(const char *type, const char *msg) {
    char str[1024];
    char str1[64];
@@ -227,7 +230,9 @@ void PacketLogger::WriteMiscellaneous(const char *type, const char *msg) {
 }
 
 void PacketLogger::SetPrintID(bool print) { printId = print; }
+
 void PacketLogger::SetPrintAcks(bool print) { printAcks = print; }
+
 const char *PacketLogger::BaseIDTOString(unsigned char Id) {
    if (Id >= ID_USER_PACKET_ENUM) return 0;
 

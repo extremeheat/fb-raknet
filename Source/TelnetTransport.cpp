@@ -272,6 +272,7 @@ SystemAddress TelnetTransport::HasLostConnection(void) {
 }
 
 CommandParserInterface *TelnetTransport::GetCommandParser(void) { return 0; }
+
 void TelnetTransport::SetSendSuffix(const char *suffix) {
    if (sendSuffix) {
       rakFree_Ex(sendSuffix, _FILE_AND_LINE_);

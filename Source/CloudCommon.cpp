@@ -37,6 +37,7 @@ unsigned char *CloudAllocator::AllocateRowData(uint32_t bytesNeededForData) {
 }
 
 void CloudAllocator::DeallocateRowData(void *data) { rakFree_Ex(data, _FILE_AND_LINE_); }
+
 void CloudKey::Serialize(bool writeToBitstream, BitStream *bitStream) {
    bitStream->Serialize(writeToBitstream, primaryKey);
    bitStream->Serialize(writeToBitstream, secondaryKey);

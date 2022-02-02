@@ -30,7 +30,9 @@ NetworkIDManager::NetworkIDManager() {
 }
 
 NetworkIDManager::~NetworkIDManager(void) {}
+
 void NetworkIDManager::Clear(void) { memset(networkIdHash, 0, sizeof(networkIdHash)); }
+
 NetworkIDObject *NetworkIDManager::GET_BASE_OBJECT_FROM_ID(NetworkID x) {
    unsigned int hashIndex = NetworkIDToHashIndex(x);
    NetworkIDObject *nio = networkIdHash[hashIndex];

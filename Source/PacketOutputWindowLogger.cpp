@@ -24,7 +24,9 @@
 using namespace RakNet;
 
 PacketOutputWindowLogger::PacketOutputWindowLogger() {}
+
 PacketOutputWindowLogger::~PacketOutputWindowLogger() {}
+
 void PacketOutputWindowLogger::WriteLog(const char *str) {
 #if defined(_WIN32)
 

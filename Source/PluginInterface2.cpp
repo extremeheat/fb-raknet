@@ -24,6 +24,7 @@ PluginInterface2::PluginInterface2() {
 }
 
 PluginInterface2::~PluginInterface2() {}
+
 void PluginInterface2::SendUnified(const RakNet::BitStream *bitStream, PacketPriority priority,
                                    PacketReliability reliability, char orderingChannel,
                                    const AddressOrGUID systemIdentifier, bool broadcast) {

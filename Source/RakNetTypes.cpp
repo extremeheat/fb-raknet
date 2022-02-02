@@ -135,7 +135,9 @@ bool SystemAddress::EqualsExcludingPort(const SystemAddress &right) const {
 }
 
 unsigned short SystemAddress::GetPort(void) const { return ntohs(address.addr4.sin_port); }
+
 unsigned short SystemAddress::GetPortNetworkOrder(void) const { return address.addr4.sin_port; }
+
 void SystemAddress::SetPortHostOrder(unsigned short s) {
    address.addr4.sin_port = htons(s);
    debugPort = s;
@@ -222,6 +224,7 @@ unsigned int SystemAddress::GetIPPROTO(void) const {
 }
 
 void SystemAddress::SetToLoopback(void) { SetToLoopback(GetIPVersion()); }
+
 void SystemAddress::SetToLoopback(unsigned char ipVersion) {
    if (ipVersion == 4) {
       FromString(IPV4_LOOPBACK, 0, ipVersion);
@@ -586,9 +589,13 @@ RakNetGUID::RakNetGUID() {
 }
 
 bool RakNetGUID::operator==(const RakNetGUID &right) const { return g == right.g; }
+
 bool RakNetGUID::operator!=(const RakNetGUID &right) const { return g != right.g; }
+
 bool RakNetGUID::operator>(const RakNetGUID &right) const { return g > right.g; }
+
 bool RakNetGUID::operator<(const RakNetGUID &right) const { return g < right.g; }
+
 const char *RakNetGUID::ToString(void) const {
    static unsigned char strIndex = 0;
    static char str[8][64];

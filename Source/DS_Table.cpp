@@ -45,6 +45,7 @@ Table::Cell::Cell() {
 }
 
 Table::Cell::~Cell() { Clear(); }
+
 Table::Cell &Table::Cell::operator=(const Table::Cell &input) {
    isEmpty = input.isEmpty;
    i = input.i;
@@ -78,6 +79,7 @@ void Table::Cell::Set(double input) {
 }
 
 void Table::Cell::Set(unsigned int input) { Set((int)input); }
+
 void Table::Cell::Set(int input) {
    Clear();
    i = (double)input;
@@ -200,7 +202,9 @@ void Table::Cell::Clear(void) {
 }
 
 Table::ColumnDescriptor::ColumnDescriptor() {}
+
 Table::ColumnDescriptor::~ColumnDescriptor() {}
+
 Table::ColumnDescriptor::ColumnDescriptor(const char cn[_TABLE_MAX_COLUMN_NAME_LENGTH],
                                           ColumnType ct) {
    columnType = ct;
@@ -227,7 +231,9 @@ void Table::Row::UpdateCell(unsigned columnIndex, int byteLength, const char *da
 }
 
 Table::Table() {}
+
 Table::~Table() { Clear(); }
+
 unsigned Table::AddColumn(const char columnName[_TABLE_MAX_COLUMN_NAME_LENGTH],
                           ColumnType columnType) {
    if (columnName[0] == 0) return (unsigned)-1;
@@ -285,7 +291,9 @@ Table::ColumnType Table::GetColumnType(unsigned index) const {
 }
 
 unsigned Table::GetColumnCount(void) const { return columns.Size(); }
+
 unsigned Table::GetRowCount(void) const { return rows.Size(); }
+
 Table::Row *Table::AddRow(unsigned rowId) {
    Row *newRow;
    newRow = RakNet::OP_NEW<Row>(_FILE_AND_LINE_);
@@ -478,7 +486,9 @@ void Table::GetCellValueByIndex(unsigned rowIndex, unsigned columnIndex, char *o
 }
 
 Table::FilterQuery::FilterQuery() { columnName[0] = 0; }
+
 Table::FilterQuery::~FilterQuery() {}
+
 Table::FilterQuery::FilterQuery(unsigned column, Cell *cell, FilterQueryType op) {
    columnIndex = column;
    cellValue = cell;
@@ -900,6 +910,7 @@ void Table::Clear(void) {
 }
 
 const List<Table::ColumnDescriptor> &Table::GetColumns(void) const { return columns; }
+
 const DataStructures::BPlusTree<unsigned, Table::Row *, _TABLE_BPLUS_TREE_ORDER> &Table::GetRows(
     void) const {
    return rows;

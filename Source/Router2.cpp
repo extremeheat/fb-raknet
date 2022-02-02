@@ -90,6 +90,7 @@ complete.
 #define MIN_MINIPUNCH_TIMEOUT 5000
 
 void Router2DebugInterface::ShowFailure(const char *message) { printf("%s", message); }
+
 void Router2DebugInterface::ShowDiagnostic(const char *message) { printf("%s", message); }
 
 enum Router2MessageIdentifiers {
@@ -99,6 +100,7 @@ enum Router2MessageIdentifiers {
    ID_ROUTER_2_INCREASE_TIMEOUT,
 };
 Router2::ConnnectRequest::ConnnectRequest() {}
+
 Router2::ConnnectRequest::~ConnnectRequest() {}
 
 STATIC_FACTORY_DEFINITIONS(Router2, Router2);
@@ -227,6 +229,7 @@ bool Router2::ConnectInternal(RakNetGUID endpointGuid, bool returnConnectionLost
 }
 
 void Router2::SetSocketFamily(unsigned short _socketFamily) { socketFamily = _socketFamily; }
+
 void Router2::EstablishRouting(RakNetGUID endpointGuid) {
    ConnectionState cs = rakPeerInterface->GetConnectionState(endpointGuid);
    if (cs != IS_DISCONNECTED && cs != IS_NOT_CONNECTED) {

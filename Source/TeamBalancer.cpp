@@ -36,6 +36,7 @@ TeamBalancer::TeamBalancer() {
 }
 
 TeamBalancer::~TeamBalancer() {}
+
 void TeamBalancer::SetTeamSizeLimit(TeamId team, unsigned short limit) {
    teamLimits.Replace(limit, 0, team, _FILE_AND_LINE_);
    if (teamLimits.Size() > teamMemberCounts.Size())

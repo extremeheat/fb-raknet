@@ -59,8 +59,11 @@ void *(*dlMallocDirectMMap)(size_t size) = RakNet::_DLMallocDirectMMap;
 int (*dlMallocMUnmap)(void *ptr, size_t size) = RakNet::_DLMallocMUnmap;
 
 void SetMalloc(void *(*userFunction)(size_t size)) { rakMalloc = userFunction; }
+
 void SetRealloc(void *(*userFunction)(void *p, size_t size)) { rakRealloc = userFunction; }
+
 void SetFree(void (*userFunction)(void *p)) { rakFree = userFunction; }
+
 void SetMalloc_Ex(void *(*userFunction)(size_t size, const char *file, unsigned int line)) {
    rakMalloc_Ex = userFunction;
 }
@@ -79,6 +82,7 @@ void SetNotifyOutOfMemory(void (*userFunction)(const char *file, const long line
 }
 
 void SetDLMallocMMap(void *(*userFunction)(size_t size)) { dlMallocMMap = userFunction; }
+
 void SetDLMallocDirectMMap(void *(*userFunction)(size_t size)) {
    dlMallocDirectMMap = userFunction;
 }
@@ -88,17 +92,25 @@ void SetDLMallocMUnmap(int (*userFunction)(void *ptr, size_t size)) {
 }
 
 void *(*GetMalloc())(size_t size) { return rakMalloc; }
+
 void *(*GetRealloc())(void *p, size_t size) { return rakRealloc; }
+
 void (*GetFree())(void *p) { return rakFree; }
+
 void *(*GetMalloc_Ex())(size_t size, const char *file, unsigned int line) { return rakMalloc_Ex; }
+
 void *(*GetRealloc_Ex())(void *p, size_t size, const char *file, unsigned int line) {
    return rakRealloc_Ex;
 }
 
 void (*GetFree_Ex())(void *p, const char *file, unsigned int line) { return rakFree_Ex; }
+
 void *(*GetDLMallocMMap())(size_t size) { return dlMallocMMap; }
+
 void *(*GetDLMallocDirectMMap())(size_t size) { return dlMallocDirectMMap; }
+
 int (*GetDLMallocMUnmap())(void *ptr, size_t size) { return dlMallocMUnmap; }
+
 void *RakNet::_RakMalloc(size_t size) { return malloc(size); }
 
 void *RakNet::_RakRealloc(void *p, size_t size) { return realloc(p, size); }
@@ -127,7 +139,9 @@ void RakNet::_RakFree_Ex(void *p, const char *file, unsigned int line) {
 }
 #ifdef _RAKNET_SUPPORT_DL_MALLOC
 void *RakNet::_DLMallocMMap(size_t size) { return RAK_MMAP_DEFAULT(size); }
+
 void *RakNet::_DLMallocDirectMMap(size_t size) { return RAK_DIRECT_MMAP_DEFAULT(size); }
+
 int RakNet::_DLMallocMUnmap(void *p, size_t size) { return RAK_MUNMAP_DEFAULT(p, size); }
 
 static mspace rakNetFixedHeapMSpace = 0;
@@ -221,6 +235,7 @@ void *_DLRealloc(void *p, size_t size) {
 }
 
 void _DLFree(void *p) { (void)p; }
+
 void *_DLMalloc_Ex(size_t size, const char *file, unsigned int line) {
    (void)size;
    (void)file;

@@ -23,7 +23,7 @@ for file in files:
         next_line = lines[linei + 1]
       except IndexError:
         continue
-      if line == '}' and len(next_line):
+      if (line == '}' or line.endswith('}')) and len(next_line):
         if next_line[0].isalpha():
           lines[linei] = lines[linei] + '\n'
 

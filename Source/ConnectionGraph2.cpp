@@ -34,7 +34,9 @@ int RakNet::ConnectionGraph2::SystemAddressAndGuidComp(const SystemAddressAndGui
 }
 
 ConnectionGraph2::ConnectionGraph2() { autoProcessNewConnections = true; }
+
 ConnectionGraph2::~ConnectionGraph2() {}
+
 bool ConnectionGraph2::GetConnectionListForRemoteSystem(RakNetGUID remoteSystemGuid,
                                                         SystemAddress *saOut, RakNetGUID *guidOut,
                                                         unsigned int *outLength) {
@@ -162,6 +164,7 @@ void ConnectionGraph2::OnClosedConnection(const SystemAddress &systemAddress, Ra
 }
 
 void ConnectionGraph2::SetAutoProcessNewConnections(bool b) { autoProcessNewConnections = b; }
+
 bool ConnectionGraph2::GetAutoProcessNewConnections(void) const {
    return autoProcessNewConnections;
 }

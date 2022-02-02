@@ -67,6 +67,7 @@ RakNet::TimeUS NormalizeTime(RakNet::TimeUS timeIn) {
 }
 #endif  // #if defined(GET_TIME_SPIKE_LIMIT) && GET_TIME_SPIKE_LIMIT>0
 RakNet::Time RakNet::GetTime(void) { return (RakNet::Time)(GetTimeUS() / 1000); }
+
 RakNet::TimeMS RakNet::GetTimeMS(void) { return (RakNet::TimeMS)(GetTimeUS() / 1000); }
 
 #if defined(_WIN32)

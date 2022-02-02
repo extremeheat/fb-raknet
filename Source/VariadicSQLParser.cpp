@@ -34,6 +34,7 @@ unsigned int GetTypeMappingIndex(char c) {
 }
 
 const char *VariadicSQLParser::GetTypeMappingAtIndex(int i) { return typeMappings[i].type; }
+
 void VariadicSQLParser::GetTypeMappingIndices(const char *format,
                                               DataStructures::List<IndexAndType> &indices) {
    bool previousCharWasPercentSign;

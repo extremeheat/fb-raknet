@@ -99,7 +99,9 @@ void UDPForwarder::SetMaxForwardEntries(unsigned short maxEntries) {
 }
 
 int UDPForwarder::GetMaxForwardEntries(void) const { return maxForwardEntries; }
+
 int UDPForwarder::GetUsedForwardEntries(void) const { return (int)forwardListNotUpdated.Size(); }
+
 UDPForwarderResult UDPForwarder::StartForwarding(SystemAddress source, SystemAddress destination,
                                                  RakNet::TimeMS timeoutOnNoDataMS,
                                                  const char *forceHostAddress,

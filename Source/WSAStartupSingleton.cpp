@@ -22,7 +22,9 @@
 int WSAStartupSingleton::refCount = 0;
 
 WSAStartupSingleton::WSAStartupSingleton() {}
+
 WSAStartupSingleton::~WSAStartupSingleton() {}
+
 void WSAStartupSingleton::AddRef(void) {
 #if defined(_WIN32) && !defined(WINDOWS_STORE_RT)
 

@@ -28,7 +28,9 @@ using namespace RakNet;
 STATIC_FACTORY_DEFINITIONS(NatTypeDetectionServer, NatTypeDetectionServer);
 
 NatTypeDetectionServer::NatTypeDetectionServer() { s1p2 = s2p3 = s3p4 = s4p5 = 0; }
+
 NatTypeDetectionServer::~NatTypeDetectionServer() { Shutdown(); }
+
 void NatTypeDetectionServer::Startup(const char *nonRakNetIP2, const char *nonRakNetIP3,
                                      const char *nonRakNetIP4
 #ifdef __native_client__

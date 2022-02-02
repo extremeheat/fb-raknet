@@ -30,7 +30,9 @@ using namespace RakNet;
 STATIC_FACTORY_DEFINITIONS(RakNetTransport2, RakNetTransport2);
 
 RakNetTransport2::RakNetTransport2() {}
+
 RakNetTransport2::~RakNetTransport2() { Stop(); }
+
 bool RakNetTransport2::Start(unsigned short port, bool serverMode) {
    (void)port;
    (void)serverMode;

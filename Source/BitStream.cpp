@@ -207,6 +207,7 @@ void BitStream::Write(BitStream &bitStream, BitSize_t numberOfBits) {
 }
 
 void BitStream::Write(BitStream &bitStream) { Write(&bitStream); }
+
 bool BitStream::Read(BitStream *bitStream, BitSize_t numberOfBits) {
    if (GetNumberOfUnreadBits() < numberOfBits) return false;
    bitStream->Write(this, numberOfBits);
@@ -656,6 +657,7 @@ void BitStream::AddBitsAndReallocate(const BitSize_t numberOfBitsToWrite) {
 }
 
 BitSize_t BitStream::GetNumberOfBitsAllocated(void) const { return numberOfBitsAllocated; }
+
 void BitStream::PadWithZeroToByteLength(unsigned int bytes) {
    if (GetNumberOfBytesUsed() < bytes) {
       AlignWriteToByteBoundary();
@@ -692,6 +694,7 @@ int nlz10b(unsigned x) {
 }
 */
 int BitStream::NumberOfLeadingZeroes(int8_t x) { return NumberOfLeadingZeroes((uint8_t)x); }
+
 int BitStream::NumberOfLeadingZeroes(uint8_t x) {
    uint8_t y;
    int n;
@@ -713,6 +716,7 @@ int BitStream::NumberOfLeadingZeroes(uint8_t x) {
 }
 
 int BitStream::NumberOfLeadingZeroes(int16_t x) { return NumberOfLeadingZeroes((uint16_t)x); }
+
 int BitStream::NumberOfLeadingZeroes(uint16_t x) {
    uint16_t y;
    int n;
@@ -739,6 +743,7 @@ int BitStream::NumberOfLeadingZeroes(uint16_t x) {
 }
 
 int BitStream::NumberOfLeadingZeroes(int32_t x) { return NumberOfLeadingZeroes((uint32_t)x); }
+
 int BitStream::NumberOfLeadingZeroes(uint32_t x) {
    uint32_t y;
    int n;
@@ -770,6 +775,7 @@ int BitStream::NumberOfLeadingZeroes(uint32_t x) {
 }
 
 int BitStream::NumberOfLeadingZeroes(int64_t x) { return NumberOfLeadingZeroes((uint64_t)x); }
+
 int BitStream::NumberOfLeadingZeroes(uint64_t x) {
    uint64_t y;
    int n;
@@ -807,6 +813,7 @@ int BitStream::NumberOfLeadingZeroes(uint64_t x) {
 
 // Should hit if reads didn't match writes
 void BitStream::AssertStreamEmpty(void) { RakAssert(readOffset == numberOfBitsUsed); }
+
 void BitStream::PrintBits(char *out) const {
    if (numberOfBitsUsed <= 0) {
       strcpy(out, "No bits\n");
@@ -969,6 +976,7 @@ void BitStream::ReverseBytesInPlace(unsigned char *inOutData, const unsigned int
 }
 
 bool BitStream::Read(char *varString) { return RakString::Deserialize(varString, this); }
+
 bool BitStream::Read(unsigned char *varString) {
    return RakString::Deserialize((char *)varString, this);
 }

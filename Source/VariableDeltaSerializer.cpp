@@ -13,6 +13,7 @@
 using namespace RakNet;
 
 VariableDeltaSerializer::VariableDeltaSerializer() { didComparisonThisTick = false; }
+
 VariableDeltaSerializer::~VariableDeltaSerializer() { RemoveRemoteSystemVariableHistory(); }
 
 VariableDeltaSerializer::SerializationContext::SerializationContext() {

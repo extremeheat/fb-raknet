@@ -74,7 +74,9 @@ int UDPProxyCoordinator::ForwardingRequestComp(const SenderAndTargetAddress &key
 STATIC_FACTORY_DEFINITIONS(UDPProxyCoordinator, UDPProxyCoordinator);
 
 UDPProxyCoordinator::UDPProxyCoordinator() {}
+
 UDPProxyCoordinator::~UDPProxyCoordinator() { Clear(); }
+
 void UDPProxyCoordinator::SetRemoteLoginPassword(RakNet::RakString password) {
    remoteLoginPassword = password;
 }

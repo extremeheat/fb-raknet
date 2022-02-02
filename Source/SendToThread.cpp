@@ -41,7 +41,9 @@ SendToThread::SendToThreadBlock *SendToWorkerThread(SendToThread::SendToThreadBl
 }
 
 SendToThread::SendToThread() {}
+
 SendToThread::~SendToThread() {}
+
 void SendToThread::AddRef(void) {
    if (++refCount == 1) {
       threadPool.StartThreads(1, 0);

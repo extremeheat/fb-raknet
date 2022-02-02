@@ -466,6 +466,7 @@ void RPC4::InvokeSignal(DataStructures::HashIndex functionIndex,
 }
 
 void RPC4::InterruptSignal(void) { interruptSignal = true; }
+
 void RPC4::OnAttach(void) {
    unsigned int i;
    for (i = 0; i < globalRegistrationIndex; i++) {

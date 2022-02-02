@@ -39,7 +39,9 @@ int RakNet::FilterSetComp(const int &key, FilterSet *const &data) {
 STATIC_FACTORY_DEFINITIONS(MessageFilter, MessageFilter);
 
 MessageFilter::MessageFilter() { whenLastTimeoutCheck = RakNet::GetTime(); }
+
 MessageFilter::~MessageFilter() { Clear(); }
+
 void MessageFilter::SetAutoAddNewConnectionsToFilter(int filterSetID) {
    autoAddNewConnectionsToFilter = filterSetID;
 }
@@ -164,7 +166,9 @@ unsigned MessageFilter::GetSystemCount(int filterSetID) const {
 }
 
 unsigned MessageFilter::GetFilterSetCount(void) const { return filterList.Size(); }
+
 int MessageFilter::GetFilterSetIDByIndex(unsigned index) { return filterList[index]->filterSetID; }
+
 void MessageFilter::DeleteFilterSet(int filterSetID) {
    FilterSet *filterSet;
    bool objectExists;

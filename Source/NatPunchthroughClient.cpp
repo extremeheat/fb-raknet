@@ -994,8 +994,11 @@ void NatPunchthroughClient::SendPunchthrough(RakNetGUID destination,
 }
 
 void NatPunchthroughClient::OnAttach(void) { Clear(); }
+
 void NatPunchthroughClient::OnDetach(void) { Clear(); }
+
 void NatPunchthroughClient::OnRakPeerShutdown(void) { Clear(); }
+
 void NatPunchthroughClient::Clear(void) {
    OnReadyForNextPunchthrough();
 
@@ -1014,6 +1017,7 @@ void NatPunchthroughClient::Clear(void) {
 }
 
 PunchthroughConfiguration *NatPunchthroughClient::GetPunchthroughConfiguration(void) { return &pc; }
+
 void NatPunchthroughClient::OnReadyForNextPunchthrough(void) {
    if (rakPeerInterface == 0) return;
 

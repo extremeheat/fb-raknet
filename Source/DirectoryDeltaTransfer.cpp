@@ -195,6 +195,7 @@ void DirectoryDeltaTransfer::GenerateHashes(FileList &localFiles, const char *ou
 }
 
 void DirectoryDeltaTransfer::ClearUploads(void) { availableUploads->Clear(); }
+
 void DirectoryDeltaTransfer::OnDownloadRequest(Packet *packet) {
    char subdir[256];
    char remoteSubdir[256];

@@ -63,6 +63,7 @@ bool HTTPConnection::HasBadResponse(int *code, RakNet::RakString *data) {
 }
 
 void HTTPConnection::CloseConnection() { connectionState = CS_DISCONNECTING; }
+
 void HTTPConnection::Update(void) {
    SystemAddress sa;
    sa = tcp->HasCompletedConnectionAttempt();
@@ -158,6 +159,7 @@ void HTTPConnection::Update(void) {
 }
 
 bool HTTPConnection::HasRead(void) const { return results.IsEmpty() == false; }
+
 RakString HTTPConnection::Read(void) {
    if (results.IsEmpty()) return RakString();
 
@@ -172,6 +174,7 @@ RakString HTTPConnection::Read(void) {
 }
 
 SystemAddress HTTPConnection::GetServerAddress(void) const { return server; }
+
 void HTTPConnection::ProcessTCPPacket(Packet *packet) {
    RakAssert(packet);
 

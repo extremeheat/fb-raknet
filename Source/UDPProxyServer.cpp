@@ -27,8 +27,11 @@ UDPProxyServer::UDPProxyServer() {
 }
 
 UDPProxyServer::~UDPProxyServer() {}
+
 void UDPProxyServer::SetSocketFamily(unsigned short _socketFamily) { socketFamily = _socketFamily; }
+
 void UDPProxyServer::SetResultHandler(UDPProxyServerResultHandler *rh) { resultHandler = rh; }
+
 bool UDPProxyServer::LoginToCoordinator(RakNet::RakString password,
                                         SystemAddress coordinatorAddress) {
    unsigned int insertionIndex;
@@ -48,7 +51,9 @@ bool UDPProxyServer::LoginToCoordinator(RakNet::RakString password,
 }
 
 void UDPProxyServer::SetServerPublicIP(RakString ip) { serverPublicIp = ip; }
+
 void UDPProxyServer::Update(void) {}
+
 PluginReceiveResult UDPProxyServer::OnReceive(Packet *packet) {
    // Make sure incoming messages from from UDPProxyCoordinator
 
@@ -113,6 +118,7 @@ void UDPProxyServer::OnClosedConnection(const SystemAddress &systemAddress, RakN
 }
 
 void UDPProxyServer::OnRakPeerStartup(void) { udpForwarder.Startup(); }
+
 void UDPProxyServer::OnRakPeerShutdown(void) {
    udpForwarder.Shutdown();
    loggingInCoordinators.Clear(true, _FILE_AND_LINE_);
@@ -124,6 +130,7 @@ void UDPProxyServer::OnAttach(void) {
 }
 
 void UDPProxyServer::OnDetach(void) { OnRakPeerShutdown(); }
+
 void UDPProxyServer::OnForwardingRequestFromCoordinatorToServer(Packet *packet) {
    SystemAddress sourceAddress, targetAddress;
    RakNet::BitStream incomingBs(packet->data, packet->length, false);

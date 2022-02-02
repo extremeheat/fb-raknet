@@ -37,6 +37,7 @@ LogCommandParser::LogCommandParser() {
 }
 
 LogCommandParser::~LogCommandParser() {}
+
 bool LogCommandParser::OnCommand(const char *command, unsigned numParameters, char **parameterList,
                                  TransportInterface *transport, const SystemAddress &systemAddress,
                                  const char *originalString) {
@@ -80,6 +81,7 @@ bool LogCommandParser::OnCommand(const char *command, unsigned numParameters, ch
 }
 
 const char *LogCommandParser::GetName(void) const { return "Logger"; }
+
 void LogCommandParser::SendHelp(TransportInterface *transport, const SystemAddress &systemAddress) {
    transport->Send(systemAddress,
                    "The logger will accept user log data via the Log(...) function.\r\n");

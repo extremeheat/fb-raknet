@@ -552,6 +552,7 @@ void TCPInterface::PushBackPacket(Packet *packet, bool pushAtHead) {
 }
 
 bool TCPInterface::WasStarted(void) const { return threadRunning.GetValue() > 0; }
+
 SystemAddress TCPInterface::HasCompletedConnectionAttempt(void) {
    SystemAddress sysAddr = UNASSIGNED_SYSTEM_ADDRESS;
    completedConnectionAttemptMutex.Lock();

@@ -16,6 +16,7 @@
 using namespace RakNet;
 
 PacketFileLogger::PacketFileLogger() { packetLogFile = 0; }
+
 PacketFileLogger::~PacketFileLogger() {
    if (packetLogFile) {
       fflush(packetLogFile);

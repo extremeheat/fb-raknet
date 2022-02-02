@@ -231,6 +231,7 @@ ReadyEventSystemStatus ReadyEvent::GetReadyStatus(int eventId, RakNetGUID guid) 
 }
 
 void ReadyEvent::SetSendChannel(unsigned char newChannel) { channel = newChannel; }
+
 PluginReceiveResult ReadyEvent::OnReceive(Packet *packet) {
    unsigned char packetIdentifier;
    packetIdentifier = (unsigned char)packet->data[0];

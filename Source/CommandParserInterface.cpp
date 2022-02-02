@@ -44,6 +44,7 @@ int RakNet::RegisteredCommandComp(const char *const &key, const RegisteredComman
 }
 
 CommandParserInterface::CommandParserInterface() {}
+
 CommandParserInterface::~CommandParserInterface() {}
 
 void CommandParserInterface::ParseConsoleString(char *str, const char delineator,
@@ -117,6 +118,7 @@ bool CommandParserInterface::GetRegisteredCommand(const char *command, Registere
 }
 
 void CommandParserInterface::OnTransportChange(TransportInterface *transport) { (void)transport; }
+
 void CommandParserInterface::OnNewIncomingConnection(const SystemAddress &systemAddress,
                                                      TransportInterface *transport) {
    (void)systemAddress;

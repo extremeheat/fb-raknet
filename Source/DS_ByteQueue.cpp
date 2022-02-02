@@ -22,6 +22,7 @@ ByteQueue::ByteQueue() {
 }
 
 ByteQueue::~ByteQueue() { Clear(_FILE_AND_LINE_); }
+
 void ByteQueue::WriteBytes(const char *in, unsigned length, const char *file, unsigned int line) {
    unsigned bytesWritten;
    bytesWritten = GetBytesWritten();

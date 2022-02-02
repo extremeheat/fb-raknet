@@ -19,7 +19,9 @@ using namespace RakNet;
 STATIC_FACTORY_DEFINITIONS(HTTPConnection2, HTTPConnection2);
 
 HTTPConnection2::HTTPConnection2() {}
+
 HTTPConnection2::~HTTPConnection2() {}
+
 bool HTTPConnection2::TransmitRequest(const char *stringToTransmit, const char *host,
                                       unsigned short port, bool useSSL, int ipVersion,
                                       SystemAddress useAddress, void *userData) {
@@ -118,6 +120,7 @@ bool HTTPConnection2::IsBusy(void) const {
 }
 
 bool HTTPConnection2::HasResponse(void) const { return completedRequests.Size() > 0; }
+
 int ReadChunkSize(char *txtStart, char **txtEnd) {
    // 	char lengthStr[32];
    // 	memset(lengthStr, 0, 32);

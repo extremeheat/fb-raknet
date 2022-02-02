@@ -15,6 +15,7 @@
 #include <math.h>
 
 GridSectorizer::GridSectorizer() { grid = 0; }
+
 GridSectorizer::~GridSectorizer() {
    if (grid) RakNet::OP_DELETE_ARRAY(grid, _FILE_AND_LINE_);
 }

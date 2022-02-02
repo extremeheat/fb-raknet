@@ -68,14 +68,19 @@ static FILE *fp = 0;
 //#define LOG_TRIVIAL_NOTIFICATIONS
 
 BPSTracker::TimeAndValue2::TimeAndValue2() {}
+
 BPSTracker::TimeAndValue2::~TimeAndValue2() {}
+
 BPSTracker::TimeAndValue2::TimeAndValue2(RakNet::TimeUS t, uint64_t v1) : value1(v1), time(t) {}
 // BPSTracker::TimeAndValue2::TimeAndValue2(RakNet::TimeUS t, uint64_t v1, uint64_t v2) : time(t),
 // value1(v1), value2(v2) {}
+
 BPSTracker::BPSTracker() { Reset(_FILE_AND_LINE_); }
+
 BPSTracker::~BPSTracker() {}
 // void BPSTracker::Reset(const char *file, unsigned int line) {total1=total2=lastSec1=lastSec2=0;
 // dataQueue.Clear(file,line);}
+
 void BPSTracker::Reset(const char *file, unsigned int line) {
    total1 = lastSec1 = 0;
    dataQueue.Clear(file, line);
@@ -85,6 +90,7 @@ void BPSTracker::Reset(const char *file, unsigned int line) {
 // lastSec1+=value1;  total2+=value2; lastSec2+=value2;} uint64_t BPSTracker::GetBPS2(RakNetTimeUS
 // time) {ClearExpired2(time); return lastSec2;} void BPSTracker::GetBPS1And2(RakNetTimeUS time,
 // uint64_t &out1, uint64_t &out2) {ClearExpired2(time); out1=lastSec1; out2=lastSec2;}
+
 uint64_t BPSTracker::GetTotal1(void) const { return total1; }
 // uint64_t BPSTracker::GetTotal2(void) const {return total2;}
 
@@ -100,6 +106,7 @@ uint64_t BPSTracker::GetTotal1(void) const { return total1; }
 // 		dataQueue.Pop();
 // 	}
 // }
+
 void BPSTracker::ClearExpired1(RakNet::TimeUS time) {
    while (dataQueue.IsEmpty() == false &&
 #if CC_TIME_TYPE_BYTES == 8

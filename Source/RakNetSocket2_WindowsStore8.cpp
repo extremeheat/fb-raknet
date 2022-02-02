@@ -233,6 +233,7 @@ void ListenerContext::OnMessage(
 }
 
 void ListenerContext::EchoMessage(DatagramSocketMessageReceivedEventArgs ^ eventArguments) {}
+
 RakNet::DataStructures::List<RNS2_WindowsStore8 *> RNS2_WindowsStore8::rns2List;
 SimpleMutex RNS2_WindowsStore8::rns2ListMutex;
 RNS2_WindowsStore8::RNS2_WindowsStore8() {

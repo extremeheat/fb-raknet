@@ -25,6 +25,7 @@ RakNetRandomSync::RakNetRandomSync() {
 }
 
 RakNetRandomSync::~RakNetRandomSync() {}
+
 void RakNetRandomSync::SeedMT(uint32_t _seed) {
    seed = _seed;
    rnr.SeedMT(seed);
@@ -38,6 +39,7 @@ void RakNetRandomSync::SeedMT(uint32_t _seed, uint32_t skipValues) {
 }
 
 float RakNetRandomSync::FrandomMT(void) { return (float)((double)RandomMT() / (double)UINT_MAX); }
+
 unsigned int RakNetRandomSync::RandomMT(void) {
    if (usedValueBufferCount > 0) {
       --usedValueBufferCount;
@@ -59,8 +61,11 @@ unsigned int RakNetRandomSync::RandomMT(void) {
 }
 
 uint32_t RakNetRandomSync::GetSeed(void) const { return seed; }
+
 uint32_t RakNetRandomSync::GetCallCount(void) const { return callCount; }
+
 void RakNetRandomSync::SetCallCount(uint32_t i) { callCount = i; }
+
 void RakNetRandomSync::SerializeConstruction(RakNet::BitStream *constructionBitstream) {
    constructionBitstream->Write(seed);
    constructionBitstream->Write(callCount);

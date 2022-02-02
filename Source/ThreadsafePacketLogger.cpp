@@ -18,6 +18,7 @@
 using namespace RakNet;
 
 ThreadsafePacketLogger::ThreadsafePacketLogger() {}
+
 ThreadsafePacketLogger::~ThreadsafePacketLogger() {
    char **msg;
    while ((msg = logMessages.ReadLock()) != 0) {

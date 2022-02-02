@@ -52,6 +52,7 @@ RakWString::RakWString(const RakWString &right) {
 }
 
 RakWString::~RakWString() { rakFree_Ex(c_str, _FILE_AND_LINE_); }
+
 RakWString &RakWString::operator=(const RakWString &right) {
    Clear();
    if (right.IsEmpty()) return *this;
@@ -69,6 +70,7 @@ RakWString &RakWString::operator=(const RakWString &right) {
 }
 
 RakWString &RakWString::operator=(const RakString &right) { return *this = right.C_String(); }
+
 RakWString &RakWString::operator=(const wchar_t *const str) {
    Clear();
    if (str == 0) return *this;
@@ -181,6 +183,7 @@ RakWString &RakWString::operator+=(const wchar_t *const right) {
 }
 
 RakWString &RakWString::operator+=(wchar_t *right) { return *this += (const wchar_t *const)right; }
+
 bool RakWString::operator==(const RakWString &right) const {
    if (GetLength() != right.GetLength()) return false;
    return wcscmp(C_String(), right.C_String()) == 0;
@@ -208,8 +211,11 @@ bool RakWString::operator!=(const RakWString &right) const {
 }
 
 void RakWString::Set(wchar_t *str) { *this = str; }
+
 bool RakWString::IsEmpty(void) const { return GetLength() == 0; }
+
 size_t RakWString::GetLength(void) const { return c_strCharLength; }
+
 unsigned long RakWString::ToInteger(const RakWString &rs) {
    unsigned long hash = 0;
    int c;
@@ -244,8 +250,11 @@ void RakWString::Clear(void) {
 }
 
 void RakWString::Printf(void) { printf("%ls", C_String()); }
+
 void RakWString::FPrintf(FILE *fp) { fprintf(fp, "%ls", C_String()); }
+
 void RakWString::Serialize(BitStream *bs) const { Serialize(C_String(), bs); }
+
 void RakWString::Serialize(const wchar_t *const str, BitStream *bs) {
 #if 0
 	char *multiByteBuffer;

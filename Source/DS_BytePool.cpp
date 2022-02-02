@@ -26,6 +26,7 @@ BytePool::BytePool() {
 }
 
 BytePool::~BytePool() {}
+
 void BytePool::SetPageSize(int size) {
    pool128.SetPageSize(size);
    pool512.SetPageSize(size);

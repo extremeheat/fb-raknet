@@ -13,6 +13,7 @@
 using namespace RakNet;
 
 VariableListDeltaTracker::VariableListDeltaTracker() { nextWriteIndex = 0; }
+
 VariableListDeltaTracker::~VariableListDeltaTracker() {
    unsigned int i;
    for (i = 0; i < variableList.Size(); i++) rakFree_Ex(variableList[i].lastData, _FILE_AND_LINE_);
@@ -31,6 +32,7 @@ void VariableListDeltaTracker::FlagDirtyFromBitArray(unsigned char *bArray) {
 }
 
 VariableListDeltaTracker::VariableLastValueNode::VariableLastValueNode() { lastData = 0; }
+
 VariableListDeltaTracker::VariableLastValueNode::VariableLastValueNode(const unsigned char *data,
                                                                        int _byteLength) {
    lastData = (char *)rakMalloc_Ex(_byteLength, _FILE_AND_LINE_);
