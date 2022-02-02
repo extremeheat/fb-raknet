@@ -20,8 +20,7 @@
 #elif defined(_WIN32) || defined(__CYGWIN__)
 #include <io.h>
 
-#elif !defined(__APPLE__) && !defined(__APPLE_CC__) && !defined(__PPC__) && \
-    !defined(__FreeBSD__) && !defined(__S3E__)
+#elif !defined(__APPLE__) && !defined(__APPLE_CC__) && !defined(__PPC__) && !defined(__FreeBSD__) && !defined(__S3E__)
 #include <sys/io.h>
 #endif
 
@@ -152,9 +151,9 @@ void FileList::AddFile(const char *filepath, const char *filename, FileListNodeC
       rakFree_Ex(data, _FILE_AND_LINE_);
 }
 
-void FileList::AddFile(const char *filename, const char *fullPathToFile, const char *data,
-                       const unsigned dataLength, const unsigned fileLength,
-                       FileListNodeContext context, bool isAReference, bool takeDataPointer) {
+void FileList::AddFile(const char *filename, const char *fullPathToFile, const char *data, const unsigned dataLength,
+                       const unsigned fileLength, FileListNodeContext context, bool isAReference,
+                       bool takeDataPointer) {
    if (filename == 0) return;
    if (strlen(filename) > MAX_FILENAME_LENGTH) {
       // Should be enough for anyone
@@ -167,10 +166,8 @@ void FileList::AddFile(const char *filename, const char *fullPathToFile, const c
    unsigned i;
    for (i = 0; i < fileList.Size(); i++) {
       if (strcmp(fileList[i].filename, filename) == 0) {
-         if (fileList[i].fileLengthBytes == fileLength &&
-             fileList[i].dataLengthBytes == dataLength &&
-             (dataLength == 0 || fileList[i].data == 0 ||
-              memcmp(fileList[i].data, data, dataLength) == 0))
+         if (fileList[i].fileLengthBytes == fileLength && fileList[i].dataLengthBytes == dataLength &&
+             (dataLength == 0 || fileList[i].data == 0 || memcmp(fileList[i].data, data, dataLength) == 0))
             // Exact same file already here
             return;
 
@@ -205,9 +202,8 @@ void FileList::AddFile(const char *filename, const char *fullPathToFile, const c
    fileList.Insert(n, _FILE_AND_LINE_);
 }
 
-void FileList::AddFilesFromDirectory(const char *applicationDirectory, const char *subDirectory,
-                                     bool writeHash, bool writeData, bool recursive,
-                                     FileListNodeContext context) {
+void FileList::AddFilesFromDirectory(const char *applicationDirectory, const char *subDirectory, bool writeHash,
+                                     bool writeData, bool recursive, FileListNodeContext context) {
    DataStructures::Queue<char *> dirList;
    char root[260];
    char fullPath[520];
@@ -268,10 +264,8 @@ void FileList::AddFilesFromDirectory(const char *applicationDirectory, const cha
             strcat(fullPath, fileInfo.name);
             fileData = 0;
 
-            for (unsigned int flpcIndex = 0; flpcIndex < fileListProgressCallbacks.Size();
-                 flpcIndex++)
-               fileListProgressCallbacks[flpcIndex]->OnFile(this, dirSoFar, fileInfo.name,
-                                                            fileInfo.size);
+            for (unsigned int flpcIndex = 0; flpcIndex < fileListProgressCallbacks.Size(); flpcIndex++)
+               fileListProgressCallbacks[flpcIndex]->OnFile(this, dirSoFar, fileInfo.name, fileInfo.size);
 
             if (writeData && writeHash) {
                fp = fopen(fullPath, "rb");
@@ -292,8 +286,8 @@ void FileList::AddFilesFromDirectory(const char *applicationDirectory, const cha
                   //); 					sha1.Final();
                   // memcpy(fileData, sha1.GetHash(), HASH_LENGTH);
                   // File data and hash
-                  AddFile((const char *)fullPath + rootLen, fullPath, fileData,
-                          fileInfo.size + HASH_LENGTH, fileInfo.size, context);
+                  AddFile((const char *)fullPath + rootLen, fullPath, fileData, fileInfo.size + HASH_LENGTH,
+                          fileInfo.size, context);
                }
             } else if (writeHash) {
                //					sha1.Reset();
@@ -308,8 +302,8 @@ void FileList::AddFilesFromDirectory(const char *applicationDirectory, const cha
                //	AddFile((const char*)fullPath+rootLen, (const char*)sha1.GetHash(),
                // HASH_LENGTH,
                // fileInfo.size, context);
-               AddFile((const char *)fullPath + rootLen, fullPath, (const char *)&hash, HASH_LENGTH,
-                       fileInfo.size, context);
+               AddFile((const char *)fullPath + rootLen, fullPath, (const char *)&hash, HASH_LENGTH, fileInfo.size,
+                       context);
             } else if (writeData) {
                fileData = (char *)rakMalloc_Ex(fileInfo.size, _FILE_AND_LINE_);
                RakAssert(fileData);
@@ -318,16 +312,14 @@ void FileList::AddFilesFromDirectory(const char *applicationDirectory, const cha
                fclose(fp);
 
                // File data only
-               AddFile(fullPath + rootLen, fullPath, fileData, fileInfo.size, fileInfo.size,
-                       context);
+               AddFile(fullPath + rootLen, fullPath, fileData, fileInfo.size, fileInfo.size, context);
             } else {
                // Just the filename
                AddFile(fullPath + rootLen, fullPath, 0, 0, fileInfo.size, context);
             }
 
             if (fileData) rakFree_Ex(fileData, _FILE_AND_LINE_);
-         } else if ((fileInfo.attrib & _A_SUBDIR) &&
-                    (fileInfo.attrib & (_A_HIDDEN | _A_SYSTEM)) == 0 && recursive) {
+         } else if ((fileInfo.attrib & _A_SUBDIR) && (fileInfo.attrib & (_A_HIDDEN | _A_SYSTEM)) == 0 && recursive) {
             char *newDir = (char *)rakMalloc_Ex(520, _FILE_AND_LINE_);
             RakAssert(newDir);
             strcpy(newDir, dirSoFar);
@@ -358,8 +350,7 @@ void FileList::Serialize(RakNet::BitStream *outBitStream) {
       outBitStream->WriteCompressed(fileList[i].context.op);
       outBitStream->WriteCompressed(fileList[i].context.flnc_extraData1);
       outBitStream->WriteCompressed(fileList[i].context.flnc_extraData2);
-      StringCompressor::Instance()->EncodeString(fileList[i].filename.C_String(),
-                                                 MAX_FILENAME_LENGTH, outBitStream);
+      StringCompressor::Instance()->EncodeString(fileList[i].filename.C_String(), MAX_FILENAME_LENGTH, outBitStream);
 
       bool writeFileData = (fileList[i].dataLengthBytes > 0) == true;
       outBitStream->Write(writeFileData);
@@ -391,8 +382,7 @@ bool FileList::Deserialize(RakNet::BitStream *inBitStream) {
       inBitStream->ReadCompressed(n.context.op);
       inBitStream->ReadCompressed(n.context.flnc_extraData1);
       inBitStream->ReadCompressed(n.context.flnc_extraData2);
-      StringCompressor::Instance()->DecodeString((char *)filename, MAX_FILENAME_LENGTH,
-                                                 inBitStream);
+      StringCompressor::Instance()->DecodeString((char *)filename, MAX_FILENAME_LENGTH, inBitStream);
       inBitStream->Read(dataLenNonZero);
       if (dataLenNonZero) {
          inBitStream->ReadCompressed(n.dataLengthBytes);
@@ -431,8 +421,7 @@ bool FileList::Deserialize(RakNet::BitStream *inBitStream) {
    return true;
 }
 
-void FileList::GetDeltaToCurrent(FileList *input, FileList *output, const char *dirSubset,
-                                 const char *remoteSubdir) {
+void FileList::GetDeltaToCurrent(FileList *input, FileList *output, const char *dirSubset, const char *remoteSubdir) {
    // For all files in this list that do not match the input list, write them to the output list.
    // dirSubset allows checking only a portion of the files in this list.
    unsigned thisIndex, inputIndex;
@@ -463,8 +452,7 @@ void FileList::GetDeltaToCurrent(FileList *input, FileList *output, const char *
       if (dirSubsetLen > 0 &&
           (localPathLen < dirSubsetLen ||
            _strnicmp(fileList[thisIndex].filename.C_String(), dirSubset, dirSubsetLen) != 0 ||
-           (localPathLen > dirSubsetLen &&
-            IsSlash(fileList[thisIndex].filename[dirSubsetLen]) == false)))
+           (localPathLen > dirSubsetLen && IsSlash(fileList[thisIndex].filename[dirSubsetLen]) == false)))
          continue;
 
       match = false;
@@ -474,19 +462,16 @@ void FileList::GetDeltaToCurrent(FileList *input, FileList *output, const char *
          if (_stricmp(input->fileList[inputIndex].filename.C_String() + remoteSubdirLen,
                       fileList[thisIndex].filename.C_String() + dirSubsetLen) == 0) {
             match = true;
-            if (input->fileList[inputIndex].fileLengthBytes ==
-                    fileList[thisIndex].fileLengthBytes &&
-                input->fileList[inputIndex].dataLengthBytes ==
-                    fileList[thisIndex].dataLengthBytes &&
+            if (input->fileList[inputIndex].fileLengthBytes == fileList[thisIndex].fileLengthBytes &&
+                input->fileList[inputIndex].dataLengthBytes == fileList[thisIndex].dataLengthBytes &&
                 memcmp(input->fileList[inputIndex].data, fileList[thisIndex].data,
                        (size_t)fileList[thisIndex].dataLengthBytes) == 0) {
                // File exists on both machines and is the same.
                break;
             } else {
                // File exists on both machines and is not the same.
-               output->AddFile(fileList[thisIndex].filename, fileList[thisIndex].fullPathToFile, 0,
-                               0, fileList[thisIndex].fileLengthBytes,
-                               FileListNodeContext(0, 0, 0, 0), false);
+               output->AddFile(fileList[thisIndex].filename, fileList[thisIndex].fullPathToFile, 0, 0,
+                               fileList[thisIndex].fileLengthBytes, FileListNodeContext(0, 0, 0, 0), false);
                break;
             }
          }
@@ -494,15 +479,13 @@ void FileList::GetDeltaToCurrent(FileList *input, FileList *output, const char *
       if (match == false) {
          // Other system does not have the file at all
          output->AddFile(fileList[thisIndex].filename, fileList[thisIndex].fullPathToFile, 0, 0,
-                         fileList[thisIndex].fileLengthBytes, FileListNodeContext(0, 0, 0, 0),
-                         false);
+                         fileList[thisIndex].fileLengthBytes, FileListNodeContext(0, 0, 0, 0), false);
       }
    }
 }
 
-void FileList::ListMissingOrChangedFiles(const char *applicationDirectory,
-                                         FileList *missingOrChangedFiles, bool alwaysWriteHash,
-                                         bool neverWriteHash) {
+void FileList::ListMissingOrChangedFiles(const char *applicationDirectory, FileList *missingOrChangedFiles,
+                                         bool alwaysWriteHash, bool neverWriteHash) {
    unsigned fileLength;
    //	CSHA1 sha1;
    FILE *fp;
@@ -524,8 +507,8 @@ void FileList::ListMissingOrChangedFiles(const char *applicationDirectory,
          fseek(fp, 0, SEEK_SET);
 
          if (fileLength != fileList[i].fileLengthBytes && alwaysWriteHash == false) {
-            missingOrChangedFiles->AddFile(fileList[i].filename, fileList[i].fullPathToFile, 0, 0,
-                                           fileLength, FileListNodeContext(0, 0, 0, 0), false);
+            missingOrChangedFiles->AddFile(fileList[i].filename, fileList[i].fullPathToFile, 0, 0, fileLength,
+                                           FileListNodeContext(0, 0, 0, 0), false);
          } else {
             //				fileData= (char*) rakMalloc_Ex( fileLength, _FILE_AND_LINE_
             //); 				fread(fileData, fileLength, 1, fp);
@@ -542,19 +525,17 @@ void FileList::ListMissingOrChangedFiles(const char *applicationDirectory,
 
             // if (fileLength != fileList[i].fileLength || memcmp( sha1.GetHash(), fileList[i].data,
             // HASH_LENGTH)!=0)
-            if (fileLength != fileList[i].fileLengthBytes ||
-                memcmp(&hash, fileList[i].data, HASH_LENGTH) != 0) {
+            if (fileLength != fileList[i].fileLengthBytes || memcmp(&hash, fileList[i].data, HASH_LENGTH) != 0) {
                if (neverWriteHash == false)
                   //	missingOrChangedFiles->AddFile((const char*)fileList[i].filename, (const
                   // char*)sha1.GetHash(), HASH_LENGTH, fileLength, 0);
                   missingOrChangedFiles->AddFile((const char *)fileList[i].filename,
-                                                 (const char *)fileList[i].fullPathToFile,
-                                                 (const char *)&hash, HASH_LENGTH, fileLength,
-                                                 FileListNodeContext(0, 0, 0, 0), false);
+                                                 (const char *)fileList[i].fullPathToFile, (const char *)&hash,
+                                                 HASH_LENGTH, fileLength, FileListNodeContext(0, 0, 0, 0), false);
                else
-                  missingOrChangedFiles->AddFile(
-                      (const char *)fileList[i].filename, (const char *)fileList[i].fullPathToFile,
-                      0, 0, fileLength, FileListNodeContext(0, 0, 0, 0), false);
+                  missingOrChangedFiles->AddFile((const char *)fileList[i].filename,
+                                                 (const char *)fileList[i].fullPathToFile, 0, 0, fileLength,
+                                                 FileListNodeContext(0, 0, 0, 0), false);
             }
          }
          fclose(fp);
@@ -562,8 +543,8 @@ void FileList::ListMissingOrChangedFiles(const char *applicationDirectory,
    }
 }
 
-void FileList::PopulateDataFromDisk(const char *applicationDirectory, bool writeFileData,
-                                    bool writeFileHash, bool removeUnknownFiles) {
+void FileList::PopulateDataFromDisk(const char *applicationDirectory, bool writeFileData, bool writeFileHash,
+                                    bool removeUnknownFiles) {
    FILE *fp;
    char fullPath[512];
    unsigned i;
@@ -584,16 +565,14 @@ void FileList::PopulateDataFromDisk(const char *applicationDirectory, bool write
             if (writeFileHash) {
                if (writeFileData) {
                   // Hash + data so offset the data by HASH_LENGTH
-                  fileList[i].data = (char *)rakMalloc_Ex(fileList[i].fileLengthBytes + HASH_LENGTH,
-                                                          _FILE_AND_LINE_);
+                  fileList[i].data = (char *)rakMalloc_Ex(fileList[i].fileLengthBytes + HASH_LENGTH, _FILE_AND_LINE_);
                   RakAssert(fileList[i].data);
                   fread(fileList[i].data + HASH_LENGTH, fileList[i].fileLengthBytes, 1, fp);
                   //						sha1.Reset();
                   //						sha1.Update((unsigned
                   // char*)fileList[i].data+HASH_LENGTH, fileList[i].fileLength);
                   // sha1.Final();
-                  unsigned int hash =
-                      SuperFastHash(fileList[i].data + HASH_LENGTH, fileList[i].fileLengthBytes);
+                  unsigned int hash = SuperFastHash(fileList[i].data + HASH_LENGTH, fileList[i].fileLengthBytes);
                   if (RakNet::BitStream::DoEndianSwap())
                      RakNet::BitStream::ReverseBytesInPlace((unsigned char *)&hash, sizeof(hash));
                   //						memcpy(fileList[i].data,
@@ -606,8 +585,7 @@ void FileList::PopulateDataFromDisk(const char *applicationDirectory, bool write
                   if (fileList[i].fileLengthBytes < HASH_LENGTH)
                      fileList[i].data = (char *)rakMalloc_Ex(HASH_LENGTH, _FILE_AND_LINE_);
                   else
-                     fileList[i].data =
-                         (char *)rakMalloc_Ex(fileList[i].fileLengthBytes, _FILE_AND_LINE_);
+                     fileList[i].data = (char *)rakMalloc_Ex(fileList[i].fileLengthBytes, _FILE_AND_LINE_);
                   RakAssert(fileList[i].data);
                   fread(fileList[i].data, fileList[i].fileLengthBytes, 1, fp);
                   //		sha1.Reset();
@@ -622,8 +600,7 @@ void FileList::PopulateDataFromDisk(const char *applicationDirectory, bool write
             } else {
                // Data only
                fileList[i].dataLengthBytes = fileList[i].fileLengthBytes;
-               fileList[i].data =
-                   (char *)rakMalloc_Ex(fileList[i].fileLengthBytes, _FILE_AND_LINE_);
+               fileList[i].data = (char *)rakMalloc_Ex(fileList[i].fileLengthBytes, _FILE_AND_LINE_);
                RakAssert(fileList[i].data);
                fread(fileList[i].data, fileList[i].fileLengthBytes, 1, fp);
             }
@@ -671,8 +648,7 @@ void FileList::WriteDataToDisk(const char *applicationDirectory) {
          }
       }
 
-      WriteFileWithDirectories(fullPath, fileList[i].data,
-                               (unsigned int)fileList[i].dataLengthBytes);
+      WriteFileWithDirectories(fullPath, fileList[i].data, (unsigned int)fileList[i].dataLengthBytes);
    }
 }
 

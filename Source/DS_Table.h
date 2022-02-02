@@ -223,8 +223,7 @@ class RAK_DLL_EXPORT Table {
    /// \return The newly added row
    Table::Row *AddRow(unsigned rowId);
    Table::Row *AddRow(unsigned rowId, DataStructures::List<Cell> &initialCellValues);
-   Table::Row *AddRow(unsigned rowId, DataStructures::List<Cell *> &initialCellValues,
-                      bool copyCells = false);
+   Table::Row *AddRow(unsigned rowId, DataStructures::List<Cell *> &initialCellValues, bool copyCells = false);
 
    /// \brief Removes a row specified by rowId.
    /// \param[in] rowId The ID of the row
@@ -253,8 +252,7 @@ class RAK_DLL_EXPORT Table {
    /// directly. Numeric, string, binary
    void GetCellValueByIndex(unsigned rowIndex, unsigned columnIndex, int *output);
    void GetCellValueByIndex(unsigned rowIndex, unsigned columnIndex, char *output);
-   void GetCellValueByIndex(unsigned rowIndex, unsigned columnIndex, char *output,
-                            int *outputLength);
+   void GetCellValueByIndex(unsigned rowIndex, unsigned columnIndex, char *output, int *outputLength);
 
    /// \brief Gets a row.  More efficient to do this and access Row::cells than to repeatedly call
    /// GetCell. You can also update cells in rows from this function. \param[in] rowId The ID of the
@@ -276,9 +274,8 @@ class RAK_DLL_EXPORT Table {
    /// \param[in] rowIds An arrow of row IDs.  Only these rows with these IDs are returned.  Pass 0
    /// for all rows. \param[in] numRowIDs The number of elements in \a rowIds \param[out] result The
    /// result of the query.  If no rows are returned, the table will only have columns.
-   void QueryTable(unsigned *columnIndicesSubset, unsigned numColumnSubset,
-                   FilterQuery *inclusionFilters, unsigned numInclusionFilters, unsigned *rowIds,
-                   unsigned numRowIDs, Table *result);
+   void QueryTable(unsigned *columnIndicesSubset, unsigned numColumnSubset, FilterQuery *inclusionFilters,
+                   unsigned numInclusionFilters, unsigned *rowIds, unsigned numRowIDs, Table *result);
 
    /// \brief Sorts the table by rows
    /// \details You can sort the table in ascending or descending order on one or more columns
@@ -325,14 +322,13 @@ class RAK_DLL_EXPORT Table {
    Table &operator=(const Table &input);
 
   protected:
-   Table::Row *AddRowColumns(unsigned rowId, Row *row,
-                             DataStructures::List<unsigned> columnIndices);
+   Table::Row *AddRowColumns(unsigned rowId, Row *row, DataStructures::List<unsigned> columnIndices);
 
    void DeleteRow(Row *row);
 
    void QueryRow(DataStructures::List<unsigned> &inclusionFilterColumnIndices,
-                 DataStructures::List<unsigned> &columnIndicesToReturn, unsigned key,
-                 Table::Row *row, FilterQuery *inclusionFilters, Table *result);
+                 DataStructures::List<unsigned> &columnIndicesToReturn, unsigned key, Table::Row *row,
+                 FilterQuery *inclusionFilters, Table *result);
 
    // 16 is arbitrary and is the order of the BPlus tree.  Higher orders are better for searching
    // while lower orders are better for Insertions and deletions.

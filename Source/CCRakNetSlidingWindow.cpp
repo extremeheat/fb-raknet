@@ -59,10 +59,8 @@ void CCRakNetSlidingWindow::Update(CCTimeType curTime, bool hasDataToSendOrResen
    (void)hasDataToSendOrResend;
 }
 // ----------------------------------------------------------------------------------------------------------------------------
-int CCRakNetSlidingWindow::GetRetransmissionBandwidth(CCTimeType curTime,
-                                                      CCTimeType timeSinceLastTick,
-                                                      uint32_t unacknowledgedBytes,
-                                                      bool isContinuousSend) {
+int CCRakNetSlidingWindow::GetRetransmissionBandwidth(CCTimeType curTime, CCTimeType timeSinceLastTick,
+                                                      uint32_t unacknowledgedBytes, bool isContinuousSend) {
    (void)curTime;
    (void)isContinuousSend;
    (void)timeSinceLastTick;
@@ -70,10 +68,8 @@ int CCRakNetSlidingWindow::GetRetransmissionBandwidth(CCTimeType curTime,
    return unacknowledgedBytes;
 }
 // ----------------------------------------------------------------------------------------------------------------------------
-int CCRakNetSlidingWindow::GetTransmissionBandwidth(CCTimeType curTime,
-                                                    CCTimeType timeSinceLastTick,
-                                                    uint32_t unacknowledgedBytes,
-                                                    bool isContinuousSend) {
+int CCRakNetSlidingWindow::GetTransmissionBandwidth(CCTimeType curTime, CCTimeType timeSinceLastTick,
+                                                    uint32_t unacknowledgedBytes, bool isContinuousSend) {
    (void)curTime;
    (void)timeSinceLastTick;
 
@@ -114,16 +110,15 @@ void CCRakNetSlidingWindow::OnSendBytes(CCTimeType curTime, uint32_t numBytes) {
    (void)numBytes;
 }
 // ----------------------------------------------------------------------------------------------------------------------------
-void CCRakNetSlidingWindow::OnGotPacketPair(DatagramSequenceNumberType datagramSequenceNumber,
-                                            uint32_t sizeInBytes, CCTimeType curTime) {
+void CCRakNetSlidingWindow::OnGotPacketPair(DatagramSequenceNumberType datagramSequenceNumber, uint32_t sizeInBytes,
+                                            CCTimeType curTime) {
    (void)curTime;
    (void)sizeInBytes;
    (void)datagramSequenceNumber;
 }
 // ----------------------------------------------------------------------------------------------------------------------------
-bool CCRakNetSlidingWindow::OnGotPacket(DatagramSequenceNumberType datagramSequenceNumber,
-                                        bool isContinuousSend, CCTimeType curTime,
-                                        uint32_t sizeInBytes, uint32_t *skippedMessageCount) {
+bool CCRakNetSlidingWindow::OnGotPacket(DatagramSequenceNumberType datagramSequenceNumber, bool isContinuousSend,
+                                        CCTimeType curTime, uint32_t sizeInBytes, uint32_t *skippedMessageCount) {
    (void)curTime;
    (void)sizeInBytes;
    (void)isContinuousSend;
@@ -154,8 +149,7 @@ void CCRakNetSlidingWindow::OnResend(CCTimeType curTime, RakNet::TimeUS nextActi
    (void)curTime;
    (void)nextActionTime;
 
-   if (_isContinuousSend && backoffThisBlock == false &&
-       cwnd > MAXIMUM_MTU_INCLUDING_UDP_HEADER * 2) {
+   if (_isContinuousSend && backoffThisBlock == false && cwnd > MAXIMUM_MTU_INCLUDING_UDP_HEADER * 2) {
       // Spec says 1/2 cwnd, but it never recovers because cwnd increases too slowly
       // ssThresh=cwnd-8.0 *
       // (MAXIMUM_MTU_INCLUDING_UDP_HEADER*MAXIMUM_MTU_INCLUDING_UDP_HEADER/cwnd);
@@ -172,8 +166,7 @@ void CCRakNetSlidingWindow::OnResend(CCTimeType curTime, RakNet::TimeUS nextActi
    }
 }
 // ----------------------------------------------------------------------------------------------------------------------------
-void CCRakNetSlidingWindow::OnNAK(CCTimeType curTime,
-                                  DatagramSequenceNumberType nakSequenceNumber) {
+void CCRakNetSlidingWindow::OnNAK(CCTimeType curTime, DatagramSequenceNumberType nakSequenceNumber) {
    (void)nakSequenceNumber;
    (void)curTime;
 
@@ -186,9 +179,8 @@ void CCRakNetSlidingWindow::OnNAK(CCTimeType curTime,
    }
 }
 // ----------------------------------------------------------------------------------------------------------------------------
-void CCRakNetSlidingWindow::OnAck(CCTimeType curTime, CCTimeType rtt, bool hasBAndAS,
-                                  BytesPerMicrosecond _B, BytesPerMicrosecond _AS,
-                                  double totalUserDataBytesAcked, bool isContinuousSend,
+void CCRakNetSlidingWindow::OnAck(CCTimeType curTime, CCTimeType rtt, bool hasBAndAS, BytesPerMicrosecond _B,
+                                  BytesPerMicrosecond _AS, double totalUserDataBytesAcked, bool isContinuousSend,
                                   DatagramSequenceNumberType sequenceNumber) {
    (void)_B;
    (void)totalUserDataBytesAcked;
@@ -224,8 +216,7 @@ void CCRakNetSlidingWindow::OnAck(CCTimeType curTime, CCTimeType rtt, bool hasBA
    if (IsInSlowStart()) {
       cwnd += MAXIMUM_MTU_INCLUDING_UDP_HEADER;
       if (cwnd > ssThresh && ssThresh != 0)
-         cwnd =
-             ssThresh + MAXIMUM_MTU_INCLUDING_UDP_HEADER * MAXIMUM_MTU_INCLUDING_UDP_HEADER / cwnd;
+         cwnd = ssThresh + MAXIMUM_MTU_INCLUDING_UDP_HEADER * MAXIMUM_MTU_INCLUDING_UDP_HEADER / cwnd;
 
       // CC PRINTF
       //	printf("++ %.0f Slow start increase.\n", cwnd);
@@ -238,14 +229,13 @@ void CCRakNetSlidingWindow::OnAck(CCTimeType curTime, CCTimeType rtt, bool hasBA
    }
 }
 // ----------------------------------------------------------------------------------------------------------------------------
-void CCRakNetSlidingWindow::OnDuplicateAck(CCTimeType curTime,
-                                           DatagramSequenceNumberType sequenceNumber) {
+void CCRakNetSlidingWindow::OnDuplicateAck(CCTimeType curTime, DatagramSequenceNumberType sequenceNumber) {
    (void)curTime;
    (void)sequenceNumber;
 }
 // ----------------------------------------------------------------------------------------------------------------------------
-void CCRakNetSlidingWindow::OnSendAckGetBAndAS(CCTimeType curTime, bool *hasBAndAS,
-                                               BytesPerMicrosecond *_B, BytesPerMicrosecond *_AS) {
+void CCRakNetSlidingWindow::OnSendAckGetBAndAS(CCTimeType curTime, bool *hasBAndAS, BytesPerMicrosecond *_B,
+                                               BytesPerMicrosecond *_AS) {
    (void)curTime;
    (void)_B;
    (void)_AS;
@@ -307,12 +297,10 @@ double CCRakNetSlidingWindow::GetRTT(void) const {
    return lastRtt;
 }
 // ----------------------------------------------------------------------------------------------------------------------------
-bool CCRakNetSlidingWindow::GreaterThan(DatagramSequenceNumberType a,
-                                        DatagramSequenceNumberType b) {
+bool CCRakNetSlidingWindow::GreaterThan(DatagramSequenceNumberType a, DatagramSequenceNumberType b) {
    // a > b?
    const DatagramSequenceNumberType halfSpan =
-       (DatagramSequenceNumberType)(((DatagramSequenceNumberType)(const uint32_t)-1) /
-                                    (DatagramSequenceNumberType)2);
+       (DatagramSequenceNumberType)(((DatagramSequenceNumberType)(const uint32_t)-1) / (DatagramSequenceNumberType)2);
    return b != a && b - a > halfSpan;
 }
 // ----------------------------------------------------------------------------------------------------------------------------

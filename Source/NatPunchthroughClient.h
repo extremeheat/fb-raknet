@@ -110,8 +110,7 @@ struct RAK_DLL_EXPORT NatPunchthroughDebugInterface_Printf : public NatPunchthro
 
 #if _RAKNET_SUPPORT_PacketLogger == 1
 /// \ingroup NAT_PUNCHTHROUGH_GROUP
-struct RAK_DLL_EXPORT NatPunchthroughDebugInterface_PacketLogger
-    : public NatPunchthroughDebugInterface {
+struct RAK_DLL_EXPORT NatPunchthroughDebugInterface_PacketLogger : public NatPunchthroughDebugInterface {
    // Set to non-zero to write to the packetlogger!
    PacketLogger *pl;
 
@@ -179,8 +178,7 @@ class RAK_DLL_EXPORT NatPunchthroughClient : public PluginInterface2 {
 
    /// Get the port mappings you should pass to UPNP (for miniupnpc-1.6.20120410, for the function
    /// UPNP_AddPortMapping)
-   void GetUPNPPortMappings(char *externalPort, char *internalPort,
-                            const SystemAddress &natPunchthroughServerAddress);
+   void GetUPNPPortMappings(char *externalPort, char *internalPort, const SystemAddress &natPunchthroughServerAddress);
 
    /// \internal For plugin handling
    virtual void Update(void);
@@ -189,8 +187,7 @@ class RAK_DLL_EXPORT NatPunchthroughClient : public PluginInterface2 {
    virtual PluginReceiveResult OnReceive(Packet *packet);
 
    /// \internal For plugin handling
-   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
-                                bool isIncoming);
+   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID, bool isIncoming);
 
    /// \internal For plugin handling
    virtual void OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
@@ -273,12 +270,7 @@ class RAK_DLL_EXPORT NatPunchthroughClient : public PluginInterface2 {
 
    void IncrementExternalAttemptCount(RakNet::Time time, RakNet::Time delta);
    unsigned short portStride;
-   enum {
-      HAS_PORT_STRIDE,
-      UNKNOWN_PORT_STRIDE,
-      CALCULATING_PORT_STRIDE,
-      INCAPABLE_PORT_STRIDE
-   } hasPortStride;
+   enum { HAS_PORT_STRIDE, UNKNOWN_PORT_STRIDE, CALCULATING_PORT_STRIDE, INCAPABLE_PORT_STRIDE } hasPortStride;
    RakNet::Time portStrideCalTimeout;
 
    /*

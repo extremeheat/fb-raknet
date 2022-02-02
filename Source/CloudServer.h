@@ -46,8 +46,8 @@ class RAK_DLL_EXPORT CloudServerQueryFilter {
 
    /// Called when a local client wants to post data
    /// \return true to allow, false to reject
-   virtual bool OnPostRequest(RakNetGUID clientGuid, SystemAddress clientAddress, CloudKey key,
-                              uint32_t dataLength, const char *data) = 0;
+   virtual bool OnPostRequest(RakNetGUID clientGuid, SystemAddress clientAddress, CloudKey key, uint32_t dataLength,
+                              const char *data) = 0;
 
    /// Called when a local client wants to release data that it has previously uploaded
    /// \return true to allow, false to reject
@@ -190,19 +190,14 @@ class RAK_DLL_EXPORT CloudServer : public PluginInterface2, CloudAllocator {
       /// This list mutually exclusive with CloudDataList::nonSpecificSubscribers
       DataStructures::OrderedList<RakNetGUID, RakNetGUID> specificSubscribers;
    };
-   void WriteCloudQueryRowFromResultList(unsigned int i,
-                                         DataStructures::List<CloudData *> &cloudDataResultList,
-                                         DataStructures::List<CloudKey> &cloudKeyResultList,
-                                         BitStream *bsOut);
+   void WriteCloudQueryRowFromResultList(unsigned int i, DataStructures::List<CloudData *> &cloudDataResultList,
+                                         DataStructures::List<CloudKey> &cloudKeyResultList, BitStream *bsOut);
    void WriteCloudQueryRowFromResultList(DataStructures::List<CloudData *> &cloudDataResultList,
-                                         DataStructures::List<CloudKey> &cloudKeyResultList,
-                                         BitStream *bsOut);
+                                         DataStructures::List<CloudKey> &cloudKeyResultList, BitStream *bsOut);
 
    static int KeyDataPtrComp(const RakNetGUID &key, CloudData *const &data);
    struct CloudDataList {
-      bool IsUnused(void) const {
-         return keyData.Size() == 0 && nonSpecificSubscribers.Size() == 0;
-      }
+      bool IsUnused(void) const { return keyData.Size() == 0 && nonSpecificSubscribers.Size() == 0; }
       bool IsNotUploaded(void) const { return uploaderCount == 0; }
       bool RemoveSubscriber(RakNetGUID g) {
          bool objectExists;
@@ -228,8 +223,7 @@ class RAK_DLL_EXPORT CloudServer : public PluginInterface2, CloudAllocator {
    };
 
    static int KeyDataListComp(const CloudKey &key, CloudDataList *const &data);
-   DataStructures::OrderedList<CloudKey, CloudDataList *, CloudServer::KeyDataListComp>
-       dataRepository;
+   DataStructures::OrderedList<CloudKey, CloudDataList *, CloudServer::KeyDataListComp> dataRepository;
 
    struct KeySubscriberID {
       CloudKey key;
@@ -242,8 +236,7 @@ class RAK_DLL_EXPORT CloudServer : public PluginInterface2, CloudAllocator {
       bool IsUnused(void) const { return uploadedKeys.Size() == 0 && subscribedKeys.Size() == 0; }
 
       DataStructures::OrderedList<CloudKey, CloudKey, CloudKeyComp> uploadedKeys;
-      DataStructures::OrderedList<CloudKey, KeySubscriberID *, CloudServer::KeySubscriberIDComp>
-          subscribedKeys;
+      DataStructures::OrderedList<CloudKey, KeySubscriberID *, CloudServer::KeySubscriberIDComp> subscribedKeys;
       uint64_t uploadedBytes;
    };
    DataStructures::Hash<RakNetGUID, RemoteCloudClient *, 2048, RakNetGUID::ToUint32> remoteSystems;
@@ -254,12 +247,12 @@ class RAK_DLL_EXPORT CloudServer : public PluginInterface2, CloudAllocator {
    // For a given user, release a set of keys
    void ReleaseKeys(RakNetGUID clientAddress, DataStructures::List<CloudKey> &keys);
 
-   void NotifyClientSubscribersOfDataChange(
-       CloudData *cloudData, CloudKey &key,
-       DataStructures::OrderedList<RakNetGUID, RakNetGUID> &subscribers, bool wasUpdated);
-   void NotifyClientSubscribersOfDataChange(
-       CloudQueryRow *row, DataStructures::OrderedList<RakNetGUID, RakNetGUID> &subscribers,
-       bool wasUpdated);
+   void NotifyClientSubscribersOfDataChange(CloudData *cloudData, CloudKey &key,
+                                            DataStructures::OrderedList<RakNetGUID, RakNetGUID> &subscribers,
+                                            bool wasUpdated);
+   void NotifyClientSubscribersOfDataChange(CloudQueryRow *row,
+                                            DataStructures::OrderedList<RakNetGUID, RakNetGUID> &subscribers,
+                                            bool wasUpdated);
    void NotifyServerSubscribersOfDataChange(CloudData *cloudData, CloudKey &key, bool wasUpdated);
 
    struct RemoteServer {
@@ -277,8 +270,7 @@ class RAK_DLL_EXPORT CloudServer : public PluginInterface2, CloudAllocator {
    };
 
    static int RemoteServerComp(const RakNetGUID &key, RemoteServer *const &data);
-   DataStructures::OrderedList<RakNetGUID, RemoteServer *, CloudServer::RemoteServerComp>
-       remoteServers;
+   DataStructures::OrderedList<RakNetGUID, RemoteServer *, CloudServer::RemoteServerComp> remoteServers;
 
    struct BufferedGetResponseFromServer {
       void Clear(CloudAllocator *allocator);
@@ -296,8 +288,7 @@ class RAK_DLL_EXPORT CloudServer : public PluginInterface2, CloudAllocator {
       void Serialize(bool writeToBitstream, BitStream *bitStream);
    };
 
-   static int BufferedGetResponseFromServerComp(const RakNetGUID &key,
-                                                BufferedGetResponseFromServer *const &data);
+   static int BufferedGetResponseFromServerComp(const RakNetGUID &key, BufferedGetResponseFromServer *const &data);
    struct GetRequest {
       void Clear(CloudAllocator *allocator);
       bool AllRemoteServersHaveResponded(void) const;
@@ -324,10 +315,9 @@ class RAK_DLL_EXPORT CloudServer : public PluginInterface2, CloudAllocator {
 
    void ProcessAndTransmitGetRequest(GetRequest *getRequest);
 
-   void ProcessCloudQueryWithAddresses(
-       CloudServer::CloudQueryWithAddresses &cloudQueryWithAddresses,
-       DataStructures::List<CloudData *> &cloudDataResultList,
-       DataStructures::List<CloudKey> &cloudKeyResultList);
+   void ProcessCloudQueryWithAddresses(CloudServer::CloudQueryWithAddresses &cloudQueryWithAddresses,
+                                       DataStructures::List<CloudData *> &cloudDataResultList,
+                                       DataStructures::List<CloudKey> &cloudKeyResultList);
 
    void SendUploadedAndSubscribedKeysToServer(RakNetGUID systemAddress);
    void SendUploadedKeyToServers(CloudKey &cloudKey);

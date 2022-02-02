@@ -461,8 +461,7 @@ void ReliabilityLayer::FreeThreadSafeMemory(void) {
       for (j = 0; j < splitPacketChannelList[i]->splitPacketList.AllocSize(); j++) {
          internalPacket = splitPacketChannelList[i]->splitPacketList.Get(j);
          if (internalPacket != NULL) {
-            FreeInternalPacketData(splitPacketChannelList[i]->splitPacketList.Get(j),
-                                   _FILE_AND_LINE_);
+            FreeInternalPacketData(splitPacketChannelList[i]->splitPacketList.Get(j), _FILE_AND_LINE_);
             ReleaseToInternalPacketPool(splitPacketChannelList[i]->splitPacketList.Get(j));
          }
       }
@@ -546,16 +545,14 @@ void ReliabilityLayer::FreeThreadSafeMemory(void) {
    //	acknowlegements.Clear(_FILE_AND_LINE_);
 
    for (j = 0; j < outgoingPacketBuffer.Size(); j++) {
-      if (outgoingPacketBuffer[j]->data)
-         FreeInternalPacketData(outgoingPacketBuffer[j], _FILE_AND_LINE_);
+      if (outgoingPacketBuffer[j]->data) FreeInternalPacketData(outgoingPacketBuffer[j], _FILE_AND_LINE_);
       ReleaseToInternalPacketPool(outgoingPacketBuffer[j]);
    }
 
    outgoingPacketBuffer.Clear(true, _FILE_AND_LINE_);
 
 #ifdef _DEBUG
-   for (unsigned i = 0; i < delayList.Size(); i++)
-      RakNet::OP_DELETE(delayList[i], __FILE__, __LINE__);
+   for (unsigned i = 0; i < delayList.Size(); i++) RakNet::OP_DELETE(delayList[i], __FILE__, __LINE__);
    delayList.Clear(__FILE__, __LINE__);
 #endif
 
@@ -611,8 +608,8 @@ void ReliabilityLayer::FreeThreadSafeMemory(void) {
 //-------------------------------------------------------------------------------------------------------
 bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
     const char *buffer, unsigned int length, SystemAddress &systemAddress,
-    DataStructures::List<PluginInterface2 *> &messageHandlerList, int MTUSize, RakNetSocket2 *s,
-    RakNetRandom *rnr, CCTimeType timeRead, BitStream &updateBitStream) {
+    DataStructures::List<PluginInterface2 *> &messageHandlerList, int MTUSize, RakNetSocket2 *s, RakNetRandom *rnr,
+    CCTimeType timeRead, BitStream &updateBitStream) {
 #ifdef _DEBUG
    RakAssert(!(buffer == 0));
 #endif
@@ -625,11 +622,9 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
 
    (void)MTUSize;
 
-   if (length <= 2 ||
-       buffer == 0)  // Length of 1 is a connection request resend that we just ignore
+   if (length <= 2 || buffer == 0)  // Length of 1 is a connection request resend that we just ignore
    {
-      for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
-           messageHandlerIndex++)
+      for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size(); messageHandlerIndex++)
          messageHandlerList[messageHandlerIndex]->OnReliabilityLayerNotification(
              "length <= 2 || buffer == 0", BYTES_TO_BITS(length), systemAddress, true);
       return true;
@@ -653,9 +648,8 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
    }
 #endif
 
-   RakNet::BitStream socketData(
-       (unsigned char *)buffer, length,
-       false);  // Convert the incoming data to a bitstream for easy parsing
+   RakNet::BitStream socketData((unsigned char *)buffer, length,
+                                false);  // Convert the incoming data to a bitstream for easy parsing
    //	time = RakNet::GetTimeUS();
 
    // Set to the current time if it is not zero, and we get incoming data
@@ -665,8 +659,7 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
    DatagramHeaderFormat dhf;
    dhf.Deserialize(&socketData);
    if (dhf.isValid == false) {
-      for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
-           messageHandlerIndex++)
+      for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size(); messageHandlerIndex++)
          messageHandlerList[messageHandlerIndex]->OnReliabilityLayerNotification(
              "dhf.isValid==false", BYTES_TO_BITS(length), systemAddress, true);
 
@@ -717,16 +710,15 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
              (incomingAcks.ranges[i].maxIndex == (uint24_t)(0xFFFFFFFF))) {
             RakAssert(incomingAcks.ranges[i].minIndex <= incomingAcks.ranges[i].maxIndex);
 
-            for (unsigned int messageHandlerIndex = 0;
-                 messageHandlerIndex < messageHandlerList.Size(); messageHandlerIndex++)
+            for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
+                 messageHandlerIndex++)
                messageHandlerList[messageHandlerIndex]->OnReliabilityLayerNotification(
-                   "incomingAcks minIndex > maxIndex or maxIndex is max value",
-                   BYTES_TO_BITS(length), systemAddress, true);
+                   "incomingAcks minIndex > maxIndex or maxIndex is max value", BYTES_TO_BITS(length), systemAddress,
+                   true);
             return false;
          }
          for (datagramNumber = incomingAcks.ranges[i].minIndex;
-              datagramNumber >= incomingAcks.ranges[i].minIndex &&
-              datagramNumber <= incomingAcks.ranges[i].maxIndex;
+              datagramNumber >= incomingAcks.ranges[i].minIndex && datagramNumber <= incomingAcks.ranges[i].maxIndex;
               datagramNumber++) {
             CCTimeType whenSent;
 
@@ -738,8 +730,7 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                      AllocInternalPacketData(ackReceipt, 5, false, _FILE_AND_LINE_);
                      ackReceipt->dataBitLength = BYTES_TO_BITS(5);
                      ackReceipt->data[0] = (MessageID)ID_SND_RECEIPT_ACKED;
-                     memcpy(ackReceipt->data + sizeof(MessageID),
-                            &unreliableWithAckReceiptHistory[k].sendReceiptSerial,
+                     memcpy(ackReceipt->data + sizeof(MessageID), &unreliableWithAckReceiptHistory[k].sendReceiptSerial,
                             sizeof(uint32_t));
                      outputQueue.Push(ackReceipt, _FILE_AND_LINE_);
 
@@ -750,23 +741,20 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                }
             }
 
-            MessageNumberNode *messageNumberNode =
-                GetMessageNumberNodeByDatagramIndex(datagramNumber, &whenSent);
+            MessageNumberNode *messageNumberNode = GetMessageNumberNodeByDatagramIndex(datagramNumber, &whenSent);
             if (messageNumberNode) {
                //	printf("%p Got ack for %i\n", this, datagramNumber.val);
 #if INCLUDE_TIMESTAMP_WITH_DATAGRAMS == 1
-               congestionManager.OnAck(timeRead, rtt, dhf.hasBAndAS, 0, dhf.AS,
-                                       totalUserDataBytesAcked, bandwidthExceededStatistic,
-                                       datagramNumber);
+               congestionManager.OnAck(timeRead, rtt, dhf.hasBAndAS, 0, dhf.AS, totalUserDataBytesAcked,
+                                       bandwidthExceededStatistic, datagramNumber);
 #else
                CCTimeType ping;
                if (timeRead > whenSent)
                   ping = timeRead - whenSent;
                else
                   ping = 0;
-               congestionManager.OnAck(timeRead, ping, dhf.hasBAndAS, 0, dhf.AS,
-                                       totalUserDataBytesAcked, bandwidthExceededStatistic,
-                                       datagramNumber);
+               congestionManager.OnAck(timeRead, ping, dhf.hasBAndAS, 0, dhf.AS, totalUserDataBytesAcked,
+                                       bandwidthExceededStatistic, datagramNumber);
 #endif
                while (messageNumberNode) {
                   // TESTING1
@@ -774,9 +762,8 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                   // datagramNumber=%i.\n", messageNumberNode->messageNumber.val,
                   // datagramNumber.val);
 
-                  RemovePacketFromResendListAndDeleteOlderReliableSequenced(
-                      messageNumberNode->messageNumber, timeRead, messageHandlerList,
-                      systemAddress);
+                  RemovePacketFromResendListAndDeleteOlderReliableSequenced(messageNumberNode->messageNumber, timeRead,
+                                                                            messageHandlerList, systemAddress);
                   messageNumberNode = messageNumberNode->next;
                }
 
@@ -809,8 +796,8 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
          if (incomingNAKs.ranges[i].minIndex > incomingNAKs.ranges[i].maxIndex) {
             RakAssert(incomingNAKs.ranges[i].minIndex <= incomingNAKs.ranges[i].maxIndex);
 
-            for (unsigned int messageHandlerIndex = 0;
-                 messageHandlerIndex < messageHandlerList.Size(); messageHandlerIndex++)
+            for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
+                 messageHandlerIndex++)
                messageHandlerList[messageHandlerIndex]->OnReliabilityLayerNotification(
                    "incomingNAKs minIndex>maxIndex", BYTES_TO_BITS(length), systemAddress, true);
 
@@ -819,8 +806,7 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
          // Sanity check
          // RakAssert(incomingNAKs.ranges[i].maxIndex.val-incomingNAKs.ranges[i].minIndex.val<1000);
          for (messageNumber = incomingNAKs.ranges[i].minIndex;
-              messageNumber >= incomingNAKs.ranges[i].minIndex &&
-              messageNumber <= incomingNAKs.ranges[i].maxIndex;
+              messageNumber >= incomingNAKs.ranges[i].minIndex && messageNumber <= incomingNAKs.ranges[i].maxIndex;
               messageNumber++) {
             congestionManager.OnNAK(timeRead, messageNumber);
 
@@ -828,12 +814,11 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
             //				printf("%p NAK %i\n", this, dhf.datagramNumber.val);
 
             CCTimeType timeSent;
-            MessageNumberNode *messageNumberNode =
-                GetMessageNumberNodeByDatagramIndex(messageNumber, &timeSent);
+            MessageNumberNode *messageNumberNode = GetMessageNumberNodeByDatagramIndex(messageNumber, &timeSent);
             while (messageNumberNode) {
                // Update timers so resends occur immediately
-               InternalPacket *internalPacket = resendBuffer[messageNumberNode->messageNumber &
-                                                             (uint32_t)RESEND_BUFFER_ARRAY_MASK];
+               InternalPacket *internalPacket =
+                   resendBuffer[messageNumberNode->messageNumber & (uint32_t)RESEND_BUFFER_ARRAY_MASK];
                if (internalPacket) {
                   if (internalPacket->nextActionTime != 0) {
                      internalPacket->nextActionTime = timeRead;
@@ -860,8 +845,7 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
       DatagramHeaderFormat dhfNAK;
       dhfNAK.isNAK = true;
       uint32_t skippedMessageOffset;
-      for (skippedMessageOffset = skippedMessageCount; skippedMessageOffset > 0;
-           skippedMessageOffset--) {
+      for (skippedMessageOffset = skippedMessageCount; skippedMessageOffset > 0; skippedMessageOffset--) {
          NAKs.Insert(dhf.datagramNumber - skippedMessageOffset);
       }
       remoteSystemNeedsBAndAS = dhf.needsBAndAs;
@@ -879,8 +863,7 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
          for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
               messageHandlerIndex++)
             messageHandlerList[messageHandlerIndex]->OnReliabilityLayerNotification(
-                "CreateInternalPacketFromBitStream failed", BYTES_TO_BITS(length), systemAddress,
-                true);
+                "CreateInternalPacketFromBitStream failed", BYTES_TO_BITS(length), systemAddress, true);
 
          return true;
       }
@@ -889,12 +872,12 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
          for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
               messageHandlerIndex++) {
 #if CC_TIME_TYPE_BYTES == 4
-            messageHandlerList[messageHandlerIndex]->OnInternalPacket(
-                internalPacket, receivePacketCount, systemAddress, timeRead, false);
+            messageHandlerList[messageHandlerIndex]->OnInternalPacket(internalPacket, receivePacketCount, systemAddress,
+                                                                      timeRead, false);
 #else
-            messageHandlerList[messageHandlerIndex]->OnInternalPacket(
-                internalPacket, receivePacketCount, systemAddress,
-                (RakNet::TimeMS)(timeRead / (CCTimeType)1000), false);
+            messageHandlerList[messageHandlerIndex]->OnInternalPacket(internalPacket, receivePacketCount, systemAddress,
+                                                                      (RakNet::TimeMS)(timeRead / (CCTimeType)1000),
+                                                                      false);
 #endif
          }
 
@@ -903,8 +886,7 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
             // We do the actual reset in this function so the data is not modified by multiple
             // threads
             if (resetReceivedPackets) {
-               hasReceivedPacketQueue.ClearAndForceAllocation(
-                   DEFAULT_HAS_RECEIVED_PACKET_QUEUE_SIZE, _FILE_AND_LINE_);
+               hasReceivedPacketQueue.ClearAndForceAllocation(DEFAULT_HAS_RECEIVED_PACKET_QUEUE_SIZE, _FILE_AND_LINE_);
                receivedPacketsBaseIndex = 0;
                resetReceivedPackets = false;
             }
@@ -914,11 +896,11 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                 internalPacket->reliability == UNRELIABLE_SEQUENCED ||
                 internalPacket->reliability == RELIABLE_ORDERED) {
                if (internalPacket->orderingChannel >= NUMBER_OF_ORDERED_STREAMS) {
-                  for (unsigned int messageHandlerIndex = 0;
-                       messageHandlerIndex < messageHandlerList.Size(); messageHandlerIndex++)
+                  for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
+                       messageHandlerIndex++)
                      messageHandlerList[messageHandlerIndex]->OnReliabilityLayerNotification(
-                         "internalPacket->orderingChannel >= NUMBER_OF_ORDERED_STREAMS",
-                         BYTES_TO_BITS(length), systemAddress, true);
+                         "internalPacket->orderingChannel >= NUMBER_OF_ORDERED_STREAMS", BYTES_TO_BITS(length),
+                         systemAddress, true);
 
                   bpsMetrics[(int)USER_MESSAGE_BYTES_RECEIVED_IGNORED].Push1(
                       timeRead, BITS_TO_BYTES(internalPacket->dataBitLength));
@@ -932,16 +914,14 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
             // 8/12/09 was previously not checking if the message was reliable. However, on
             // packetloss this would mean you'd eventually exceed the hole count because unreliable
             // messages were never resent, and you'd stop getting messages
-            if (internalPacket->reliability == RELIABLE ||
-                internalPacket->reliability == RELIABLE_SEQUENCED ||
+            if (internalPacket->reliability == RELIABLE || internalPacket->reliability == RELIABLE_SEQUENCED ||
                 internalPacket->reliability == RELIABLE_ORDERED) {
                // If the following conditional is true then this either a duplicate packet
                // or an older out of order packet
                // The subtraction unsigned overflow is intentional
-               holeCount = (DatagramSequenceNumberType)(internalPacket->reliableMessageNumber -
-                                                        receivedPacketsBaseIndex);
-               const DatagramSequenceNumberType typeRange =
-                   (DatagramSequenceNumberType)(const uint32_t)-1;
+               holeCount =
+                   (DatagramSequenceNumberType)(internalPacket->reliableMessageNumber - receivedPacketsBaseIndex);
+               const DatagramSequenceNumberType typeRange = (DatagramSequenceNumberType)(const uint32_t)-1;
 
                // TESTING1
                // 					printf("waiting on reliableMessageNumber=%i
@@ -956,11 +936,11 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                   bpsMetrics[(int)USER_MESSAGE_BYTES_RECEIVED_IGNORED].Push1(
                       timeRead, BITS_TO_BYTES(internalPacket->dataBitLength));
 
-                  for (unsigned int messageHandlerIndex = 0;
-                       messageHandlerIndex < messageHandlerList.Size(); messageHandlerIndex++)
+                  for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
+                       messageHandlerIndex++)
                      messageHandlerList[messageHandlerIndex]->OnReliabilityLayerNotification(
-                         "holeCount > typeRange/(DatagramSequenceNumberType) 2",
-                         BYTES_TO_BITS(length), systemAddress, false);
+                         "holeCount > typeRange/(DatagramSequenceNumberType) 2", BYTES_TO_BITS(length), systemAddress,
+                         false);
 
                   // Duplicate packet
                   FreeInternalPacketData(internalPacket, _FILE_AND_LINE_);
@@ -973,11 +953,11 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                   if (hasReceivedPacketQueue[holeCount] != false)  // non-zero means this is a hole
                   {
 #ifdef LOG_TRIVIAL_NOTIFICATIONS
-                     for (unsigned int messageHandlerIndex = 0;
-                          messageHandlerIndex < messageHandlerList.Size(); messageHandlerIndex++)
+                     for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
+                          messageHandlerIndex++)
                         messageHandlerList[messageHandlerIndex]->OnReliabilityLayerNotification(
-                            "Higher count pushed to hasReceivedPacketQueue", BYTES_TO_BITS(length),
-                            systemAddress, false);
+                            "Higher count pushed to hasReceivedPacketQueue", BYTES_TO_BITS(length), systemAddress,
+                            false);
 #endif
 
                      // Fill in the hole
@@ -987,11 +967,10 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                          timeRead, BITS_TO_BYTES(internalPacket->dataBitLength));
 
 #ifdef LOG_TRIVIAL_NOTIFICATIONS
-                     for (unsigned int messageHandlerIndex = 0;
-                          messageHandlerIndex < messageHandlerList.Size(); messageHandlerIndex++)
+                     for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
+                          messageHandlerIndex++)
                         messageHandlerList[messageHandlerIndex]->OnReliabilityLayerNotification(
-                            "Duplicate packet ignored", BYTES_TO_BITS(length), systemAddress,
-                            false);
+                            "Duplicate packet ignored", BYTES_TO_BITS(length), systemAddress, false);
 #endif
 
                      // Duplicate packet
@@ -1005,8 +984,8 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                   if (holeCount > (DatagramSequenceNumberType)1000000) {
                      RakAssert("Hole count too high. See ReliabilityLayer.h" && 0);
 
-                     for (unsigned int messageHandlerIndex = 0;
-                          messageHandlerIndex < messageHandlerList.Size(); messageHandlerIndex++)
+                     for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
+                          messageHandlerIndex++)
                         messageHandlerList[messageHandlerIndex]->OnReliabilityLayerNotification(
                             "holeCount > 1000000", BYTES_TO_BITS(length), systemAddress, true);
 
@@ -1021,11 +1000,11 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                   }
 
 #ifdef LOG_TRIVIAL_NOTIFICATIONS
-                  for (unsigned int messageHandlerIndex = 0;
-                       messageHandlerIndex < messageHandlerList.Size(); messageHandlerIndex++)
+                  for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
+                       messageHandlerIndex++)
                      messageHandlerList[messageHandlerIndex]->OnReliabilityLayerNotification(
-                         "Adding to hasReceivedPacketQueue later ordered message",
-                         BYTES_TO_BITS(length), systemAddress, false);
+                         "Adding to hasReceivedPacketQueue later ordered message", BYTES_TO_BITS(length), systemAddress,
+                         false);
 #endif
 
                   // Fix - sending on a higher priority gives us a very very high received packets
@@ -1037,12 +1016,11 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                   // Add 0 times to the queue until (reliableMessageNumber - baseIndex) < queue
                   // size.
                   while ((unsigned int)(holeCount) > hasReceivedPacketQueue.Size())
-                     hasReceivedPacketQueue.Push(
-                         true,
-                         _FILE_AND_LINE_);  // time+(CCTimeType)60 * (CCTimeType)1000 *
-                                            // (CCTimeType)1000);
-                                            // // Didn't get this packet - set the time to give up
-                                            // waiting
+                     hasReceivedPacketQueue.Push(true,
+                                                 _FILE_AND_LINE_);  // time+(CCTimeType)60 * (CCTimeType)1000 *
+                                                                    // (CCTimeType)1000);
+                                                                    // // Didn't get this packet - set the time to give
+                                                                    // up waiting
                   hasReceivedPacketQueue.Push(false, _FILE_AND_LINE_);  // Got the packet
 #ifdef _DEBUG
                   // If this assert hits then DatagramSequenceNumberType has overflowed
@@ -1059,8 +1037,7 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
 
             // If the allocated buffer is > DEFAULT_HAS_RECEIVED_PACKET_QUEUE_SIZE and it is 3x
             // greater than the number of elements actually being used
-            if (hasReceivedPacketQueue.AllocationSize() >
-                    (unsigned int)DEFAULT_HAS_RECEIVED_PACKET_QUEUE_SIZE &&
+            if (hasReceivedPacketQueue.AllocationSize() > (unsigned int)DEFAULT_HAS_RECEIVED_PACKET_QUEUE_SIZE &&
                 hasReceivedPacketQueue.AllocationSize() > hasReceivedPacketQueue.Size() * 3)
                hasReceivedPacketQueue.Compress(_FILE_AND_LINE_);
 
@@ -1259,21 +1236,20 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                if (internalPacket->reliability != RELIABLE_ORDERED &&
                    internalPacket->reliability != RELIABLE_SEQUENCED &&
                    internalPacket->reliability != UNRELIABLE_SEQUENCED)
-                  internalPacket->orderingChannel =
-                      255;  // Use 255 to designate not sequenced and not ordered
+                  internalPacket->orderingChannel = 255;  // Use 255 to designate not sequenced and not ordered
 
                InsertIntoSplitPacketList(internalPacket, timeRead);
 
-               internalPacket = BuildPacketFromSplitPacketList(
-                   internalPacket->splitPacketId, timeRead, s, systemAddress, rnr, updateBitStream);
+               internalPacket = BuildPacketFromSplitPacketList(internalPacket->splitPacketId, timeRead, s,
+                                                               systemAddress, rnr, updateBitStream);
 
                if (internalPacket == 0) {
 #ifdef LOG_TRIVIAL_NOTIFICATIONS
-                  for (unsigned int messageHandlerIndex = 0;
-                       messageHandlerIndex < messageHandlerList.Size(); messageHandlerIndex++)
+                  for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
+                       messageHandlerIndex++)
                      messageHandlerList[messageHandlerIndex]->OnReliabilityLayerNotification(
-                         "BuildPacketFromSplitPacketList did not return anything.",
-                         BYTES_TO_BITS(length), systemAddress, false);
+                         "BuildPacketFromSplitPacketList did not return anything.", BYTES_TO_BITS(length),
+                         systemAddress, false);
 #endif
 
                   // Don't have all the parts yet
@@ -1291,8 +1267,7 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
 #ifdef PRINT_TO_FILE_RELIABLE_ORDERED_TEST
 
                // ___________________
-               BitStream bitStream(internalPacket->data,
-                                   BITS_TO_BYTES(internalPacket->dataBitLength), false);
+               BitStream bitStream(internalPacket->data, BITS_TO_BYTES(internalPacket->dataBitLength), false);
                unsigned int receivedPacketNumber;
                RakNet::Time receivedTime;
                unsigned char streamNumber;
@@ -1316,32 +1291,27 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                // ___________________
 #endif
 
-               if (internalPacket->orderingIndex ==
-                   orderedReadIndex[internalPacket->orderingChannel]) {
+               if (internalPacket->orderingIndex == orderedReadIndex[internalPacket->orderingChannel]) {
                   // Has current ordering index
                   if (internalPacket->reliability == RELIABLE_SEQUENCED ||
                       internalPacket->reliability == UNRELIABLE_SEQUENCED) {
                      // Is sequenced
-                     if (IsOlderOrderedPacket(
-                             internalPacket->sequencingIndex,
-                             highestSequencedReadIndex[internalPacket->orderingChannel]) == false) {
+                     if (IsOlderOrderedPacket(internalPacket->sequencingIndex,
+                                              highestSequencedReadIndex[internalPacket->orderingChannel]) == false) {
                         // Expected or highest known value
 
 #ifdef PRINT_TO_FILE_RELIABLE_ORDERED_TEST
                         if (packetId == ID_USER_PACKET_ENUM + 1 && fp) {
-                           fprintf(fp, "Returning %i, %s by fallthrough. OI=%i. SI=%i.\n",
-                                   receivedPacketNumber, type, internalPacket->orderingIndex.val,
-                                   internalPacket->sequencingIndex);
+                           fprintf(fp, "Returning %i, %s by fallthrough. OI=%i. SI=%i.\n", receivedPacketNumber, type,
+                                   internalPacket->orderingIndex.val, internalPacket->sequencingIndex);
                            fflush(fp);
                         }
 
                         if (packetId == ID_USER_PACKET_ENUM + 1) {
                            if (receivedPacketNumber < packetNumber) {
                               if (fp) {
-                                 fprintf(
-                                     fp,
-                                     "Out of order packet from fallthrough! Expecting %i got %i\n",
-                                     receivedPacketNumber, packetNumber);
+                                 fprintf(fp, "Out of order packet from fallthrough! Expecting %i got %i\n",
+                                         receivedPacketNumber, packetNumber);
                                  fflush(fp);
                               }
                            }
@@ -1359,19 +1329,18 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                      } else {
 #ifdef PRINT_TO_FILE_RELIABLE_ORDERED_TEST
                         if (packetId == ID_USER_PACKET_ENUM + 1 && fp) {
-                           fprintf(fp, "Discarding %i, %s late sequenced. OI=%i. SI=%i.\n",
-                                   receivedPacketNumber, type, internalPacket->orderingIndex.val,
-                                   internalPacket->sequencingIndex);
+                           fprintf(fp, "Discarding %i, %s late sequenced. OI=%i. SI=%i.\n", receivedPacketNumber, type,
+                                   internalPacket->orderingIndex.val, internalPacket->sequencingIndex);
                            fflush(fp);
                         }
 #endif
 
 #ifdef LOG_TRIVIAL_NOTIFICATIONS
-                        for (unsigned int messageHandlerIndex = 0;
-                             messageHandlerIndex < messageHandlerList.Size(); messageHandlerIndex++)
+                        for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
+                             messageHandlerIndex++)
                            messageHandlerList[messageHandlerIndex]->OnReliabilityLayerNotification(
-                               "Sequenced rejected: lower than highest known value",
-                               BYTES_TO_BITS(length), systemAddress, false);
+                               "Sequenced rejected: lower than highest known value", BYTES_TO_BITS(length),
+                               systemAddress, false);
 #endif
 
                         // Lower than highest known value
@@ -1388,21 +1357,18 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
 
 #ifdef PRINT_TO_FILE_RELIABLE_ORDERED_TEST
                      if (packetId == ID_USER_PACKET_ENUM + 1 && fp) {
-                        fprintf(fp, "outputting immediate %i, %s. OI=%i. SI=%i.",
-                                receivedPacketNumber, type, internalPacket->orderingIndex.val,
-                                internalPacket->sequencingIndex);
+                        fprintf(fp, "outputting immediate %i, %s. OI=%i. SI=%i.", receivedPacketNumber, type,
+                                internalPacket->orderingIndex.val, internalPacket->sequencingIndex);
                         if (orderingHeaps[internalPacket->orderingChannel].Size() == 0)
                            fprintf(fp, "heap empty\n");
                         else
                            fprintf(fp, "heap head=%i\n",
-                                   orderingHeaps[internalPacket->orderingChannel]
-                                       .Peek()
-                                       ->orderingIndex.val);
+                                   orderingHeaps[internalPacket->orderingChannel].Peek()->orderingIndex.val);
 
                         if (receivedPacketNumber < packetNumber) {
                            if (packetId == ID_USER_PACKET_ENUM + 1 && fp) {
-                              fprintf(fp, "Out of order packet arrived! Expecting %i got %i\n",
-                                      receivedPacketNumber, packetNumber);
+                              fprintf(fp, "Out of order packet arrived! Expecting %i got %i\n", receivedPacketNumber,
+                                      packetNumber);
                               fflush(fp);
                            }
                         }
@@ -1422,8 +1388,7 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                         internalPacket = orderingHeaps[internalPacket->orderingChannel].Pop(0);
 
 #ifdef PRINT_TO_FILE_RELIABLE_ORDERED_TEST
-                        BitStream bitStream2(internalPacket->data,
-                                             BITS_TO_BYTES(internalPacket->dataBitLength), false);
+                        BitStream bitStream2(internalPacket->data, BITS_TO_BYTES(internalPacket->dataBitLength), false);
                         bitStream2.IgnoreBits(8);  // Ignore ID_TIMESTAMP
                         bitStream2.Read(receivedTime);
                         bitStream2.IgnoreBits(8);  // Ignore ID_USER_ENUM+1
@@ -1437,9 +1402,8 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                            type = "RELIABLE_ORDERED";
 
                         if (packetId == ID_USER_PACKET_ENUM + 1 && fp) {
-                           fprintf(fp, "Heap pop %i, %s. OI=%i. SI=%i.\n", receivedPacketNumber,
-                                   type, internalPacket->orderingIndex.val,
-                                   internalPacket->sequencingIndex);
+                           fprintf(fp, "Heap pop %i, %s. OI=%i. SI=%i.\n", receivedPacketNumber, type,
+                                   internalPacket->orderingIndex.val, internalPacket->sequencingIndex);
                            fflush(fp);
 
                            if (receivedPacketNumber < packetNumber) {
@@ -1460,8 +1424,7 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                         if (internalPacket->reliability == RELIABLE_ORDERED) {
                            orderedReadIndex[internalPacket->orderingChannel]++;
                         } else {
-                           highestSequencedReadIndex[internalPacket->orderingChannel] =
-                               internalPacket->sequencingIndex;
+                           highestSequencedReadIndex[internalPacket->orderingChannel] = internalPacket->sequencingIndex;
                         }
                      }
 
@@ -1469,8 +1432,7 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                      goto CONTINUE_SOCKET_DATA_PARSE_LOOP;
                   }
                } else if (IsOlderOrderedPacket(internalPacket->orderingIndex,
-                                               orderedReadIndex[internalPacket->orderingChannel]) ==
-                          false) {
+                                               orderedReadIndex[internalPacket->orderingChannel]) == false) {
                   // internalPacket->_orderingIndex is greater
                   // If a message has a greater ordering index, and is sequenced or ordered, buffer
                   // it Sequenced has a lower heap weight, ordered has max sequenced weight
@@ -1481,35 +1443,30 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                          orderedReadIndex[internalPacket->orderingChannel];
 
                   reliabilityHeapWeightType orderedHoleCount =
-                      internalPacket->orderingIndex -
-                      heapIndexOffsets[internalPacket->orderingChannel];
+                      internalPacket->orderingIndex - heapIndexOffsets[internalPacket->orderingChannel];
                   reliabilityHeapWeightType weight = orderedHoleCount * 1048576;
                   if (internalPacket->reliability == RELIABLE_SEQUENCED ||
                       internalPacket->reliability == UNRELIABLE_SEQUENCED)
                      weight += internalPacket->sequencingIndex;
                   else
                      weight += (1048576 - 1);
-                  orderingHeaps[internalPacket->orderingChannel].Push(weight, internalPacket,
-                                                                      _FILE_AND_LINE_);
+                  orderingHeaps[internalPacket->orderingChannel].Push(weight, internalPacket, _FILE_AND_LINE_);
 
 #ifdef PRINT_TO_FILE_RELIABLE_ORDERED_TEST
                   if (packetId == ID_USER_PACKET_ENUM + 1 && fp) {
                      fprintf(fp,
-                             "Heap push %i, %s, weight=%" PRINTF_64_BIT_MODIFIER
-                             "u. OI=%i. waiting on %i. SI=%i.\n",
+                             "Heap push %i, %s, weight=%" PRINTF_64_BIT_MODIFIER "u. OI=%i. waiting on %i. SI=%i.\n",
                              receivedPacketNumber, type, weight, internalPacket->orderingIndex.val,
-                             orderedReadIndex[internalPacket->orderingChannel].val,
-                             internalPacket->sequencingIndex);
+                             orderedReadIndex[internalPacket->orderingChannel].val, internalPacket->sequencingIndex);
                      fflush(fp);
                   }
 #endif
 
 #ifdef LOG_TRIVIAL_NOTIFICATIONS
-                  for (unsigned int messageHandlerIndex = 0;
-                       messageHandlerIndex < messageHandlerList.Size(); messageHandlerIndex++)
+                  for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
+                       messageHandlerIndex++)
                      messageHandlerList[messageHandlerIndex]->OnReliabilityLayerNotification(
-                         "Larger number ordered packet leaving holes", BYTES_TO_BITS(length),
-                         systemAddress, false);
+                         "Larger number ordered packet leaving holes", BYTES_TO_BITS(length), systemAddress, false);
 #endif
 
                   // Buffered, nothing to do
@@ -1520,8 +1477,8 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                   ReleaseToInternalPacketPool(internalPacket);
 
 #ifdef LOG_TRIVIAL_NOTIFICATIONS
-                  for (unsigned int messageHandlerIndex = 0;
-                       messageHandlerIndex < messageHandlerList.Size(); messageHandlerIndex++)
+                  for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
+                       messageHandlerIndex++)
                      messageHandlerList[messageHandlerIndex]->OnReliabilityLayerNotification(
                          "Rejected older resend", BYTES_TO_BITS(length), systemAddress, false);
 #endif
@@ -1531,8 +1488,8 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
                }
             }
 
-            bpsMetrics[(int)USER_MESSAGE_BYTES_RECEIVED_PROCESSED].Push1(
-                timeRead, BITS_TO_BYTES(internalPacket->dataBitLength));
+            bpsMetrics[(int)USER_MESSAGE_BYTES_RECEIVED_PROCESSED].Push1(timeRead,
+                                                                         BITS_TO_BYTES(internalPacket->dataBitLength));
 
             // Nothing special about this packet.  Add it to the output queue
             outputQueue.Push(internalPacket, _FILE_AND_LINE_);
@@ -1585,9 +1542,8 @@ BitSize_t ReliabilityLayer::Receive(unsigned char **data) {
 // ordering channel is from 0 to 255 and specifies what stream to use
 //-------------------------------------------------------------------------------------------------------
 bool ReliabilityLayer::Send(char *data, BitSize_t numberOfBitsToSend, PacketPriority priority,
-                            PacketReliability reliability, unsigned char orderingChannel,
-                            bool makeDataCopy, int MTUSize, CCTimeType currentTime,
-                            uint32_t receipt) {
+                            PacketReliability reliability, unsigned char orderingChannel, bool makeDataCopy,
+                            int MTUSize, CCTimeType currentTime, uint32_t receipt) {
 #ifdef _DEBUG
    RakAssert(!(reliability >= NUMBER_OF_RELIABILITIES || reliability < 0));
    RakAssert(!(priority > NUMBER_OF_PRIORITIES || priority < 0));
@@ -1644,8 +1600,8 @@ bool ReliabilityLayer::Send(char *data, BitSize_t numberOfBitsToSend, PacketPrio
    // Calculate if I need to split the packet
    //	int headerLength = BITS_TO_BYTES( GetMessageHeaderLengthBits( internalPacket, true ) );
 
-   unsigned int maxDataSizeBytes = GetMaxDatagramSizeExcludingMessageHeaderBytes() -
-                                   BITS_TO_BYTES(GetMaxMessageHeaderLengthBits());
+   unsigned int maxDataSizeBytes =
+       GetMaxDatagramSizeExcludingMessageHeaderBytes() - BITS_TO_BYTES(GetMaxMessageHeaderLengthBits());
 
    bool splitPacket = numberOfBytesToSend > maxDataSizeBytes;
 
@@ -1666,8 +1622,7 @@ bool ReliabilityLayer::Send(char *data, BitSize_t numberOfBitsToSend, PacketPrio
 
    //	++sendMessageNumberIndex;
 
-   if (internalPacket->reliability == RELIABLE_SEQUENCED ||
-       internalPacket->reliability == UNRELIABLE_SEQUENCED
+   if (internalPacket->reliability == RELIABLE_SEQUENCED || internalPacket->reliability == UNRELIABLE_SEQUENCED
        //		||
        //		internalPacket->reliability == RELIABLE_SEQUENCED_WITH_ACK_RECEIPT ||
        //		internalPacket->reliability == UNRELIABLE_SEQUENCED_WITH_ACK_RECEIPT
@@ -1716,13 +1671,11 @@ bool ReliabilityLayer::Send(char *data, BitSize_t numberOfBitsToSend, PacketPrio
 
    RakAssert(internalPacket->dataBitLength < BYTES_TO_BITS(MAXIMUM_MTU_SIZE));
    RakAssert(internalPacket->messageNumberAssigned == false);
-   outgoingPacketBuffer.Push(GetNextWeight(internalPacket->priority), internalPacket,
-                             _FILE_AND_LINE_);
+   outgoingPacketBuffer.Push(GetNextWeight(internalPacket->priority), internalPacket, _FILE_AND_LINE_);
    RakAssert(outgoingPacketBuffer.Size() == 0 ||
              outgoingPacketBuffer.Peek()->dataBitLength < BYTES_TO_BITS(MAXIMUM_MTU_SIZE));
    statistics.messageInSendBuffer[(int)internalPacket->priority]++;
-   statistics.bytesInSendBuffer[(int)internalPacket->priority] +=
-       (double)BITS_TO_BYTES(internalPacket->dataBitLength);
+   statistics.bytesInSendBuffer[(int)internalPacket->priority] += (double)BITS_TO_BYTES(internalPacket->dataBitLength);
 
    //	sendPacketSet[priority].WriteUnlock();
    return true;
@@ -1730,9 +1683,8 @@ bool ReliabilityLayer::Send(char *data, BitSize_t numberOfBitsToSend, PacketPrio
 //-------------------------------------------------------------------------------------------------------
 // Run this once per game cycle.  Handles internal lists and actually does the send
 //-------------------------------------------------------------------------------------------------------
-void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, int MTUSize,
-                              CCTimeType time, unsigned bitsPerSecondLimit,
-                              DataStructures::List<PluginInterface2 *> &messageHandlerList,
+void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, int MTUSize, CCTimeType time,
+                              unsigned bitsPerSecondLimit, DataStructures::List<PluginInterface2 *> &messageHandlerList,
                               RakNetRandom *rnr, BitStream &updateBitStream)
 
 {
@@ -1827,8 +1779,7 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
 #if CC_TIME_TYPE_BYTES == 4
    if (statistics.messagesInResendBuffer != 0 && AckTimeout(time))
 #else
-   if (statistics.messagesInResendBuffer != 0 &&
-       AckTimeout(RakNet::TimeMS(time / (CCTimeType)1000)))
+   if (statistics.messagesInResendBuffer != 0 && AckTimeout(RakNet::TimeMS(time / (CCTimeType)1000)))
 #endif
    {
       // SHOW - dead connection
@@ -1866,8 +1817,7 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
    congestionManager.Update(time, hasDataToSendOrResend);
 
    statistics.BPSLimitByOutgoingBandwidthLimit = BITS_TO_BYTES(bitsPerSecondLimit);
-   statistics.BPSLimitByCongestionControl =
-       congestionManager.GetBytesPerSecondLimitByCongestionControl();
+   statistics.BPSLimitByCongestionControl = congestionManager.GetBytesPerSecondLimitByCongestionControl();
 
    unsigned int i;
    if (time > lastBpsClear +
@@ -1893,8 +1843,8 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
             AllocInternalPacketData(ackReceipt, 5, false, _FILE_AND_LINE_);
             ackReceipt->dataBitLength = BYTES_TO_BITS(5);
             ackReceipt->data[0] = (MessageID)ID_SND_RECEIPT_LOSS;
-            memcpy(ackReceipt->data + sizeof(MessageID),
-                   &unreliableWithAckReceiptHistory[i].sendReceiptSerial, sizeof(uint32_t));
+            memcpy(ackReceipt->data + sizeof(MessageID), &unreliableWithAckReceiptHistory[i].sendReceiptSerial,
+                   sizeof(uint32_t));
             outputQueue.Push(ackReceipt, _FILE_AND_LINE_);
 
             // Remove, swap with last
@@ -1914,8 +1864,8 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
       dhf.hasBAndAS = false;
       ResetPacketsAndDatagrams();
 
-      int transmissionBandwidth = congestionManager.GetTransmissionBandwidth(
-          time, timeSinceLastTick, unacknowledgedBytes, dhf.isContinuousSend);
+      int transmissionBandwidth = congestionManager.GetTransmissionBandwidth(time, timeSinceLastTick,
+                                                                             unacknowledgedBytes, dhf.isContinuousSend);
       int retransmissionBandwidth = congestionManager.GetRetransmissionBandwidth(
           time, timeSinceLastTick, unacknowledgedBytes, dhf.isContinuousSend);
       if (retransmissionBandwidth > 0 || transmissionBandwidth > 0) {
@@ -1934,10 +1884,8 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
 
                // if ( internalPacket->nextActionTime < time )
                if (time - internalPacket->nextActionTime < (((CCTimeType)-1) / 2)) {
-                  nextPacketBitLength =
-                      internalPacket->headerLength + internalPacket->dataBitLength;
-                  if (datagramSizeSoFar + nextPacketBitLength >
-                      GetMaxDatagramSizeExcludingMessageHeaderBits()) {
+                  nextPacketBitLength = internalPacket->headerLength + internalPacket->dataBitLength;
+                  if (datagramSizeSoFar + nextPacketBitLength > GetMaxDatagramSizeExcludingMessageHeaderBits()) {
                      // Gathers all PushPackets()
                      PushDatagram();
                      break;
@@ -1947,8 +1895,7 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
 
                   CC_DEBUG_PRINTF_2("Rs %i ", internalPacket->reliableMessageNumber.val);
 
-                  bpsMetrics[(int)USER_MESSAGE_BYTES_RESENT].Push1(
-                      time, BITS_TO_BYTES(internalPacket->dataBitLength));
+                  bpsMetrics[(int)USER_MESSAGE_BYTES_RESENT].Push1(time, BITS_TO_BYTES(internalPacket->dataBitLength));
 
                   // Testing1
                   // 						if
@@ -1967,8 +1914,8 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
 
                   pushedAnything = true;
 
-                  for (unsigned int messageHandlerIndex = 0;
-                       messageHandlerIndex < messageHandlerList.Size(); messageHandlerIndex++) {
+                  for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
+                       messageHandlerIndex++) {
 #if CC_TIME_TYPE_BYTES == 4
                      messageHandlerList[messageHandlerIndex]->OnInternalPacket(
                          internalPacket,
@@ -2021,26 +1968,23 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
             pushedAnything = false;
 
             statistics.isLimitedByOutgoingBandwidthLimit =
-                bitsPerSecondLimit != 0 && BITS_TO_BYTES(bitsPerSecondLimit) <
-                                               bpsMetrics[USER_MESSAGE_BYTES_SENT].GetBPS1(time);
+                bitsPerSecondLimit != 0 &&
+                BITS_TO_BYTES(bitsPerSecondLimit) < bpsMetrics[USER_MESSAGE_BYTES_SENT].GetBPS1(time);
 
-            while (outgoingPacketBuffer.Size() &&
-                   statistics.isLimitedByOutgoingBandwidthLimit == false)
+            while (outgoingPacketBuffer.Size() && statistics.isLimitedByOutgoingBandwidthLimit == false)
             // while ( sendPacketSet[ i ].Size() )
             {
                internalPacket = outgoingPacketBuffer.Peek();
                RakAssert(internalPacket->messageNumberAssigned == false);
                RakAssert(outgoingPacketBuffer.Size() == 0 ||
-                         outgoingPacketBuffer.Peek()->dataBitLength <
-                             BYTES_TO_BITS(MAXIMUM_MTU_SIZE));
+                         outgoingPacketBuffer.Peek()->dataBitLength < BYTES_TO_BITS(MAXIMUM_MTU_SIZE));
 
                // internalPacket = sendPacketSet[ i ].Peek();
                if (internalPacket->data == 0) {
                   // sendPacketSet[ i ].Pop();
                   outgoingPacketBuffer.Pop(0);
                   RakAssert(outgoingPacketBuffer.Size() == 0 ||
-                            outgoingPacketBuffer.Peek()->dataBitLength <
-                                BYTES_TO_BITS(MAXIMUM_MTU_SIZE));
+                            outgoingPacketBuffer.Peek()->dataBitLength < BYTES_TO_BITS(MAXIMUM_MTU_SIZE));
                   statistics.messageInSendBuffer[(int)internalPacket->priority]--;
                   statistics.bytesInSendBuffer[(int)internalPacket->priority] -=
                       (double)BITS_TO_BYTES(internalPacket->dataBitLength);
@@ -2050,8 +1994,7 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
 
                internalPacket->headerLength = GetMessageHeaderLengthBits(internalPacket);
                nextPacketBitLength = internalPacket->headerLength + internalPacket->dataBitLength;
-               if (datagramSizeSoFar + nextPacketBitLength >
-                   GetMaxDatagramSizeExcludingMessageHeaderBits()) {
+               if (datagramSizeSoFar + nextPacketBitLength > GetMaxDatagramSizeExcludingMessageHeaderBits()) {
                   // Hit MTU. May still push packets if smaller ones exist at a lower priority
                   RakAssert(datagramSizeSoFar != 0);
                   RakAssert(internalPacket->dataBitLength < BYTES_TO_BITS(MAXIMUM_MTU_SIZE));
@@ -2059,8 +2002,7 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
                }
 
                bool isReliable;
-               if (internalPacket->reliability == RELIABLE ||
-                   internalPacket->reliability == RELIABLE_SEQUENCED ||
+               if (internalPacket->reliability == RELIABLE || internalPacket->reliability == RELIABLE_SEQUENCED ||
                    internalPacket->reliability == RELIABLE_ORDERED ||
                    internalPacket->reliability == RELIABLE_WITH_ACK_RECEIPT ||
                    //						internalPacket->reliability ==
@@ -2073,8 +2015,7 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
                // sendPacketSet[ i ].Pop();
                outgoingPacketBuffer.Pop(0);
                RakAssert(outgoingPacketBuffer.Size() == 0 ||
-                         outgoingPacketBuffer.Peek()->dataBitLength <
-                             BYTES_TO_BITS(MAXIMUM_MTU_SIZE));
+                         outgoingPacketBuffer.Peek()->dataBitLength < BYTES_TO_BITS(MAXIMUM_MTU_SIZE));
                RakAssert(internalPacket->messageNumberAssigned == false);
                statistics.messageInSendBuffer[(int)internalPacket->priority]--;
                statistics.bytesInSendBuffer[(int)internalPacket->priority] -=
@@ -2126,14 +2067,13 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
                      RakAssert(time - internalPacket->nextActionTime < threshhold);
                   }
                   // resendTree.Insert( internalPacket->reliableMessageNumber, internalPacket);
-                  if (resendBuffer[internalPacket->reliableMessageNumber &
-                                   (uint32_t)RESEND_BUFFER_ARRAY_MASK] != 0) {
+                  if (resendBuffer[internalPacket->reliableMessageNumber & (uint32_t)RESEND_BUFFER_ARRAY_MASK] != 0) {
                      //								bool overflow =
                      // ResendBufferOverflow();
                      RakAssert(0);
                   }
-                  resendBuffer[internalPacket->reliableMessageNumber &
-                               (uint32_t)RESEND_BUFFER_ARRAY_MASK] = internalPacket;
+                  resendBuffer[internalPacket->reliableMessageNumber & (uint32_t)RESEND_BUFFER_ARRAY_MASK] =
+                      internalPacket;
                   statistics.messagesInResendBuffer++;
                   statistics.bytesInResendBuffer += BITS_TO_BYTES(internalPacket->dataBitLength);
 
@@ -2149,16 +2089,14 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
                           congestionManager.GetNextDatagramSequenceNumber() +
                               packetsToSendThisUpdateDatagramBoundaries.Size(),
                           internalPacket->sendReceiptSerial,
-                          congestionManager.GetRTOForRetransmission(internalPacket->timesSent + 1) +
-                              time),
+                          congestionManager.GetRTOForRetransmission(internalPacket->timesSent + 1) + time),
                       _FILE_AND_LINE_);
                }
 
                // If isReliable is false, the packet and its contents will be added to a list to be
                // freed in ClearPacketsAndDatagrams However, the internalPacket structure will
                // remain allocated and be in the resendBuffer list if it requires a receipt
-               bpsMetrics[(int)USER_MESSAGE_BYTES_SENT].Push1(
-                   time, BITS_TO_BYTES(internalPacket->dataBitLength));
+               bpsMetrics[(int)USER_MESSAGE_BYTES_SENT].Push1(time, BITS_TO_BYTES(internalPacket->dataBitLength));
 
                // Testing1
                // 					if
@@ -2171,8 +2109,8 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
                PushPacket(time, internalPacket, isReliable);
                internalPacket->timesSent++;
 
-               for (unsigned int messageHandlerIndex = 0;
-                    messageHandlerIndex < messageHandlerList.Size(); messageHandlerIndex++) {
+               for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
+                    messageHandlerIndex++) {
 #if CC_TIME_TYPE_BYTES == 4
                   messageHandlerList[messageHandlerIndex]->OnInternalPacket(
                       internalPacket,
@@ -2204,8 +2142,8 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
          }
       }
 
-      for (unsigned int datagramIndex = 0;
-           datagramIndex < packetsToSendThisUpdateDatagramBoundaries.Size(); datagramIndex++) {
+      for (unsigned int datagramIndex = 0; datagramIndex < packetsToSendThisUpdateDatagramBoundaries.Size();
+           datagramIndex++) {
          if (datagramIndex > 0) dhf.isContinuousSend = true;
          MessageNumberNode *messageNumberNode = 0;
          dhf.datagramNumber = congestionManager.GetAndIncrementNextDatagramSequenceNumber();
@@ -2213,8 +2151,8 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
 
          // printf("%p pushing datagram %i\n", this, dhf.datagramNumber.val);
 
-         bool isSecondOfPacketPair = dhf.isPacketPair && datagramIndex > 0 &&
-                                     datagramsToSendThisUpdateIsPair[datagramIndex - 1];
+         bool isSecondOfPacketPair =
+             dhf.isPacketPair && datagramIndex > 0 && datagramsToSendThisUpdateIsPair[datagramIndex - 1];
          unsigned int msgIndex, msgTerm;
          if (datagramIndex == 0) {
             msgIndex = 0;
@@ -2238,8 +2176,7 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
                 packetsToSendThisUpdate[msgIndex]->reliability != UNRELIABLE_SEQUENCED) {
                if (messageNumberNode == 0) {
                   messageNumberNode = AddFirstToDatagramHistory(
-                      dhf.datagramNumber, packetsToSendThisUpdate[msgIndex]->reliableMessageNumber,
-                      time);
+                      dhf.datagramNumber, packetsToSendThisUpdate[msgIndex]->reliableMessageNumber, time);
                } else {
                   messageNumberNode = AddSubsequentToDatagramHistory(
                       messageNumberNode, packetsToSendThisUpdate[msgIndex]->reliableMessageNumber);
@@ -2247,8 +2184,7 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
             }
 
             RakAssert(updateBitStream.GetNumberOfBytesUsed() <= MAXIMUM_MTU_SIZE - UDP_HEADER_SIZE);
-            WriteToBitStreamFromInternalPacket(&updateBitStream, packetsToSendThisUpdate[msgIndex],
-                                               time);
+            WriteToBitStreamFromInternalPacket(&updateBitStream, packetsToSendThisUpdate[msgIndex], time);
             RakAssert(updateBitStream.GetNumberOfBytesUsed() <= MAXIMUM_MTU_SIZE - UDP_HEADER_SIZE);
             msgIndex++;
          }
@@ -2268,8 +2204,7 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
          // Store what message ids were sent with this datagram
          //	datagramMessageIDTree.Insert(dhf.datagramNumber,idList);
 
-         congestionManager.OnSendBytes(
-             time, UDP_HEADER_SIZE + DatagramHeaderFormat::GetDataHeaderByteLength());
+         congestionManager.OnSendBytes(time, UDP_HEADER_SIZE + DatagramHeaderFormat::GetDataHeaderByteLength());
 
          SendBitStream(s, systemAddress, &updateBitStream, rnr, time);
 
@@ -2302,9 +2237,8 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
 //-------------------------------------------------------------------------------------------------------
 // Writes a bitstream to the socket
 //-------------------------------------------------------------------------------------------------------
-void ReliabilityLayer::SendBitStream(RakNetSocket2 *s, SystemAddress &systemAddress,
-                                     RakNet::BitStream *bitStream, RakNetRandom *rnr,
-                                     CCTimeType currentTime) {
+void ReliabilityLayer::SendBitStream(RakNetSocket2 *s, SystemAddress &systemAddress, RakNet::BitStream *bitStream,
+                                     RakNetRandom *rnr, CCTimeType currentTime) {
    (void)systemAddress;
    (void)rnr;
 
@@ -2422,9 +2356,7 @@ void ReliabilityLayer::ApplyNetworkSimulator(double _packetloss, RakNet::TimeMS 
 #endif
 }
 //-------------------------------------------------------------------------------------------------------
-void ReliabilityLayer::SetSplitMessageProgressInterval(int interval) {
-   splitMessageProgressInterval = interval;
-}
+void ReliabilityLayer::SetSplitMessageProgressInterval(int interval) { splitMessageProgressInterval = interval; }
 //-------------------------------------------------------------------------------------------------------
 void ReliabilityLayer::SetUnreliableTimeout(RakNet::TimeMS timeoutMS) {
 #if CC_TIME_TYPE_BYTES == 4
@@ -2475,8 +2407,7 @@ void ReliabilityLayer::UpdateWindowFromAck(CCTimeType time) { (void)time; }
 //-------------------------------------------------------------------------------------------------------
 unsigned ReliabilityLayer::RemovePacketFromResendListAndDeleteOlderReliableSequenced(
     const MessageNumberType messageNumber, CCTimeType time,
-    DataStructures::List<PluginInterface2 *> &messageHandlerList,
-    const SystemAddress &systemAddress) {
+    DataStructures::List<PluginInterface2 *> &messageHandlerList, const SystemAddress &systemAddress) {
    (void)time;
    (void)messageNumber;
    InternalPacket *internalPacket;
@@ -2486,8 +2417,7 @@ unsigned ReliabilityLayer::RemovePacketFromResendListAndDeleteOlderReliableSeque
    // reliability type uses ordering channels 	OrderingIndexType orderingIndex; // The ID used as
    // identification for ordering channels 	unsigned j;
 
-   for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size();
-        messageHandlerIndex++) {
+   for (unsigned int messageHandlerIndex = 0; messageHandlerIndex < messageHandlerList.Size(); messageHandlerIndex++) {
 #if CC_TIME_TYPE_BYTES == 4
       messageHandlerList[messageHandlerIndex]->OnAck(messageNumber, systemAddress, time);
 #else
@@ -2521,8 +2451,7 @@ unsigned ReliabilityLayer::RemovePacketFromResendListAndDeleteOlderReliableSeque
       statistics.bytesInResendBuffer -= BITS_TO_BYTES(internalPacket->dataBitLength);
 
       //		orderingIndex = internalPacket->orderingIndex;
-      totalUserDataBytesAcked +=
-          (double)BITS_TO_BYTES(internalPacket->headerLength + internalPacket->dataBitLength);
+      totalUserDataBytesAcked += (double)BITS_TO_BYTES(internalPacket->headerLength + internalPacket->dataBitLength);
 
       // Return receipt if asked for
       if (internalPacket->reliability >= RELIABLE_WITH_ACK_RECEIPT &&
@@ -2538,10 +2467,8 @@ unsigned ReliabilityLayer::RemovePacketFromResendListAndDeleteOlderReliableSeque
       }
 
       bool isReliable;
-      if (internalPacket->reliability == RELIABLE ||
-          internalPacket->reliability == RELIABLE_SEQUENCED ||
-          internalPacket->reliability == RELIABLE_ORDERED ||
-          internalPacket->reliability == RELIABLE_WITH_ACK_RECEIPT ||
+      if (internalPacket->reliability == RELIABLE || internalPacket->reliability == RELIABLE_SEQUENCED ||
+          internalPacket->reliability == RELIABLE_ORDERED || internalPacket->reliability == RELIABLE_WITH_ACK_RECEIPT ||
           //			internalPacket->reliability == RELIABLE_SEQUENCED_WITH_ACK_RECEIPT
           //||
           internalPacket->reliability == RELIABLE_ORDERED_WITH_ACK_RECEIPT)
@@ -2563,8 +2490,7 @@ unsigned ReliabilityLayer::RemovePacketFromResendListAndDeleteOlderReliableSeque
 //-------------------------------------------------------------------------------------------------------
 // Acknowledge receipt of the packet with the specified messageNumber
 //-------------------------------------------------------------------------------------------------------
-void ReliabilityLayer::SendAcknowledgementPacket(const DatagramSequenceNumberType messageNumber,
-                                                 CCTimeType time) {
+void ReliabilityLayer::SendAcknowledgementPacket(const DatagramSequenceNumberType messageNumber, CCTimeType time) {
    // REMOVEME
    // printf("%p Send ack %i\n", this, messageNumber.val);
 
@@ -2603,47 +2529,38 @@ BitSize_t ReliabilityLayer::GetMessageHeaderLengthBits(const InternalPacket *con
    // bitStream->WriteAlignedVar16((const char*)& s);
    bitLength += 8 * 2;
 
-   if (internalPacket->reliability == RELIABLE ||
-       internalPacket->reliability == RELIABLE_SEQUENCED ||
-       internalPacket->reliability == RELIABLE_ORDERED ||
-       internalPacket->reliability == RELIABLE_WITH_ACK_RECEIPT ||
+   if (internalPacket->reliability == RELIABLE || internalPacket->reliability == RELIABLE_SEQUENCED ||
+       internalPacket->reliability == RELIABLE_ORDERED || internalPacket->reliability == RELIABLE_WITH_ACK_RECEIPT ||
        //		internalPacket->reliability == RELIABLE_SEQUENCED_WITH_ACK_RECEIPT ||
        internalPacket->reliability == RELIABLE_ORDERED_WITH_ACK_RECEIPT)
-      bitLength +=
-          8 *
-          3;  // bitStream->Write(internalPacket->reliableMessageNumber); // Message sequence number
+      bitLength += 8 * 3;  // bitStream->Write(internalPacket->reliableMessageNumber); // Message sequence number
    // bitStream->AlignWriteToByteBoundary(); // Potentially nothing else to write
 
-   if (internalPacket->reliability == UNRELIABLE_SEQUENCED ||
-       internalPacket->reliability == RELIABLE_SEQUENCED) {
+   if (internalPacket->reliability == UNRELIABLE_SEQUENCED || internalPacket->reliability == RELIABLE_SEQUENCED) {
       bitLength += 8 * 3;
       ;  // bitStream->Write(internalPacket->_sequencingIndex); // Used for UNRELIABLE_SEQUENCED,
          // RELIABLE_SEQUENCED, RELIABLE_ORDERED.
    }
 
-   if (internalPacket->reliability == UNRELIABLE_SEQUENCED ||
-       internalPacket->reliability == RELIABLE_SEQUENCED ||
+   if (internalPacket->reliability == UNRELIABLE_SEQUENCED || internalPacket->reliability == RELIABLE_SEQUENCED ||
        internalPacket->reliability == RELIABLE_ORDERED ||
        internalPacket->reliability == RELIABLE_ORDERED_WITH_ACK_RECEIPT) {
       bitLength += 8 * 3;  // bitStream->Write(internalPacket->orderingIndex); // Used for
                            // UNRELIABLE_SEQUENCED, RELIABLE_SEQUENCED, RELIABLE_ORDERED.
-      bitLength +=
-          8 * 1;  // tempChar=internalPacket->orderingChannel; bitStream->WriteAlignedVar8((const
-                  // char*)& tempChar); // Used for UNRELIABLE_SEQUENCED, RELIABLE_SEQUENCED,
-                  // RELIABLE_ORDERED. 5 bits needed, write one byte
+      bitLength += 8 * 1;  // tempChar=internalPacket->orderingChannel; bitStream->WriteAlignedVar8((const
+                           // char*)& tempChar); // Used for UNRELIABLE_SEQUENCED, RELIABLE_SEQUENCED,
+                           // RELIABLE_ORDERED. 5 bits needed, write one byte
    }
    if (internalPacket->splitPacketCount > 0) {
-      bitLength +=
-          8 * 4;  // bitStream->WriteAlignedVar32((const char*)& internalPacket->splitPacketCount);
-                  // RakAssert(sizeof(SplitPacketIndexType)==4); // Only needed if
-                  // splitPacketCount>0. 4 bytes
+      bitLength += 8 * 4;  // bitStream->WriteAlignedVar32((const char*)& internalPacket->splitPacketCount);
+                           // RakAssert(sizeof(SplitPacketIndexType)==4); // Only needed if
+                           // splitPacketCount>0. 4 bytes
       bitLength += 8 * sizeof(SplitPacketIdType);  // bitStream->WriteAlignedVar16((const char*)&
                                                    // internalPacket->splitPacketId);
                                                    // RakAssert(sizeof(SplitPacketIdType)==2); //
                                                    // Only needed if splitPacketCount>0.
-      bitLength +=
-          8 * 4;  // bitStream->WriteAlignedVar32((const char*)& internalPacket->splitPacketIndex);
-                  // // Only needed if splitPacketCount>0. 4 bytes
+      bitLength += 8 * 4;  // bitStream->WriteAlignedVar32((const char*)& internalPacket->splitPacketIndex);
+                           // // Only needed if splitPacketCount>0. 4 bytes
    }
 
    return bitLength;
@@ -2652,8 +2569,9 @@ BitSize_t ReliabilityLayer::GetMessageHeaderLengthBits(const InternalPacket *con
 //-------------------------------------------------------------------------------------------------------
 // Parse an internalPacket and create a bitstream to represent this data
 //-------------------------------------------------------------------------------------------------------
-BitSize_t ReliabilityLayer::WriteToBitStreamFromInternalPacket(
-    RakNet::BitStream *bitStream, const InternalPacket *const internalPacket, CCTimeType curTime) {
+BitSize_t ReliabilityLayer::WriteToBitStreamFromInternalPacket(RakNet::BitStream *bitStream,
+                                                               const InternalPacket *const internalPacket,
+                                                               CCTimeType curTime) {
    (void)curTime;
 
    BitSize_t start = bitStream->GetNumberOfBitsUsed();
@@ -2679,30 +2597,25 @@ BitSize_t ReliabilityLayer::WriteToBitStreamFromInternalPacket(
    unsigned short s;
    s = (unsigned short)internalPacket->dataBitLength;
    bitStream->WriteAlignedVar16((const char *)&s);
-   if (internalPacket->reliability == RELIABLE ||
-       internalPacket->reliability == RELIABLE_SEQUENCED ||
-       internalPacket->reliability == RELIABLE_ORDERED ||
-       internalPacket->reliability == RELIABLE_WITH_ACK_RECEIPT ||
+   if (internalPacket->reliability == RELIABLE || internalPacket->reliability == RELIABLE_SEQUENCED ||
+       internalPacket->reliability == RELIABLE_ORDERED || internalPacket->reliability == RELIABLE_WITH_ACK_RECEIPT ||
        internalPacket->reliability == RELIABLE_ORDERED_WITH_ACK_RECEIPT)
       bitStream->Write(internalPacket->reliableMessageNumber);  // Used for all reliable types
    bitStream->AlignWriteToByteBoundary();                       // Potentially nothing else to write
 
-   if (internalPacket->reliability == UNRELIABLE_SEQUENCED ||
-       internalPacket->reliability == RELIABLE_SEQUENCED) {
+   if (internalPacket->reliability == UNRELIABLE_SEQUENCED || internalPacket->reliability == RELIABLE_SEQUENCED) {
       bitStream->Write(internalPacket->sequencingIndex);  // Used for UNRELIABLE_SEQUENCED,
                                                           // RELIABLE_SEQUENCED, RELIABLE_ORDERED.
    }
 
-   if (internalPacket->reliability == UNRELIABLE_SEQUENCED ||
-       internalPacket->reliability == RELIABLE_SEQUENCED ||
+   if (internalPacket->reliability == UNRELIABLE_SEQUENCED || internalPacket->reliability == RELIABLE_SEQUENCED ||
        internalPacket->reliability == RELIABLE_ORDERED ||
        internalPacket->reliability == RELIABLE_ORDERED_WITH_ACK_RECEIPT) {
       bitStream->Write(internalPacket->orderingIndex);  // Used for UNRELIABLE_SEQUENCED,
                                                         // RELIABLE_SEQUENCED, RELIABLE_ORDERED.
       tempChar = internalPacket->orderingChannel;
-      bitStream->WriteAlignedVar8(
-          (const char *)&tempChar);  // Used for UNRELIABLE_SEQUENCED, RELIABLE_SEQUENCED,
-                                     // RELIABLE_ORDERED. 5 bits needed, write one byte
+      bitStream->WriteAlignedVar8((const char *)&tempChar);  // Used for UNRELIABLE_SEQUENCED, RELIABLE_SEQUENCED,
+                                                             // RELIABLE_ORDERED. 5 bits needed, write one byte
    }
 
    if (internalPacket->splitPacketCount > 0) {
@@ -2714,16 +2627,14 @@ BitSize_t ReliabilityLayer::WriteToBitStreamFromInternalPacket(
       bitStream->WriteAlignedVar16((const char *)&internalPacket->splitPacketId);
       RakAssert(sizeof(SplitPacketIdType) == 2);  // Only needed if splitPacketCount>0.
       bitStream->WriteAlignedVar32(
-          (const char *)&internalPacket
-              ->splitPacketIndex);  // Only needed if splitPacketCount>0. 4 bytes
+          (const char *)&internalPacket->splitPacketIndex);  // Only needed if splitPacketCount>0. 4 bytes
 
       //	printf("Write after\n");
       //	bitStream->PrintBits();
    }
 
    // Write the actual data.
-   bitStream->WriteAlignedBytes((unsigned char *)internalPacket->data,
-                                BITS_TO_BYTES(internalPacket->dataBitLength));
+   bitStream->WriteAlignedBytes((unsigned char *)internalPacket->data, BITS_TO_BYTES(internalPacket->dataBitLength));
 
    return bitStream->GetNumberOfBitsUsed() - start;
 }
@@ -2731,8 +2642,7 @@ BitSize_t ReliabilityLayer::WriteToBitStreamFromInternalPacket(
 //-------------------------------------------------------------------------------------------------------
 // Parse a bitstream and create an internal packet to represent this data
 //-------------------------------------------------------------------------------------------------------
-InternalPacket *ReliabilityLayer::CreateInternalPacketFromBitStream(RakNet::BitStream *bitStream,
-                                                                    CCTimeType time) {
+InternalPacket *ReliabilityLayer::CreateInternalPacketFromBitStream(RakNet::BitStream *bitStream, CCTimeType time) {
    bool bitStreamSucceeded;
    InternalPacket *internalPacket;
    unsigned char tempChar;
@@ -2759,8 +2669,7 @@ InternalPacket *ReliabilityLayer::CreateInternalPacketFromBitStream(RakNet::BitS
    unsigned short s;
    bitStream->ReadAlignedVar16((char *)&s);
    internalPacket->dataBitLength = s;  // Length of message (2 bytes)
-   if (internalPacket->reliability == RELIABLE ||
-       internalPacket->reliability == RELIABLE_SEQUENCED ||
+   if (internalPacket->reliability == RELIABLE || internalPacket->reliability == RELIABLE_SEQUENCED ||
        internalPacket->reliability == RELIABLE_ORDERED
        // I don't write ACK_RECEIPT to the remote system
        // 		||
@@ -2773,23 +2682,19 @@ InternalPacket *ReliabilityLayer::CreateInternalPacketFromBitStream(RakNet::BitS
       internalPacket->reliableMessageNumber = (MessageNumberType)(const uint32_t)-1;
    bitStream->AlignReadToByteBoundary();  // Potentially nothing else to Read
 
-   if (internalPacket->reliability == UNRELIABLE_SEQUENCED ||
-       internalPacket->reliability == RELIABLE_SEQUENCED) {
+   if (internalPacket->reliability == UNRELIABLE_SEQUENCED || internalPacket->reliability == RELIABLE_SEQUENCED) {
       bitStream->Read(internalPacket->sequencingIndex);  // Used for UNRELIABLE_SEQUENCED,
                                                          // RELIABLE_SEQUENCED, RELIABLE_ORDERED.
    }
 
-   if (internalPacket->reliability == UNRELIABLE_SEQUENCED ||
-       internalPacket->reliability == RELIABLE_SEQUENCED ||
+   if (internalPacket->reliability == UNRELIABLE_SEQUENCED || internalPacket->reliability == RELIABLE_SEQUENCED ||
        internalPacket->reliability == RELIABLE_ORDERED ||
        internalPacket->reliability == RELIABLE_ORDERED_WITH_ACK_RECEIPT) {
-      bitStream->Read(
-          internalPacket->orderingIndex);  // Used for UNRELIABLE_SEQUENCED, RELIABLE_SEQUENCED,
-                                           // RELIABLE_ORDERED. 4 bytes.
+      bitStream->Read(internalPacket->orderingIndex);  // Used for UNRELIABLE_SEQUENCED, RELIABLE_SEQUENCED,
+                                                       // RELIABLE_ORDERED. 4 bytes.
       readSuccess = bitStream->ReadAlignedVar8(
-          (char *)&internalPacket
-              ->orderingChannel);  // Used for UNRELIABLE_SEQUENCED, RELIABLE_SEQUENCED,
-                                   // RELIABLE_ORDERED. 5 bits needed, Read one byte
+          (char *)&internalPacket->orderingChannel);  // Used for UNRELIABLE_SEQUENCED, RELIABLE_SEQUENCED,
+                                                      // RELIABLE_ORDERED. 5 bits needed, Read one byte
    } else
       internalPacket->orderingChannel = 0;
 
@@ -2799,8 +2704,7 @@ InternalPacket *ReliabilityLayer::CreateInternalPacketFromBitStream(RakNet::BitS
 
       bitStream->ReadAlignedVar32(
           (char *)&internalPacket->splitPacketCount);  // Only needed if splitPacketCount>0. 4 bytes
-      bitStream->ReadAlignedVar16(
-          (char *)&internalPacket->splitPacketId);  // Only needed if splitPacketCount>0.
+      bitStream->ReadAlignedVar16((char *)&internalPacket->splitPacketId);  // Only needed if splitPacketCount>0.
       readSuccess = bitStream->ReadAlignedVar32(
           (char *)&internalPacket->splitPacketIndex);  // Only needed if splitPacketCount>0. 4 bytes
       RakAssert(readSuccess);
@@ -2812,8 +2716,7 @@ InternalPacket *ReliabilityLayer::CreateInternalPacketFromBitStream(RakNet::BitS
    }
 
    if (readSuccess == false || internalPacket->dataBitLength == 0 ||
-       internalPacket->reliability >= NUMBER_OF_RELIABILITIES ||
-       internalPacket->orderingChannel >= 32 ||
+       internalPacket->reliability >= NUMBER_OF_RELIABILITIES || internalPacket->orderingChannel >= 32 ||
        (hasSplitPacket && (internalPacket->splitPacketIndex >= internalPacket->splitPacketCount))) {
       // If this assert hits, encoding is garbage
       RakAssert("Encoding is garbage" && 0);
@@ -2822,8 +2725,7 @@ InternalPacket *ReliabilityLayer::CreateInternalPacketFromBitStream(RakNet::BitS
    }
 
    // Allocate memory to hold our data
-   AllocInternalPacketData(internalPacket, BITS_TO_BYTES(internalPacket->dataBitLength), false,
-                           _FILE_AND_LINE_);
+   AllocInternalPacketData(internalPacket, BITS_TO_BYTES(internalPacket->dataBitLength), false, _FILE_AND_LINE_);
    RakAssert(BITS_TO_BYTES(internalPacket->dataBitLength) < MAXIMUM_MTU_SIZE);
 
    if (internalPacket->data == 0) {
@@ -2837,8 +2739,8 @@ InternalPacket *ReliabilityLayer::CreateInternalPacketFromBitStream(RakNet::BitS
    internalPacket->data[BITS_TO_BYTES(internalPacket->dataBitLength) - 1] = 0;
 
    // Read the data the packet holds
-   bitStreamSucceeded = bitStream->ReadAlignedBytes((unsigned char *)internalPacket->data,
-                                                    BITS_TO_BYTES(internalPacket->dataBitLength));
+   bitStreamSucceeded =
+       bitStream->ReadAlignedBytes((unsigned char *)internalPacket->data, BITS_TO_BYTES(internalPacket->dataBitLength));
 
    if (bitStreamSucceeded == false) {
       // If this hits, most likely the variable buff is too small in RunUpdateCycle in RakPeer.cpp
@@ -2855,8 +2757,7 @@ InternalPacket *ReliabilityLayer::CreateInternalPacketFromBitStream(RakNet::BitS
 //-------------------------------------------------------------------------------------------------------
 // Get the SHA1 code
 //-------------------------------------------------------------------------------------------------------
-void ReliabilityLayer::GetSHA1(unsigned char *const buffer, unsigned int nbytes,
-                               char code[SHA1_LENGTH]) {
+void ReliabilityLayer::GetSHA1(unsigned char *const buffer, unsigned int nbytes, char code[SHA1_LENGTH]) {
    CSHA1 sha1;
 
    sha1.Reset();
@@ -2868,8 +2769,7 @@ void ReliabilityLayer::GetSHA1(unsigned char *const buffer, unsigned int nbytes,
 //-------------------------------------------------------------------------------------------------------
 // Check the SHA1 code
 //-------------------------------------------------------------------------------------------------------
-bool ReliabilityLayer::CheckSHA1(char code[SHA1_LENGTH], unsigned char *const buffer,
-                                 unsigned int nbytes) {
+bool ReliabilityLayer::CheckSHA1(char code[SHA1_LENGTH], unsigned char *const buffer, unsigned int nbytes) {
    char code2[SHA1_LENGTH];
    GetSHA1(buffer, nbytes, code2);
 
@@ -2956,8 +2856,8 @@ bool ReliabilityLayer::IsOlderOrderedPacket(OrderingIndexType newPacketOrderingI
    OrderingIndexType maxRange = (OrderingIndexType)(const uint32_t)-1;
 
    if (waitingForPacketOrderingIndex > maxRange / (OrderingIndexType)2) {
-      if (newPacketOrderingIndex >= waitingForPacketOrderingIndex -
-                                        maxRange / (OrderingIndexType)2 + (OrderingIndexType)1 &&
+      if (newPacketOrderingIndex >=
+              waitingForPacketOrderingIndex - maxRange / (OrderingIndexType)2 + (OrderingIndexType)1 &&
           newPacketOrderingIndex < waitingForPacketOrderingIndex) {
          return true;
       }
@@ -2965,8 +2865,7 @@ bool ReliabilityLayer::IsOlderOrderedPacket(OrderingIndexType newPacketOrderingI
 
    else if (newPacketOrderingIndex >=
                 (OrderingIndexType)(waitingForPacketOrderingIndex -
-                                    ((OrderingIndexType)maxRange / (OrderingIndexType)2 +
-                                     (OrderingIndexType)1)) ||
+                                    ((OrderingIndexType)maxRange / (OrderingIndexType)2 + (OrderingIndexType)1)) ||
             newPacketOrderingIndex < waitingForPacketOrderingIndex) {
       return true;
    }
@@ -2983,16 +2882,15 @@ void ReliabilityLayer::SplitPacket(InternalPacket *internalPacket) {
    // Doing all sizes in bytes in this function so I don't write partial bytes with split packets
    internalPacket->splitPacketCount =
        1;  // This causes GetMessageHeaderLengthBits to account for the split packet header
-   unsigned int headerLength =
-       (unsigned int)BITS_TO_BYTES(GetMessageHeaderLengthBits(internalPacket));
+   unsigned int headerLength = (unsigned int)BITS_TO_BYTES(GetMessageHeaderLengthBits(internalPacket));
    unsigned int dataByteLength = (unsigned int)BITS_TO_BYTES(internalPacket->dataBitLength);
    int maximumSendBlockBytes, byteOffset, bytesToSend;
    SplitPacketIndexType splitPacketIndex;
    int i;
    InternalPacket **internalPacketArray;
 
-   maximumSendBlockBytes = GetMaxDatagramSizeExcludingMessageHeaderBytes() -
-                           BITS_TO_BYTES(GetMaxMessageHeaderLengthBits());
+   maximumSendBlockBytes =
+       GetMaxDatagramSizeExcludingMessageHeaderBytes() - BITS_TO_BYTES(GetMaxMessageHeaderLengthBits());
 
    // Calculate how many packets we need to create
    internalPacket->splitPacketCount = ((dataByteLength - 1) / (maximumSendBlockBytes) + 1);
@@ -3003,13 +2901,12 @@ void ReliabilityLayer::SplitPacket(InternalPacket *internalPacket) {
    bool usedAlloca = false;
 #if USE_ALLOCA == 1
    if (sizeof(InternalPacket *) * internalPacket->splitPacketCount < MAX_ALLOCA_STACK_ALLOCATION) {
-      internalPacketArray =
-          (InternalPacket **)alloca(sizeof(InternalPacket *) * internalPacket->splitPacketCount);
+      internalPacketArray = (InternalPacket **)alloca(sizeof(InternalPacket *) * internalPacket->splitPacketCount);
       usedAlloca = true;
    } else
 #endif
-      internalPacketArray = (InternalPacket **)rakMalloc_Ex(
-          sizeof(InternalPacket *) * internalPacket->splitPacketCount, _FILE_AND_LINE_);
+      internalPacketArray =
+          (InternalPacket **)rakMalloc_Ex(sizeof(InternalPacket *) * internalPacket->splitPacketCount, _FILE_AND_LINE_);
 
    for (i = 0; i < (int)internalPacket->splitPacketCount; i++) {
       internalPacketArray[i] = AllocateFromInternalPacketPool();
@@ -3037,8 +2934,8 @@ void ReliabilityLayer::SplitPacket(InternalPacket *internalPacket) {
 
       // Copy over our chunk of data
 
-      AllocInternalPacketData(internalPacketArray[splitPacketIndex], &refCounter,
-                              internalPacket->data, internalPacket->data + byteOffset);
+      AllocInternalPacketData(internalPacketArray[splitPacketIndex], &refCounter, internalPacket->data,
+                              internalPacket->data + byteOffset);
       //		internalPacketArray[ splitPacketIndex ]->data = (unsigned char*)
       // rakMalloc_Ex(
       // bytesToSend, _FILE_AND_LINE_ ); 		memcpy( internalPacketArray[
@@ -3054,8 +2951,7 @@ void ReliabilityLayer::SplitPacket(InternalPacket *internalPacket) {
       internalPacketArray[splitPacketIndex]->splitPacketIndex = splitPacketIndex;
       internalPacketArray[splitPacketIndex]->splitPacketId = splitPacketId;
       internalPacketArray[splitPacketIndex]->splitPacketCount = internalPacket->splitPacketCount;
-      RakAssert(internalPacketArray[splitPacketIndex]->dataBitLength <
-                BYTES_TO_BITS(MAXIMUM_MTU_SIZE));
+      RakAssert(internalPacketArray[splitPacketIndex]->dataBitLength < BYTES_TO_BITS(MAXIMUM_MTU_SIZE));
    } while (++splitPacketIndex < internalPacket->splitPacketCount);
 
    splitPacketId++;  // It's ok if this wraps to 0
@@ -3078,8 +2974,8 @@ void ReliabilityLayer::SplitPacket(InternalPacket *internalPacket) {
       //);
       RakAssert(internalPacketArray[i]->dataBitLength < BYTES_TO_BITS(MAXIMUM_MTU_SIZE));
       RakAssert(internalPacketArray[i]->messageNumberAssigned == false);
-      outgoingPacketBuffer.PushSeries(GetNextWeight(internalPacketArray[i]->priority),
-                                      internalPacketArray[i], _FILE_AND_LINE_);
+      outgoingPacketBuffer.PushSeries(GetNextWeight(internalPacketArray[i]->priority), internalPacketArray[i],
+                                      _FILE_AND_LINE_);
       RakAssert(outgoingPacketBuffer.Size() == 0 ||
                 outgoingPacketBuffer.Peek()->dataBitLength < BYTES_TO_BITS(MAXIMUM_MTU_SIZE));
       statistics.messageInSendBuffer[(int)internalPacketArray[i]->priority]++;
@@ -3110,20 +3006,17 @@ void ReliabilityLayer::InsertIntoSplitPacketList(InternalPacket *internalPacket,
    if (objectExists == false) {
       SplitPacketChannel *newChannel = RakNet::OP_NEW<SplitPacketChannel>(__FILE__, __LINE__);
 #if PREALLOCATE_LARGE_MESSAGES == 1
-      index = splitPacketChannelList.Insert(internalPacket->splitPacketId, newChannel, true,
-                                            __FILE__, __LINE__);
+      index = splitPacketChannelList.Insert(internalPacket->splitPacketId, newChannel, true, __FILE__, __LINE__);
       newChannel->returnedPacket = CreateInternalPacketCopy(internalPacket, 0, 0, time);
       newChannel->gotFirstPacket = false;
       newChannel->splitPacketsArrived = 0;
-      AllocInternalPacketData(
-          newChannel->returnedPacket,
-          BITS_TO_BYTES(internalPacket->dataBitLength * internalPacket->splitPacketCount), false,
-          __FILE__, __LINE__);
+      AllocInternalPacketData(newChannel->returnedPacket,
+                              BITS_TO_BYTES(internalPacket->dataBitLength * internalPacket->splitPacketCount), false,
+                              __FILE__, __LINE__);
       RakAssert(newChannel->returnedPacket->data);
 #else
       newChannel->firstPacket = 0;
-      index = splitPacketChannelList.Insert(internalPacket->splitPacketId, newChannel, true,
-                                            __FILE__, __LINE__);
+      index = splitPacketChannelList.Insert(internalPacket->splitPacketId, newChannel, true, __FILE__, __LINE__);
       // Preallocate to the final size, to avoid runtime copies
       newChannel->splitPacketList.Preallocate(internalPacket, __FILE__, __LINE__);
 
@@ -3144,8 +3037,7 @@ void ReliabilityLayer::InsertIntoSplitPacketList(InternalPacket *internalPacket,
          memcpy(splitPacketChannelList[index]->returnedPacket->data +
                     internalPacket->splitPacketIndex * splitPacketChannelList[index]->stride,
                 internalPacket->data, (size_t)BITS_TO_BYTES(internalPacket->dataBitLength));
-         FreeInternalPacketData(splitPacketChannelList[index]->splitPacketList[j], __FILE__,
-                                __LINE__);
+         FreeInternalPacketData(splitPacketChannelList[index]->splitPacketList[j], __FILE__, __LINE__);
          ReleaseToInternalPacketPool(splitPacketChannelList[index]->splitPacketList[j]);
       }
 
@@ -3184,8 +3076,7 @@ void ReliabilityLayer::InsertIntoSplitPacketList(InternalPacket *internalPacket,
       // sizeof(unsigned int)
       //+ (unsigned int) BITS_TO_BYTES(splitPacketChannelList[index]->firstPacket->dataBitLength);
       unsigned int l = (unsigned int)splitPacketChannelList[index]->stride;
-      const unsigned int len =
-          sizeof(MessageID) + sizeof(unsigned int) * 2 + sizeof(unsigned int) + l;
+      const unsigned int len = sizeof(MessageID) + sizeof(unsigned int) * 2 + sizeof(unsigned int) + l;
       AllocInternalPacketData(progressIndicator, len, false, __FILE__, __LINE__);
       progressIndicator->dataBitLength = BYTES_TO_BITS(len);
       progressIndicator->data[0] = (MessageID)ID_DOWNLOAD_PROGRESS;
@@ -3194,13 +3085,11 @@ void ReliabilityLayer::InsertIntoSplitPacketList(InternalPacket *internalPacket,
       temp = splitPacketChannelList[index]->splitPacketsArrived;
       memcpy(progressIndicator->data + sizeof(MessageID), &temp, sizeof(unsigned int));
       temp = (unsigned int)internalPacket->splitPacketCount;
-      memcpy(progressIndicator->data + sizeof(MessageID) + sizeof(unsigned int) * 1, &temp,
-             sizeof(unsigned int));
+      memcpy(progressIndicator->data + sizeof(MessageID) + sizeof(unsigned int) * 1, &temp, sizeof(unsigned int));
       //		temp=(unsigned int)
       // BITS_TO_BYTES(splitPacketChannelList[index]->firstPacket->dataBitLength);
       temp = (unsigned int)BITS_TO_BYTES(l);
-      memcpy(progressIndicator->data + sizeof(MessageID) + sizeof(unsigned int) * 2, &temp,
-             sizeof(unsigned int));
+      memcpy(progressIndicator->data + sizeof(MessageID) + sizeof(unsigned int) * 2, &temp, sizeof(unsigned int));
       // memcpy(progressIndicator->data+sizeof(MessageID)+sizeof(unsigned int)*3,
       // splitPacketChannelList[index]->firstPacket->data, (size_t)
       // BITS_TO_BYTES(splitPacketChannelList[index]->firstPacket->dataBitLength));
@@ -3223,25 +3112,22 @@ void ReliabilityLayer::InsertIntoSplitPacketList(InternalPacket *internalPacket,
 
    // If the index is 0, then this is the first packet. Record this so it can be returned to the
    // user with download progress
-   if (internalPacket->splitPacketIndex == 0)
-      splitPacketChannelList[index]->firstPacket = internalPacket;
+   if (internalPacket->splitPacketIndex == 0) splitPacketChannelList[index]->firstPacket = internalPacket;
 
    // Return download progress if we have the first packet, the list is not complete, and there are
    // enough packets to justify it
    if (splitMessageProgressInterval && splitPacketChannelList[index]->firstPacket &&
        splitPacketChannelList[index]->splitPacketList.AddedPacketsCount() !=
            splitPacketChannelList[index]->firstPacket->splitPacketCount &&
-       (splitPacketChannelList[index]->splitPacketList.AddedPacketsCount() %
-        splitMessageProgressInterval) == 0) {
+       (splitPacketChannelList[index]->splitPacketList.AddedPacketsCount() % splitMessageProgressInterval) == 0) {
       // Return ID_DOWNLOAD_PROGRESS
       // Write splitPacketIndex (SplitPacketIndexType)
       // Write splitPacketCount (SplitPacketIndexType)
       // Write byteLength (4)
       // Write data, splitPacketChannelList[index]->splitPacketList[0]->data
       InternalPacket *progressIndicator = AllocateFromInternalPacketPool();
-      unsigned int length =
-          sizeof(MessageID) + sizeof(unsigned int) * 2 + sizeof(unsigned int) +
-          (unsigned int)BITS_TO_BYTES(splitPacketChannelList[index]->firstPacket->dataBitLength);
+      unsigned int length = sizeof(MessageID) + sizeof(unsigned int) * 2 + sizeof(unsigned int) +
+                            (unsigned int)BITS_TO_BYTES(splitPacketChannelList[index]->firstPacket->dataBitLength);
       AllocInternalPacketData(progressIndicator, length, false, __FILE__, __LINE__);
       progressIndicator->dataBitLength = BYTES_TO_BITS(length);
       progressIndicator->data[0] = (MessageID)ID_DOWNLOAD_PROGRESS;
@@ -3249,11 +3135,9 @@ void ReliabilityLayer::InsertIntoSplitPacketList(InternalPacket *internalPacket,
       temp = splitPacketChannelList[index]->splitPacketList.AddedPacketsCount();
       memcpy(progressIndicator->data + sizeof(MessageID), &temp, sizeof(unsigned int));
       temp = (unsigned int)internalPacket->splitPacketCount;
-      memcpy(progressIndicator->data + sizeof(MessageID) + sizeof(unsigned int) * 1, &temp,
-             sizeof(unsigned int));
+      memcpy(progressIndicator->data + sizeof(MessageID) + sizeof(unsigned int) * 1, &temp, sizeof(unsigned int));
       temp = (unsigned int)BITS_TO_BYTES(splitPacketChannelList[index]->firstPacket->dataBitLength);
-      memcpy(progressIndicator->data + sizeof(MessageID) + sizeof(unsigned int) * 2, &temp,
-             sizeof(unsigned int));
+      memcpy(progressIndicator->data + sizeof(MessageID) + sizeof(unsigned int) * 2, &temp, sizeof(unsigned int));
 
       memcpy(progressIndicator->data + sizeof(MessageID) + sizeof(unsigned int) * 3,
              splitPacketChannelList[index]->firstPacket->data,
@@ -3269,8 +3153,8 @@ void ReliabilityLayer::InsertIntoSplitPacketList(InternalPacket *internalPacket,
 // reconstruct a packet.  If we can, allocate and return it.  Otherwise return 0
 // Optimized version
 //-------------------------------------------------------------------------------------------------------
-InternalPacket *ReliabilityLayer::BuildPacketFromSplitPacketList(
-    SplitPacketChannel *splitPacketChannel, CCTimeType time) {
+InternalPacket *ReliabilityLayer::BuildPacketFromSplitPacketList(SplitPacketChannel *splitPacketChannel,
+                                                                 CCTimeType time) {
 #if PREALLOCATE_LARGE_MESSAGES == 1
    InternalPacket *returnedPacket = splitPacketChannel->returnedPacket;
    RakNet::OP_DELETE(splitPacketChannel, __FILE__, __LINE__);
@@ -3282,15 +3166,14 @@ InternalPacket *ReliabilityLayer::BuildPacketFromSplitPacketList(
    // int splitPacketPartLength;
 
    // Reconstruct
-   internalPacket =
-       CreateInternalPacketCopy(splitPacketChannel->splitPacketList.Get(0), 0, 0, time);
+   internalPacket = CreateInternalPacketCopy(splitPacketChannel->splitPacketList.Get(0), 0, 0, time);
    internalPacket->dataBitLength = 0;
    for (j = 0; j < splitPacketChannel->splitPacketList.AllocSize(); j++)
       internalPacket->dataBitLength += splitPacketChannel->splitPacketList.Get(j)->dataBitLength;
    // splitPacketPartLength=BITS_TO_BYTES(splitPacketChannel->firstPacket->dataBitLength);
 
-   internalPacket->data = (unsigned char *)rakMalloc_Ex(
-       (size_t)BITS_TO_BYTES(internalPacket->dataBitLength), _FILE_AND_LINE_);
+   internalPacket->data =
+       (unsigned char *)rakMalloc_Ex((size_t)BITS_TO_BYTES(internalPacket->dataBitLength), _FILE_AND_LINE_);
    internalPacket->allocationScheme = InternalPacket::NORMAL;
 
    BitSize_t offset = 0;
@@ -3312,11 +3195,9 @@ InternalPacket *ReliabilityLayer::BuildPacketFromSplitPacketList(
 }
 
 //-------------------------------------------------------------------------------------------------------
-InternalPacket *ReliabilityLayer::BuildPacketFromSplitPacketList(SplitPacketIdType splitPacketId,
-                                                                 CCTimeType time, RakNetSocket2 *s,
-                                                                 SystemAddress &systemAddress,
-                                                                 RakNetRandom *rnr,
-                                                                 BitStream &updateBitStream) {
+InternalPacket *ReliabilityLayer::BuildPacketFromSplitPacketList(SplitPacketIdType splitPacketId, CCTimeType time,
+                                                                 RakNetSocket2 *s, SystemAddress &systemAddress,
+                                                                 RakNetRandom *rnr, BitStream &updateBitStream) {
    unsigned int i;
    bool objectExists;
    SplitPacketChannel *splitPacketChannel;
@@ -3327,11 +3208,9 @@ InternalPacket *ReliabilityLayer::BuildPacketFromSplitPacketList(SplitPacketIdTy
    splitPacketChannel = splitPacketChannelList[i];
 
 #if PREALLOCATE_LARGE_MESSAGES == 1
-   if (splitPacketChannel->splitPacketsArrived ==
-       splitPacketChannel->returnedPacket->splitPacketCount)
+   if (splitPacketChannel->splitPacketsArrived == splitPacketChannel->returnedPacket->splitPacketCount)
 #else
-   if (splitPacketChannel->splitPacketList.AllocSize() ==
-       splitPacketChannel->splitPacketList.AddedPacketsCount())
+   if (splitPacketChannel->splitPacketList.AllocSize() == splitPacketChannel->splitPacketList.AddedPacketsCount())
 #endif
    {
       // Ack immediately, because for large files this can take a long time
@@ -3381,9 +3260,8 @@ i++;
 // dataByteOffset for dataByteLength bytes. Does not copy any split data parameters as that
 // information is always generated does not have any reason to be copied
 //-------------------------------------------------------------------------------------------------------
-InternalPacket *ReliabilityLayer::CreateInternalPacketCopy(InternalPacket *original,
-                                                           int dataByteOffset, int dataByteLength,
-                                                           CCTimeType time) {
+InternalPacket *ReliabilityLayer::CreateInternalPacketCopy(InternalPacket *original, int dataByteOffset,
+                                                           int dataByteLength, CCTimeType time) {
    InternalPacket *copy = AllocateFromInternalPacketPool();
 #ifdef _DEBUG
    // Remove accessing undefined memory error
@@ -3439,8 +3317,7 @@ void ReliabilityLayer::AddToOrderingList( InternalPacket * internalPacket )
 //-------------------------------------------------------------------------------------------------------
 // Inserts a packet into the resend list in order
 //-------------------------------------------------------------------------------------------------------
-void ReliabilityLayer::InsertPacketIntoResendList(InternalPacket *internalPacket, CCTimeType time,
-                                                  bool firstResend,
+void ReliabilityLayer::InsertPacketIntoResendList(InternalPacket *internalPacket, CCTimeType time, bool firstResend,
                                                   bool modifyUnacknowledgedBytes) {
    (void)firstResend;
    (void)time;
@@ -3476,26 +3353,20 @@ RakNetStatistics *ReliabilityLayer::GetStatistics(RakNetStatistics *rns) {
 
    memcpy(rns, &statistics, sizeof(statistics));
 
-   if (rns->valueOverLastSecond[USER_MESSAGE_BYTES_SENT] +
-           rns->valueOverLastSecond[USER_MESSAGE_BYTES_RESENT] >
-       0)
-      rns->packetlossLastSecond =
-          (float)((double)rns->valueOverLastSecond[USER_MESSAGE_BYTES_RESENT] /
-                  ((double)rns->valueOverLastSecond[USER_MESSAGE_BYTES_SENT] +
-                   (double)rns->valueOverLastSecond[USER_MESSAGE_BYTES_RESENT]));
+   if (rns->valueOverLastSecond[USER_MESSAGE_BYTES_SENT] + rns->valueOverLastSecond[USER_MESSAGE_BYTES_RESENT] > 0)
+      rns->packetlossLastSecond = (float)((double)rns->valueOverLastSecond[USER_MESSAGE_BYTES_RESENT] /
+                                          ((double)rns->valueOverLastSecond[USER_MESSAGE_BYTES_SENT] +
+                                           (double)rns->valueOverLastSecond[USER_MESSAGE_BYTES_RESENT]));
    else
       rns->packetlossLastSecond = 0.0f;
 
    rns->packetlossTotal = 0.0f;
-   uint64Denominator =
-       (rns->runningTotal[USER_MESSAGE_BYTES_SENT] + rns->runningTotal[USER_MESSAGE_BYTES_RESENT]);
-   if (uint64Denominator != 0 &&
-       rns->runningTotal[USER_MESSAGE_BYTES_SENT] / uint64Denominator > 0) {
-      doubleDenominator = ((double)rns->runningTotal[USER_MESSAGE_BYTES_SENT] +
-                           (double)rns->runningTotal[USER_MESSAGE_BYTES_RESENT]);
+   uint64Denominator = (rns->runningTotal[USER_MESSAGE_BYTES_SENT] + rns->runningTotal[USER_MESSAGE_BYTES_RESENT]);
+   if (uint64Denominator != 0 && rns->runningTotal[USER_MESSAGE_BYTES_SENT] / uint64Denominator > 0) {
+      doubleDenominator =
+          ((double)rns->runningTotal[USER_MESSAGE_BYTES_SENT] + (double)rns->runningTotal[USER_MESSAGE_BYTES_RESENT]);
       if (doubleDenominator != 0) {
-         rns->packetlossTotal =
-             (float)((double)rns->runningTotal[USER_MESSAGE_BYTES_RESENT] / doubleDenominator);
+         rns->packetlossTotal = (float)((double)rns->runningTotal[USER_MESSAGE_BYTES_RESENT] / doubleDenominator);
       }
    }
 
@@ -3521,8 +3392,7 @@ bool ReliabilityLayer::AckTimeout(RakNet::Time curTime) {
    // I check timeLastDatagramArrived-curTime because with threading it is possible that
    // timeLastDatagramArrived is slightly greater than curTime, in which case this is NOT an ack
    // timeout
-   return (timeLastDatagramArrived - curTime) > 10000 &&
-          curTime - timeLastDatagramArrived > timeoutTime;
+   return (timeLastDatagramArrived - curTime) > 10000 && curTime - timeLastDatagramArrived > timeoutTime;
 }
 //-------------------------------------------------------------------------------------------------------
 CCTimeType ReliabilityLayer::GetNextSendTime(void) const { return nextSendTime; }
@@ -3542,10 +3412,9 @@ void ReliabilityLayer::ResetPacketsAndDatagrams(void) {
    datagramSizeSoFar = 0;
 }
 //-------------------------------------------------------------------------------------------------------
-void ReliabilityLayer::PushPacket(CCTimeType time, InternalPacket *internalPacket,
-                                  bool isReliable) {
-   BitSize_t bitsForThisPacket = BYTES_TO_BITS(BITS_TO_BYTES(internalPacket->dataBitLength) +
-                                               BITS_TO_BYTES(internalPacket->headerLength));
+void ReliabilityLayer::PushPacket(CCTimeType time, InternalPacket *internalPacket, bool isReliable) {
+   BitSize_t bitsForThisPacket =
+       BYTES_TO_BITS(BITS_TO_BYTES(internalPacket->dataBitLength) + BITS_TO_BYTES(internalPacket->headerLength));
    datagramSizeSoFar += bitsForThisPacket;
    RakAssert(BITS_TO_BYTES(datagramSizeSoFar) < MAXIMUM_MTU_SIZE - UDP_HEADER_SIZE);
    allDatagramSizesSoFar += bitsForThisPacket;
@@ -3563,14 +3432,13 @@ void ReliabilityLayer::PushPacket(CCTimeType time, InternalPacket *internalPacke
    // 		RakNet::TimeMS diff = curTime-t;
    // 	}
 
-   congestionManager.OnSendBytes(time, BITS_TO_BYTES(internalPacket->dataBitLength) +
-                                           BITS_TO_BYTES(internalPacket->headerLength));
+   congestionManager.OnSendBytes(
+       time, BITS_TO_BYTES(internalPacket->dataBitLength) + BITS_TO_BYTES(internalPacket->headerLength));
 }
 //-------------------------------------------------------------------------------------------------------
 void ReliabilityLayer::PushDatagram(void) {
    if (datagramSizeSoFar > 0) {
-      packetsToSendThisUpdateDatagramBoundaries.Push(packetsToSendThisUpdate.Size(),
-                                                     _FILE_AND_LINE_);
+      packetsToSendThisUpdateDatagramBoundaries.Push(packetsToSendThisUpdate.Size(), _FILE_AND_LINE_);
       datagramsToSendThisUpdateIsPair.Push(false, _FILE_AND_LINE_);
       RakAssert(BITS_TO_BYTES(datagramSizeSoFar) < MAXIMUM_MTU_SIZE - UDP_HEADER_SIZE);
       datagramSizesInBytes.Push(BITS_TO_BYTES(datagramSizeSoFar), _FILE_AND_LINE_);
@@ -3634,8 +3502,7 @@ void ReliabilityLayer::MoveToListHead(InternalPacket *internalPacket) {
    // ValidateResendList();
 }
 //-------------------------------------------------------------------------------------------------------
-void ReliabilityLayer::RemoveFromList(InternalPacket *internalPacket,
-                                      bool modifyUnacknowledgedBytes) {
+void ReliabilityLayer::RemoveFromList(InternalPacket *internalPacket, bool modifyUnacknowledgedBytes) {
    InternalPacket *newPosition;
    internalPacket->resendPrev->resendNext = internalPacket->resendNext;
    internalPacket->resendNext->resendPrev = internalPacket->resendPrev;
@@ -3644,21 +3511,17 @@ void ReliabilityLayer::RemoveFromList(InternalPacket *internalPacket,
    if (resendLinkedListHead == internalPacket) resendLinkedListHead = 0;
 
    if (modifyUnacknowledgedBytes) {
-      RakAssert(unacknowledgedBytes >=
-                BITS_TO_BYTES(internalPacket->headerLength + internalPacket->dataBitLength));
-      unacknowledgedBytes -=
-          BITS_TO_BYTES(internalPacket->headerLength + internalPacket->dataBitLength);
+      RakAssert(unacknowledgedBytes >= BITS_TO_BYTES(internalPacket->headerLength + internalPacket->dataBitLength));
+      unacknowledgedBytes -= BITS_TO_BYTES(internalPacket->headerLength + internalPacket->dataBitLength);
       // printf("-unacknowledgedBytes:%i ", unacknowledgedBytes);
 
       //		ValidateResendList();
    }
 }
 //-------------------------------------------------------------------------------------------------------
-void ReliabilityLayer::AddToListTail(InternalPacket *internalPacket,
-                                     bool modifyUnacknowledgedBytes) {
+void ReliabilityLayer::AddToListTail(InternalPacket *internalPacket, bool modifyUnacknowledgedBytes) {
    if (modifyUnacknowledgedBytes) {
-      unacknowledgedBytes +=
-          BITS_TO_BYTES(internalPacket->headerLength + internalPacket->dataBitLength);
+      unacknowledgedBytes += BITS_TO_BYTES(internalPacket->headerLength + internalPacket->dataBitLength);
       // printf("+unacknowledgedBytes:%i ", unacknowledgedBytes);
    }
 
@@ -3683,8 +3546,8 @@ void ReliabilityLayer::PopListHead(bool modifyUnacknowledgedBytes) {
 //-------------------------------------------------------------------------------------------------------
 bool ReliabilityLayer::IsResendQueueEmpty(void) const { return resendLinkedListHead == 0; }
 //-------------------------------------------------------------------------------------------------------
-void ReliabilityLayer::SendACKs(RakNetSocket2 *s, SystemAddress &systemAddress, CCTimeType time,
-                                RakNetRandom *rnr, BitStream &updateBitStream) {
+void ReliabilityLayer::SendACKs(RakNetSocket2 *s, SystemAddress &systemAddress, CCTimeType time, RakNetRandom *rnr,
+                                BitStream &updateBitStream) {
    BitSize_t maxDatagramPayload = GetMaxDatagramSizeExcludingMessageHeaderBits();
 
    while (acknowlegements.Size() > 0) {
@@ -3759,8 +3622,7 @@ void ReliabilityLayer::ReleaseToInternalPacketPool(InternalPacket *ip) {
 }
 //-------------------------------------------------------------------------------------------------------
 void ReliabilityLayer::RemoveFromUnreliableLinkedList(InternalPacket *internalPacket) {
-   if (internalPacket->reliability == UNRELIABLE ||
-       internalPacket->reliability == UNRELIABLE_SEQUENCED ||
+   if (internalPacket->reliability == UNRELIABLE || internalPacket->reliability == UNRELIABLE_SEQUENCED ||
        internalPacket->reliability == UNRELIABLE_WITH_ACK_RECEIPT
        //		||
        //		internalPacket->reliability==UNRELIABLE_SEQUENCED_WITH_ACK_RECEIPT
@@ -3775,8 +3637,7 @@ void ReliabilityLayer::RemoveFromUnreliableLinkedList(InternalPacket *internalPa
 }
 //-------------------------------------------------------------------------------------------------------
 void ReliabilityLayer::AddToUnreliableLinkedList(InternalPacket *internalPacket) {
-   if (internalPacket->reliability == UNRELIABLE ||
-       internalPacket->reliability == UNRELIABLE_SEQUENCED ||
+   if (internalPacket->reliability == UNRELIABLE || internalPacket->reliability == UNRELIABLE_SEQUENCED ||
        internalPacket->reliability == UNRELIABLE_WITH_ACK_RECEIPT
        //		||
        //		internalPacket->reliability==UNRELIABLE_SEQUENCED_WITH_ACK_RECEIPT
@@ -3846,8 +3707,7 @@ void ReliabilityLayer::RemoveFromDatagramHistory(DatagramSequenceNumberType inde
    datagramHistory[offsetIntoList].head = 0;
 }
 //-------------------------------------------------------------------------------------------------------
-void ReliabilityLayer::AddFirstToDatagramHistory(DatagramSequenceNumberType datagramNumber,
-                                                 CCTimeType timeSent) {
+void ReliabilityLayer::AddFirstToDatagramHistory(DatagramSequenceNumberType datagramNumber, CCTimeType timeSent) {
    (void)datagramNumber;
    if (datagramHistory.Size() > DATAGRAM_MESSAGE_ID_ARRAY_LENGTH) {
       RemoveFromDatagramHistory(datagramHistoryPopCount);
@@ -3861,8 +3721,7 @@ void ReliabilityLayer::AddFirstToDatagramHistory(DatagramSequenceNumberType data
 }
 //-------------------------------------------------------------------------------------------------------
 ReliabilityLayer::MessageNumberNode *ReliabilityLayer::AddFirstToDatagramHistory(
-    DatagramSequenceNumberType datagramNumber, DatagramSequenceNumberType messageNumber,
-    CCTimeType timeSent) {
+    DatagramSequenceNumberType datagramNumber, DatagramSequenceNumberType messageNumber, CCTimeType timeSent) {
    (void)datagramNumber;
    //	RakAssert(datagramHistoryPopCount+(unsigned int) datagramHistory.Size()==datagramNumber);
    if (datagramHistory.Size() > DATAGRAM_MESSAGE_ID_ARRAY_LENGTH) {
@@ -3890,8 +3749,7 @@ ReliabilityLayer::MessageNumberNode *ReliabilityLayer::AddSubsequentToDatagramHi
 //-------------------------------------------------------------------------------------------------------
 void ReliabilityLayer::AllocInternalPacketData(InternalPacket *internalPacket,
                                                InternalPacketRefCountedData **refCounter,
-                                               unsigned char *externallyAllocatedPtr,
-                                               unsigned char *ourOffset) {
+                                               unsigned char *externallyAllocatedPtr, unsigned char *ourOffset) {
    internalPacket->allocationScheme = InternalPacket::REF_COUNTED;
    internalPacket->data = ourOffset;
    if (*refCounter == 0) {
@@ -3904,14 +3762,12 @@ void ReliabilityLayer::AllocInternalPacketData(InternalPacket *internalPacket,
    internalPacket->refCountedData = (*refCounter);
 }
 //-------------------------------------------------------------------------------------------------------
-void ReliabilityLayer::AllocInternalPacketData(InternalPacket *internalPacket,
-                                               unsigned char *externallyAllocatedPtr) {
+void ReliabilityLayer::AllocInternalPacketData(InternalPacket *internalPacket, unsigned char *externallyAllocatedPtr) {
    internalPacket->allocationScheme = InternalPacket::NORMAL;
    internalPacket->data = externallyAllocatedPtr;
 }
 //-------------------------------------------------------------------------------------------------------
-void ReliabilityLayer::AllocInternalPacketData(InternalPacket *internalPacket,
-                                               unsigned int numBytes, bool allowStack,
+void ReliabilityLayer::AllocInternalPacketData(InternalPacket *internalPacket, unsigned int numBytes, bool allowStack,
                                                const char *file, unsigned int line) {
    if (allowStack && numBytes <= sizeof(internalPacket->stackData)) {
       internalPacket->allocationScheme = InternalPacket::STACK;
@@ -3922,8 +3778,7 @@ void ReliabilityLayer::AllocInternalPacketData(InternalPacket *internalPacket,
    }
 }
 //-------------------------------------------------------------------------------------------------------
-void ReliabilityLayer::FreeInternalPacketData(InternalPacket *internalPacket, const char *file,
-                                              unsigned int line) {
+void ReliabilityLayer::FreeInternalPacketData(InternalPacket *internalPacket, const char *file, unsigned int line) {
    if (internalPacket == 0) return;
 
    if (internalPacket->allocationScheme == InternalPacket::REF_COUNTED) {
@@ -3964,8 +3819,7 @@ BitSize_t ReliabilityLayer::GetMaxDatagramSizeExcludingMessageHeaderBits(void) {
 //-------------------------------------------------------------------------------------------------------
 void ReliabilityLayer::InitHeapWeights(void) {
    for (int priorityLevel = 0; priorityLevel < NUMBER_OF_PRIORITIES; priorityLevel++)
-      outgoingPacketBufferNextWeights[priorityLevel] =
-          (1 << priorityLevel) * priorityLevel + priorityLevel;
+      outgoingPacketBufferNextWeights[priorityLevel] = (1 << priorityLevel) * priorityLevel + priorityLevel;
 }
 //-------------------------------------------------------------------------------------------------------
 reliabilityHeapWeightType ReliabilityLayer::GetNextWeight(int priorityLevel) {

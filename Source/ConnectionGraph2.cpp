@@ -37,9 +37,8 @@ ConnectionGraph2::ConnectionGraph2() { autoProcessNewConnections = true; }
 
 ConnectionGraph2::~ConnectionGraph2() {}
 
-bool ConnectionGraph2::GetConnectionListForRemoteSystem(RakNetGUID remoteSystemGuid,
-                                                        SystemAddress *saOut, RakNetGUID *guidOut,
-                                                        unsigned int *outLength) {
+bool ConnectionGraph2::GetConnectionListForRemoteSystem(RakNetGUID remoteSystemGuid, SystemAddress *saOut,
+                                                        RakNetGUID *guidOut, unsigned int *outLength) {
    if ((saOut == 0 && guidOut == 0) || outLength == 0 || *outLength == 0 ||
        remoteSystemGuid == UNASSIGNED_RAKNET_GUID) {
       *outLength = 0;
@@ -165,9 +164,7 @@ void ConnectionGraph2::OnClosedConnection(const SystemAddress &systemAddress, Ra
 
 void ConnectionGraph2::SetAutoProcessNewConnections(bool b) { autoProcessNewConnections = b; }
 
-bool ConnectionGraph2::GetAutoProcessNewConnections(void) const {
-   return autoProcessNewConnections;
-}
+bool ConnectionGraph2::GetAutoProcessNewConnections(void) const { return autoProcessNewConnections; }
 
 void ConnectionGraph2::AddParticipant(const SystemAddress &systemAddress, RakNetGUID rakNetGUID) {
    // Relay the new connection to other systems.
@@ -216,23 +213,19 @@ void ConnectionGraph2::AddParticipant(const SystemAddress &systemAddress, RakNet
    }
 }
 
-void ConnectionGraph2::GetParticipantList(
-    DataStructures::OrderedList<RakNetGUID, RakNetGUID> &participantList) {
+void ConnectionGraph2::GetParticipantList(DataStructures::OrderedList<RakNetGUID, RakNetGUID> &participantList) {
    participantList.Clear(true, _FILE_AND_LINE_);
    unsigned int i;
-   for (i = 0; i < remoteSystems.Size(); i++)
-      participantList.InsertAtEnd(remoteSystems[i]->guid, _FILE_AND_LINE_);
+   for (i = 0; i < remoteSystems.Size(); i++) participantList.InsertAtEnd(remoteSystems[i]->guid, _FILE_AND_LINE_);
 }
 
-void ConnectionGraph2::OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
-                                       bool isIncoming) {
+void ConnectionGraph2::OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID, bool isIncoming) {
    (void)isIncoming;
    if (autoProcessNewConnections) AddParticipant(systemAddress, rakNetGUID);
 }
 
 PluginReceiveResult ConnectionGraph2::OnReceive(Packet *packet) {
-   if (packet->data[0] == ID_REMOTE_CONNECTION_LOST ||
-       packet->data[0] == ID_REMOTE_DISCONNECTION_NOTIFICATION) {
+   if (packet->data[0] == ID_REMOTE_CONNECTION_LOST || packet->data[0] == ID_REMOTE_DISCONNECTION_NOTIFICATION) {
       bool objectExists;
       unsigned idx = remoteSystems.GetIndexFromKey(packet->guid, &objectExists);
       if (objectExists) {
@@ -241,8 +234,7 @@ PluginReceiveResult ConnectionGraph2::OnReceive(Packet *packet) {
          SystemAddressAndGuid saag;
          bs.Read(saag.systemAddress);
          bs.Read(saag.guid);
-         unsigned long idx2 =
-             remoteSystems[idx]->remoteConnections.GetIndexFromKey(saag, &objectExists);
+         unsigned long idx2 = remoteSystems[idx]->remoteConnections.GetIndexFromKey(saag, &objectExists);
          if (objectExists) remoteSystems[idx]->remoteConnections.RemoveAtIndex(idx2);
       }
    } else if (packet->data[0] == ID_REMOTE_NEW_INCOMING_CONNECTION) {
@@ -259,10 +251,8 @@ PluginReceiveResult ConnectionGraph2::OnReceive(Packet *packet) {
             bs.Read(saag.guid);
             bs.Read(saag.sendersPingToThatSystem);
             bool objectExists;
-            unsigned int ii =
-                remoteSystems[idx]->remoteConnections.GetIndexFromKey(saag, &objectExists);
-            if (objectExists == false)
-               remoteSystems[idx]->remoteConnections.InsertAtIndex(saag, ii, _FILE_AND_LINE_);
+            unsigned int ii = remoteSystems[idx]->remoteConnections.GetIndexFromKey(saag, &objectExists);
+            if (objectExists == false) remoteSystems[idx]->remoteConnections.InsertAtIndex(saag, ii, _FILE_AND_LINE_);
          }
       }
    }

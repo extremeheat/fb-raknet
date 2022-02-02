@@ -35,8 +35,8 @@ class RAK_DLL_EXPORT Queue {
    bool operator=(const Queue &original_copy);
    void Push(const queue_type &input, const char *file, unsigned int line);
    void PushAtHead(const queue_type &input, unsigned index, const char *file, unsigned int line);
-   queue_type &operator[](unsigned int position)
-       const;  // Not a normal thing you do with a queue but can be used for efficiency
+   queue_type &operator[](
+       unsigned int position) const;           // Not a normal thing you do with a queue but can be used for efficiency
    void RemoveAtIndex(unsigned int position);  // Not a normal thing you do with a queue but can be
                                                // used for efficiency
    inline queue_type Peek(void) const;
@@ -51,9 +51,8 @@ class RAK_DLL_EXPORT Queue {
    inline void Clear(const char *file, unsigned int line);
    void Compress(const char *file, unsigned int line);
    bool Find(const queue_type &q);
-   void ClearAndForceAllocation(
-       int size, const char *file,
-       unsigned int line);  // Force a memory allocation to a certain larger size
+   void ClearAndForceAllocation(int size, const char *file,
+                                unsigned int line);  // Force a memory allocation to a certain larger size
 
   private:
    queue_type *array;
@@ -140,8 +139,7 @@ inline queue_type Queue<queue_type>::PopDeref(void) {
 }
 
 template <class queue_type>
-void Queue<queue_type>::PushAtHead(const queue_type &input, unsigned index, const char *file,
-                                   unsigned int line) {
+void Queue<queue_type>::PushAtHead(const queue_type &input, unsigned index, const char *file, unsigned int line) {
    RakAssert(index <= Size());
 
    // Just force a reallocation, will be overwritten
@@ -252,8 +250,7 @@ Queue<queue_type>::Queue(Queue &original_copy) {
       array = RakNet::OP_NEW_ARRAY<queue_type>(original_copy.Size() + 1, _FILE_AND_LINE_);
 
       for (unsigned int counter = 0; counter < original_copy.Size(); ++counter)
-         array[counter] =
-             original_copy.array[(original_copy.head + counter) % (original_copy.allocation_size)];
+         array[counter] = original_copy.array[(original_copy.head + counter) % (original_copy.allocation_size)];
 
       head = 0;
 
@@ -278,8 +275,7 @@ bool Queue<queue_type>::operator=(const Queue &original_copy) {
       array = RakNet::OP_NEW_ARRAY<queue_type>(original_copy.Size() + 1, _FILE_AND_LINE_);
 
       for (unsigned int counter = 0; counter < original_copy.Size(); ++counter)
-         array[counter] =
-             original_copy.array[(original_copy.head + counter) % (original_copy.allocation_size)];
+         array[counter] = original_copy.array[(original_copy.head + counter) % (original_copy.allocation_size)];
 
       head = 0;
 
@@ -312,8 +308,7 @@ void Queue<queue_type>::Compress(const char *file, unsigned int line) {
 
    newAllocationSize = 1;
    while (newAllocationSize <= Size())
-      newAllocationSize <<=
-          1;  // Must be a better way to do this but I'm too dumb to figure it out quickly :)
+      newAllocationSize <<= 1;  // Must be a better way to do this but I'm too dumb to figure it out quickly :)
 
    new_array = RakNet::OP_NEW_ARRAY<queue_type>(newAllocationSize, file, line);
 

@@ -40,12 +40,12 @@ enum DynDnsResultCode {
    RC_NOT_YOURS,    // This is not your host
 
    // ----- Permanent failure -----
-   RC_ABUSE,                // Your host has been blocked, too many failures disable your account
-   RC_TCP_FAILED_TO_START,  // TCP port already in use
-   RC_TCP_DID_NOT_CONNECT,  // DynDNS down?
-   RC_UNKNOWN_RESULT,   // DynDNS returned a result code that was not documented as of 12/4/2010 on
-                        // http://www.dyndns.com/developers/specs/flow.pdf
-   RC_PARSING_FAILURE,  // Can't read the result returned, format change?
+   RC_ABUSE,                             // Your host has been blocked, too many failures disable your account
+   RC_TCP_FAILED_TO_START,               // TCP port already in use
+   RC_TCP_DID_NOT_CONNECT,               // DynDNS down?
+   RC_UNKNOWN_RESULT,                    // DynDNS returned a result code that was not documented as of 12/4/2010 on
+                                         // http://www.dyndns.com/developers/specs/flow.pdf
+   RC_PARSING_FAILURE,                   // Can't read the result returned, format change?
    RC_CONNECTION_LOST_WITHOUT_RESPONSE,  // Lost the connection to DynDNS while communicating
    RC_BAD_AGENT,                         // ???
    RC_BAD_SYS,                           // ???
@@ -64,8 +64,7 @@ class RAK_DLL_EXPORT DynDNS {
 
    // Pass 0 for newIPAddress to autodetect whatever you are uploading from
    // usernameAndPassword should be in the format username:password
-   void UpdateHostIPAsynch(const char *dnsHost, const char *newIPAddress,
-                           const char *usernameAndPassword);
+   void UpdateHostIPAsynch(const char *dnsHost, const char *newIPAddress, const char *usernameAndPassword);
    void Update(void);
 
    // Output

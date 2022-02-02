@@ -108,8 +108,7 @@ class RakNetSocket2 {
    // In order for the handler to trigger, some platforms must call PollRecvFrom, some platforms
    // this create an internal thread.
    void SetRecvEventHandler(RNS2EventHandler *_eventHandler);
-   virtual RNS2SendResult Send(RNS2_SendParameters *sendParameters, const char *file,
-                               unsigned int line) = 0;
+   virtual RNS2SendResult Send(RNS2_SendParameters *sendParameters, const char *file, unsigned int line) = 0;
    RNS2Type GetSocketType(void) const;
    void SetSocketType(RNS2Type t);
    bool IsBerkleySocket(void) const;
@@ -141,8 +140,7 @@ class RNS2_WindowsStore8 : public RakNetSocket2 {
    RNS2_WindowsStore8();
    ~RNS2_WindowsStore8();
 
-   virtual RNS2SendResult Send(RNS2_SendParameters *sendParameters, const char *file,
-                               unsigned int line);
+   virtual RNS2SendResult Send(RNS2_SendParameters *sendParameters, const char *file, unsigned int line);
    RNS2BindResult Bind(Platform::String ^ localServiceName);
    // ----------- STATICS ------------
    static void GetMyIP(SystemAddress addresses[MAXIMUM_NUMBER_OF_INTERNAL_IDS]);
@@ -150,17 +148,15 @@ class RNS2_WindowsStore8 : public RakNetSocket2 {
 
    static int WinRTInet_Addr(const char *cp);
 
-   static int WinRTSetSockOpt(Windows::Networking::Sockets::DatagramSocket ^ s, int level,
-                              int optname, const char *optval, socklen_t optlen);
+   static int WinRTSetSockOpt(Windows::Networking::Sockets::DatagramSocket ^ s, int level, int optname,
+                              const char *optval, socklen_t optlen);
 
-   static int WinRTIOCTLSocket(Windows::Networking::Sockets::DatagramSocket ^ s, long cmd,
-                               unsigned long *argp);
+   static int WinRTIOCTLSocket(Windows::Networking::Sockets::DatagramSocket ^ s, long cmd, unsigned long *argp);
 
-   static int WinRTGetSockName(Windows::Networking::Sockets::DatagramSocket ^ s,
-                               struct sockaddr *name, socklen_t *namelen);
+   static int WinRTGetSockName(Windows::Networking::Sockets::DatagramSocket ^ s, struct sockaddr *name,
+                               socklen_t *namelen);
 
-   static RNS2_WindowsStore8 *GetRNS2FromDatagramSocket(
-       Windows::Networking::Sockets::DatagramSocket ^ s);
+   static RNS2_WindowsStore8 *GetRNS2FromDatagramSocket(Windows::Networking::Sockets::DatagramSocket ^ s);
 
   protected:
    static DataStructures::List<RNS2_WindowsStore8 *> rns2List;
@@ -188,14 +184,12 @@ class RNS2_NativeClient : public RakNetSocket2 {
   public:
    RNS2_NativeClient();
    virtual ~RNS2_NativeClient();
-   RNS2BindResult Bind(NativeClientBindParameters *bindParameters, const char *file,
-                       unsigned int line);
+   RNS2BindResult Bind(NativeClientBindParameters *bindParameters, const char *file, unsigned int line);
    RNS2SendResult Send(RNS2_SendParameters *sendParameters, const char *file, unsigned int line);
    const NativeClientBindParameters *GetBindings(void) const;
 
    // ----------- STATICS ------------
-   static bool IsPortInUse(unsigned short port, const char *hostAddress,
-                           unsigned short addressFamily, int type);
+   static bool IsPortInUse(unsigned short port, const char *hostAddress, unsigned short addressFamily, int type);
    static void GetMyIP(SystemAddress addresses[MAXIMUM_NUMBER_OF_INTERNAL_IDS]);
 
    // RNS2_NativeClient doesn't automatically call recvfrom in a thread - user must call Update()
@@ -217,9 +211,8 @@ class RNS2_NativeClient : public RakNetSocket2 {
    void ProcessBufferedSend(void);
    static void SendImmediate(RNS2_SendParameters_NativeClient *sp);
    static void DeallocSP(RNS2_SendParameters_NativeClient *sp);
-   static RNS2_SendParameters_NativeClient *CloneSP(RNS2_SendParameters *sp,
-                                                    RNS2_NativeClient *socket2, const char *file,
-                                                    unsigned int line);
+   static RNS2_SendParameters_NativeClient *CloneSP(RNS2_SendParameters *sp, RNS2_NativeClient *socket2,
+                                                    const char *file, unsigned int line);
    static void onRecvFrom(void *pData, int32_t dataSize);
    void IssueReceiveCall(void);
    static void onSocketBound(void *pData, int32_t dataSize);
@@ -258,12 +251,10 @@ class IRNS2_Berkley : public RakNetSocket2 {
    // ----------- STATICS ------------
    // For addressFamily, use AF_INET
    // For type, use SOCK_DGRAM
-   static bool IsPortInUse(unsigned short port, const char *hostAddress,
-                           unsigned short addressFamily, int type);
+   static bool IsPortInUse(unsigned short port, const char *hostAddress, unsigned short addressFamily, int type);
 
    // ----------- MEMBERS ------------
-   virtual RNS2BindResult Bind(RNS2_BerkleyBindParameters *bindParameters, const char *file,
-                               unsigned int line) = 0;
+   virtual RNS2BindResult Bind(RNS2_BerkleyBindParameters *bindParameters, const char *file, unsigned int line) = 0;
 };
 // Every platform that uses Berkley sockets, except native client, can compile some common functions
 class RNS2_Berkley : public IRNS2_Berkley {
@@ -279,12 +270,9 @@ class RNS2_Berkley : public IRNS2_Berkley {
 
   protected:
    // Used by other classes
-   RNS2BindResult BindShared(RNS2_BerkleyBindParameters *bindParameters, const char *file,
-                             unsigned int line);
-   RNS2BindResult BindSharedIPV4(RNS2_BerkleyBindParameters *bindParameters, const char *file,
-                                 unsigned int line);
-   RNS2BindResult BindSharedIPV4And6(RNS2_BerkleyBindParameters *bindParameters, const char *file,
-                                     unsigned int line);
+   RNS2BindResult BindShared(RNS2_BerkleyBindParameters *bindParameters, const char *file, unsigned int line);
+   RNS2BindResult BindSharedIPV4(RNS2_BerkleyBindParameters *bindParameters, const char *file, unsigned int line);
+   RNS2BindResult BindSharedIPV4And6(RNS2_BerkleyBindParameters *bindParameters, const char *file, unsigned int line);
 
    static void GetSystemAddressIPV4(RNS2Socket rns2Socket, SystemAddress *systemAddressOut);
    static void GetSystemAddressIPV4And6(RNS2Socket rns2Socket, SystemAddress *systemAddressOut);
@@ -318,8 +306,7 @@ class RNS2_Berkley : public IRNS2_Berkley {
 class RNS2_Windows_Linux_360 {
   public:
   protected:
-   static RNS2SendResult Send_Windows_Linux_360NoVDP(RNS2Socket rns2Socket,
-                                                     RNS2_SendParameters *sendParameters,
+   static RNS2SendResult Send_Windows_Linux_360NoVDP(RNS2Socket rns2Socket, RNS2_SendParameters *sendParameters,
                                                      const char *file, unsigned int line);
 };
 #endif
@@ -338,16 +325,14 @@ class RAK_DLL_EXPORT SocketLayerOverride {
    /// dataOut
    // Return -1 to use RakNet's normal recvfrom, 0 to abort RakNet's normal recvfrom, and positive
    // to return data
-   virtual int RakNetRecvFrom(char dataOut[MAXIMUM_MTU_SIZE], SystemAddress *senderOut,
-                              bool calledFromMainThread) = 0;
+   virtual int RakNetRecvFrom(char dataOut[MAXIMUM_MTU_SIZE], SystemAddress *senderOut, bool calledFromMainThread) = 0;
 };
 
 class RNS2_Windows : public RNS2_Berkley, public RNS2_Windows_Linux_360 {
   public:
    RNS2_Windows();
    virtual ~RNS2_Windows();
-   RNS2BindResult Bind(RNS2_BerkleyBindParameters *bindParameters, const char *file,
-                       unsigned int line);
+   RNS2BindResult Bind(RNS2_BerkleyBindParameters *bindParameters, const char *file, unsigned int line);
    RNS2SendResult Send(RNS2_SendParameters *sendParameters, const char *file, unsigned int line);
    void SetSocketLayerOverride(SocketLayerOverride *_slo);
    SocketLayerOverride *GetSocketLayerOverride(void);
@@ -363,8 +348,7 @@ class RNS2_Windows : public RNS2_Berkley, public RNS2_Windows_Linux_360 {
 #else
 class RNS2_Linux : public RNS2_Berkley, public RNS2_Windows_Linux_360 {
   public:
-   RNS2BindResult Bind(RNS2_BerkleyBindParameters *bindParameters, const char *file,
-                       unsigned int line);
+   RNS2BindResult Bind(RNS2_BerkleyBindParameters *bindParameters, const char *file, unsigned int line);
    RNS2SendResult Send(RNS2_SendParameters *sendParameters, const char *file, unsigned int line);
 
    // ----------- STATICS ------------

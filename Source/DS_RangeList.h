@@ -50,8 +50,7 @@ class RAK_DLL_EXPORT RangeList {
    void Clear(void);
    unsigned Size(void) const;
    unsigned RangeSum(void) const;
-   RakNet::BitSize_t Serialize(RakNet::BitStream *in, RakNet::BitSize_t maxBits,
-                               bool clearSerialized);
+   RakNet::BitSize_t Serialize(RakNet::BitStream *in, RakNet::BitSize_t maxBits, bool clearSerialized);
    bool Deserialize(RakNet::BitStream *out);
 
    DataStructures::OrderedList<range_type, RangeNode<range_type>, RangeNodeComp<range_type>> ranges;
@@ -68,16 +67,13 @@ RakNet::BitSize_t RangeList<range_type>::Serialize(RakNet::BitStream *in, RakNet
    countWritten = 0;
    bitsWritten = 0;
    for (i = 0; i < ranges.Size(); i++) {
-      if ((int)sizeof(unsigned short) * 8 + bitsWritten + (int)sizeof(range_type) * 8 * 2 + 1 >
-          maxBits)
-         break;
+      if ((int)sizeof(unsigned short) * 8 + bitsWritten + (int)sizeof(range_type) * 8 * 2 + 1 > maxBits) break;
       unsigned char minEqualsMax;
       if (ranges[i].minIndex == ranges[i].maxIndex)
          minEqualsMax = 1;
       else
          minEqualsMax = 0;
-      tempBS.Write(
-          minEqualsMax);  // Use one byte, intead of one bit, for speed, as this is done a lot
+      tempBS.Write(minEqualsMax);  // Use one byte, intead of one bit, for speed, as this is done a lot
       tempBS.Write(ranges[i].minIndex);
       bitsWritten += sizeof(range_type) * 8 + 8;
       if (ranges[i].minIndex != ranges[i].maxIndex) {
@@ -174,16 +170,14 @@ void RangeList<range_type>::Insert(range_type index) {
       }
 
       return;
-   } else if (index >= ranges[insertionIndex].minIndex &&
-              index <= ranges[insertionIndex].maxIndex) {
+   } else if (index >= ranges[insertionIndex].minIndex && index <= ranges[insertionIndex].maxIndex) {
       // Already exists
       return;
    } else if (index == ranges[insertionIndex].maxIndex + (range_type)1) {
       // Increase maxIndex and join right
       ranges[insertionIndex].maxIndex++;
       if (insertionIndex < ranges.Size() - 1 &&
-          ranges[insertionIndex + (range_type)1].minIndex ==
-              ranges[insertionIndex].maxIndex + (range_type)1) {
+          ranges[insertionIndex + (range_type)1].minIndex == ranges[insertionIndex].maxIndex + (range_type)1) {
          ranges[insertionIndex + 1].minIndex = ranges[insertionIndex].minIndex;
          ranges.RemoveAtIndex(insertionIndex);
       }

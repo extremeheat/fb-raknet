@@ -99,8 +99,7 @@ class RAK_DLL_EXPORT RakNetTransport2 : public TransportInterface, public Plugin
    virtual void OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                    PI2_LostConnectionReason lostConnectionReason);
    /// \internal
-   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
-                                bool isIncoming);
+   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID, bool isIncoming);
 
   protected:
    DataStructures::Queue<SystemAddress> newConnections, lostConnections;

@@ -410,8 +410,7 @@ LinkedList<LinkedListType>::LinkedList(const LinkedList &original_copy) {
                                  // without having been initialized
 #endif
 template <class CircularLinkedListType>
-CircularLinkedList<CircularLinkedListType>::CircularLinkedList(
-    const CircularLinkedList &original_copy) {
+CircularLinkedList<CircularLinkedListType>::CircularLinkedList(const CircularLinkedList &original_copy) {
    node *original_copy_pointer;
    node *last;
    node *save_position;
@@ -489,8 +488,7 @@ CircularLinkedList<CircularLinkedListType>::CircularLinkedList(
                                  // without having been initialized
 #endif
 template <class CircularLinkedListType>
-bool CircularLinkedList<CircularLinkedListType>::operator=(
-    const CircularLinkedList &original_copy) {
+bool CircularLinkedList<CircularLinkedListType>::operator=(const CircularLinkedList &original_copy) {
    node *original_copy_pointer;
    node *last;
    node *save_position;
@@ -642,8 +640,7 @@ void CircularLinkedList<CircularLinkedListType>::Insert(const CircularLinkedList
 }
 
 template <class CircularLinkedListType>
-CircularLinkedListType &CircularLinkedList<CircularLinkedListType>::Add(
-    const CircularLinkedListType &input) {
+CircularLinkedListType &CircularLinkedList<CircularLinkedListType>::Add(const CircularLinkedListType &input) {
    node *new_node;
 
    if (this->list_size == 0) {
@@ -714,8 +711,7 @@ CircularLinkedListType &CircularLinkedList<CircularLinkedListType>::Add(
 }
 
 template <class CircularLinkedListType>
-inline void CircularLinkedList<CircularLinkedListType>::Replace(
-    const CircularLinkedListType &input) {
+inline void CircularLinkedList<CircularLinkedListType>::Replace(const CircularLinkedListType &input) {
    if (this->list_size > 0)
       // *(position->item)=input;
       this->position->item = input;
@@ -782,8 +778,8 @@ bool CircularLinkedList<CircularLinkedListType>::Find(const CircularLinkedListTy
 }
 
 template <class CircularLinkedListType>
-typename CircularLinkedList<CircularLinkedListType>::node *
-CircularLinkedList<CircularLinkedListType>::FindPointer(const CircularLinkedListType &input) {
+typename CircularLinkedList<CircularLinkedListType>::node *CircularLinkedList<CircularLinkedListType>::FindPointer(
+    const CircularLinkedListType &input) {
    node *current;
 
    if (this->list_size == 0) return 0;
@@ -827,8 +823,7 @@ CircularLinkedListType CircularLinkedList<CircularLinkedListType>::Pop(void) {
 
 // Prefix
 template <class CircularLinkedListType>
-CircularLinkedList<CircularLinkedListType>
-    &CircularLinkedList<CircularLinkedListType>::operator++() {
+CircularLinkedList<CircularLinkedListType> &CircularLinkedList<CircularLinkedListType>::operator++() {
    if (this->list_size != 0) position = position->next;
 
    return *this;
@@ -848,15 +843,13 @@ return before;
 */
 
 template <class CircularLinkedListType>
-CircularLinkedList<CircularLinkedListType> &CircularLinkedList<CircularLinkedListType>::operator++(
-    int) {
+CircularLinkedList<CircularLinkedListType> &CircularLinkedList<CircularLinkedListType>::operator++(int) {
    return this->operator++();
 }
 
 // Prefix
 template <class CircularLinkedListType>
-CircularLinkedList<CircularLinkedListType>
-    &CircularLinkedList<CircularLinkedListType>::operator--() {
+CircularLinkedList<CircularLinkedListType> &CircularLinkedList<CircularLinkedListType>::operator--() {
    if (this->list_size != 0) this->position = this->position->previous;
 
    return *this;
@@ -876,8 +869,7 @@ return before;
 */
 
 template <class CircularLinkedListType>
-CircularLinkedList<CircularLinkedListType> &CircularLinkedList<CircularLinkedListType>::operator--(
-    int) {
+CircularLinkedList<CircularLinkedListType> &CircularLinkedList<CircularLinkedListType>::operator--(int) {
    return this->operator--();
 }
 
@@ -885,8 +877,7 @@ template <class CircularLinkedListType>
 void CircularLinkedList<CircularLinkedListType>::Clear(void) {
    if (this->list_size == 0)
       return;
-   else if (this->list_size ==
-            1)  // {RakNet::OP_DELETE(root->item); RakNet::OP_DELETE(root, _FILE_AND_LINE_);}
+   else if (this->list_size == 1)  // {RakNet::OP_DELETE(root->item); RakNet::OP_DELETE(root, _FILE_AND_LINE_);}
    {
       RakNet::OP_DELETE(this->root, _FILE_AND_LINE_);
    }
@@ -985,8 +976,8 @@ CircularLinkedList<CircularLinkedListType> CircularLinkedList<CircularLinkedList
 }
 
 template <class CircularLinkedListType>
-CircularLinkedList<CircularLinkedListType> CircularLinkedList<CircularLinkedListType>::Merge(
-    CircularLinkedList L1, CircularLinkedList L2) {
+CircularLinkedList<CircularLinkedListType> CircularLinkedList<CircularLinkedListType>::Merge(CircularLinkedList L1,
+                                                                                             CircularLinkedList L2) {
    CircularLinkedList<CircularLinkedListType> X;
    CircularLinkedListType element;
    L1.position = L1.root;
@@ -1098,8 +1089,7 @@ LinkedList<LinkedListType> LinkedList<LinkedListType>::Merge(LinkedList L1, Link
 // Prefix
 template <class LinkedListType>
 LinkedList<LinkedListType> &LinkedList<LinkedListType>::operator++() {
-   if ((this->list_size != 0) && (this->position->next != this->root))
-      this->position = this->position->next;
+   if ((this->list_size != 0) && (this->position->next != this->root)) this->position = this->position->next;
 
    return *this;
 }
@@ -1124,8 +1114,7 @@ LinkedList<LinkedListType> &LinkedList<LinkedListType>::operator++(int) {
 // Prefix
 template <class LinkedListType>
 LinkedList<LinkedListType> &LinkedList<LinkedListType>::operator--() {
-   if ((this->list_size != 0) && (this->position != this->root))
-      this->position = this->position->previous;
+   if ((this->list_size != 0) && (this->position != this->root)) this->position = this->position->previous;
 
    return *this;
 }

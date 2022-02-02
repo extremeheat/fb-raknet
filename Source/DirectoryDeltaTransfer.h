@@ -113,9 +113,8 @@ class RAK_DLL_EXPORT DirectoryDeltaTransfer : public PluginInterface2 {
    /// \return A set ID, identifying this download set.  Returns 65535 on host unreachable.
    unsigned short DownloadFromSubdirectory(const char *subdir, const char *outputSubdir,
                                            bool prependAppDirToOutputSubdir, SystemAddress host,
-                                           FileListTransferCBInterface *onFileCallback,
-                                           PacketPriority _priority, char _orderingChannel,
-                                           FileListProgress *cb);
+                                           FileListTransferCBInterface *onFileCallback, PacketPriority _priority,
+                                           char _orderingChannel, FileListProgress *cb);
 
    /// \brief Downloads files from the matching parameter \a subdir in AddUploadsFromSubdirectory.
    /// \details \a subdir must contain all starting characters in \a subdir in
@@ -136,12 +135,10 @@ class RAK_DLL_EXPORT DirectoryDeltaTransfer : public PluginInterface2 {
    /// done \param[in] _priority See RakPeerInterface::Send() \param[in] _orderingChannel See
    /// RakPeerInterface::Send() \param[in] cb Callback to get progress updates. Pass 0 to not use.
    /// \return A set ID, identifying this download set.  Returns 65535 on host unreachable.
-   unsigned short DownloadFromSubdirectory(FileList &localFiles, const char *subdir,
-                                           const char *outputSubdir,
+   unsigned short DownloadFromSubdirectory(FileList &localFiles, const char *subdir, const char *outputSubdir,
                                            bool prependAppDirToOutputSubdir, SystemAddress host,
-                                           FileListTransferCBInterface *onFileCallback,
-                                           PacketPriority _priority, char _orderingChannel,
-                                           FileListProgress *cb);
+                                           FileListTransferCBInterface *onFileCallback, PacketPriority _priority,
+                                           char _orderingChannel, FileListProgress *cb);
 
    /// Hash files already on the harddrive, in preparation for a call to DownloadFromSubdirectory().
    /// Passed to second version of DownloadFromSubdirectory() This is slow, and it is exposed so you
@@ -151,8 +148,7 @@ class RAK_DLL_EXPORT DirectoryDeltaTransfer : public PluginInterface2 {
    /// subdir but it can be different if you want. \param[in] prependAppDirToOutputSubdir True to
    /// prepend outputSubdir with pathToApplication when determining the final output path.  Usually
    /// you want this to be true.
-   void GenerateHashes(FileList &localFiles, const char *outputSubdir,
-                       bool prependAppDirToOutputSubdir);
+   void GenerateHashes(FileList &localFiles, const char *outputSubdir, bool prependAppDirToOutputSubdir);
 
    /// \brief Clear all allowed uploads previously set with AddUploadsFromSubdirectory
    void ClearUploads(void);
@@ -166,8 +162,8 @@ class RAK_DLL_EXPORT DirectoryDeltaTransfer : public PluginInterface2 {
    /// chunks, saving memory \param[in] _incrementalReadInterface If a file in \a fileList has no
    /// data, filePullInterface will be used to read the file in chunks of size \a chunkSize
    /// \param[in] _chunkSize How large of a block of a file to send at once
-   void SetDownloadRequestIncrementalReadInterface(
-       IncrementalReadInterface *_incrementalReadInterface, unsigned int _chunkSize);
+   void SetDownloadRequestIncrementalReadInterface(IncrementalReadInterface *_incrementalReadInterface,
+                                                   unsigned int _chunkSize);
 
    /// \internal For plugin handling
    virtual PluginReceiveResult OnReceive(Packet *packet);

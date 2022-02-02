@@ -57,8 +57,7 @@ class RAK_DLL_EXPORT HTTPConnection {
    /// \param path the path on the remote server you want to POST to. For example "index.html"
    /// \param data A NULL terminated string to submit to the server
    /// \param contentType "Content-Type:" passed to post.
-   void Post(const char *path, const char *data,
-             const char *_contentType = "application/x-www-form-urlencoded");
+   void Post(const char *path, const char *data, const char *_contentType = "application/x-www-form-urlencoded");
 
    /// Get a file from a webserver
    /// \param path the path on the remote server you want to GET from. For example "index.html"

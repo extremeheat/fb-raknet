@@ -97,9 +97,7 @@ unsigned ByteQueue::GetBytesWritten(void) const {
       return writeOffset + (lengthAllocated - readOffset);
 }
 
-void ByteQueue::IncrementReadOffset(unsigned length) {
-   readOffset = (readOffset + length) % lengthAllocated;
-}
+void ByteQueue::IncrementReadOffset(unsigned length) { readOffset = (readOffset + length) % lengthAllocated; }
 
 void ByteQueue::DecrementReadOffset(unsigned length) {
    if (length > readOffset)

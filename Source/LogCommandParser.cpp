@@ -50,8 +50,7 @@ bool LogCommandParser::OnCommand(const char *command, unsigned numParameters, ch
          transport->Send(systemAddress, "Subscribed to all channels.\r\n");
       } else if (numParameters == 1) {
          if ((channelIndex = Subscribe(systemAddress, parameterList[0])) != (unsigned)-1) {
-            transport->Send(systemAddress, "You are now subscribed to channel %s.\r\n",
-                            channelNames[channelIndex]);
+            transport->Send(systemAddress, "You are now subscribed to channel %s.\r\n", channelNames[channelIndex]);
          } else {
             transport->Send(systemAddress, "Cannot find channel %s.\r\n", parameterList[0]);
             PrintChannels(systemAddress, transport);
@@ -66,8 +65,7 @@ bool LogCommandParser::OnCommand(const char *command, unsigned numParameters, ch
          transport->Send(systemAddress, "Unsubscribed from all channels.\r\n");
       } else if (numParameters == 1) {
          if ((channelIndex = Unsubscribe(systemAddress, parameterList[0])) != (unsigned)-1) {
-            transport->Send(systemAddress, "You are now unsubscribed from channel %s.\r\n",
-                            channelNames[channelIndex]);
+            transport->Send(systemAddress, "You are now unsubscribed from channel %s.\r\n", channelNames[channelIndex]);
          } else {
             transport->Send(systemAddress, "Cannot find channel %s.\r\n", parameterList[0]);
             PrintChannels(systemAddress, transport);
@@ -83,8 +81,7 @@ bool LogCommandParser::OnCommand(const char *command, unsigned numParameters, ch
 const char *LogCommandParser::GetName(void) const { return "Logger"; }
 
 void LogCommandParser::SendHelp(TransportInterface *transport, const SystemAddress &systemAddress) {
-   transport->Send(systemAddress,
-                   "The logger will accept user log data via the Log(...) function.\r\n");
+   transport->Send(systemAddress, "The logger will accept user log data via the Log(...) function.\r\n");
    transport->Send(systemAddress, "Each log is associated with a named channel.\r\n");
    transport->Send(systemAddress, "You can subscribe to or unsubscribe from named channels.\r\n");
    PrintChannels(systemAddress, transport);
@@ -150,8 +147,7 @@ void LogCommandParser::WriteLog(const char *channelName, const char *format, ...
    }
 }
 
-void LogCommandParser::PrintChannels(const SystemAddress &systemAddress,
-                                     TransportInterface *transport) const {
+void LogCommandParser::PrintChannels(const SystemAddress &systemAddress, TransportInterface *transport) const {
    unsigned i;
    bool anyChannels = false;
    transport->Send(systemAddress, "CHANNELS:\r\n");
@@ -164,20 +160,17 @@ void LogCommandParser::PrintChannels(const SystemAddress &systemAddress,
    if (anyChannels == false) transport->Send(systemAddress, "None.\r\n");
 }
 
-void LogCommandParser::OnNewIncomingConnection(const SystemAddress &systemAddress,
-                                               TransportInterface *transport) {
+void LogCommandParser::OnNewIncomingConnection(const SystemAddress &systemAddress, TransportInterface *transport) {
    (void)systemAddress;
    (void)transport;
 }
 
-void LogCommandParser::OnConnectionLost(const SystemAddress &systemAddress,
-                                        TransportInterface *transport) {
+void LogCommandParser::OnConnectionLost(const SystemAddress &systemAddress, TransportInterface *transport) {
    (void)transport;
    Unsubscribe(systemAddress, 0);
 }
 
-unsigned LogCommandParser::Unsubscribe(const SystemAddress &systemAddress,
-                                       const char *channelName) {
+unsigned LogCommandParser::Unsubscribe(const SystemAddress &systemAddress, const char *channelName) {
    unsigned i;
    for (i = 0; i < remoteUsers.Size(); i++) {
       if (remoteUsers[i].systemAddress == systemAddress) {

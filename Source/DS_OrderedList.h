@@ -54,26 +54,19 @@ class RAK_DLL_EXPORT OrderedList {
                 int (*cf)(const key_type &, const data_type &) = default_comparison_function) const;
    // GetIndexFromKey returns where the insert should go at the same time checks if it is there
    unsigned GetIndexFromKey(const key_type &key, bool *objectExists,
-                            int (*cf)(const key_type &,
-                                      const data_type &) = default_comparison_function) const;
+                            int (*cf)(const key_type &, const data_type &) = default_comparison_function) const;
    data_type GetElementFromKey(const key_type &key,
-                               int (*cf)(const key_type &,
-                                         const data_type &) = default_comparison_function) const;
+                               int (*cf)(const key_type &, const data_type &) = default_comparison_function) const;
    bool GetElementFromKey(const key_type &key, data_type &element,
-                          int (*cf)(const key_type &,
-                                    const data_type &) = default_comparison_function) const;
-   unsigned Insert(const key_type &key, const data_type &data, bool assertOnDuplicate,
-                   const char *file, unsigned int line,
-                   int (*cf)(const key_type &, const data_type &) = default_comparison_function);
-   unsigned Remove(const key_type &key,
-                   int (*cf)(const key_type &, const data_type &) = default_comparison_function);
+                          int (*cf)(const key_type &, const data_type &) = default_comparison_function) const;
+   unsigned Insert(const key_type &key, const data_type &data, bool assertOnDuplicate, const char *file,
+                   unsigned int line, int (*cf)(const key_type &, const data_type &) = default_comparison_function);
+   unsigned Remove(const key_type &key, int (*cf)(const key_type &, const data_type &) = default_comparison_function);
    unsigned RemoveIfExists(const key_type &key,
-                           int (*cf)(const key_type &,
-                                     const data_type &) = default_comparison_function);
+                           int (*cf)(const key_type &, const data_type &) = default_comparison_function);
    data_type &operator[](const unsigned int position) const;
    void RemoveAtIndex(const unsigned index);
-   void InsertAtIndex(const data_type &data, const unsigned index, const char *file,
-                      unsigned int line);
+   void InsertAtIndex(const data_type &data, const unsigned index, const char *file, unsigned int line);
    void InsertAtEnd(const data_type &data, const char *file, unsigned int line);
    void RemoveFromEnd(const unsigned num = 1);
    void Clear(bool doNotDeallocate, const char *file, unsigned int line);
@@ -83,43 +76,36 @@ class RAK_DLL_EXPORT OrderedList {
    DataStructures::List<data_type> orderedList;
 };
 
-template <class key_type, class data_type,
-          int (*default_comparison_function)(const key_type &, const data_type &)>
+template <class key_type, class data_type, int (*default_comparison_function)(const key_type &, const data_type &)>
 OrderedList<key_type, data_type, default_comparison_function>::OrderedList() {}
 
-template <class key_type, class data_type,
-          int (*default_comparison_function)(const key_type &, const data_type &)>
+template <class key_type, class data_type, int (*default_comparison_function)(const key_type &, const data_type &)>
 OrderedList<key_type, data_type, default_comparison_function>::~OrderedList() {
    Clear(false, _FILE_AND_LINE_);
 }
 
-template <class key_type, class data_type,
-          int (*default_comparison_function)(const key_type &, const data_type &)>
-OrderedList<key_type, data_type, default_comparison_function>::OrderedList(
-    const OrderedList &original_copy) {
+template <class key_type, class data_type, int (*default_comparison_function)(const key_type &, const data_type &)>
+OrderedList<key_type, data_type, default_comparison_function>::OrderedList(const OrderedList &original_copy) {
    orderedList = original_copy.orderedList;
 }
 
-template <class key_type, class data_type,
-          int (*default_comparison_function)(const key_type &, const data_type &)>
+template <class key_type, class data_type, int (*default_comparison_function)(const key_type &, const data_type &)>
 OrderedList<key_type, data_type, default_comparison_function>
-    &OrderedList<key_type, data_type, default_comparison_function>::operator=(
-        const OrderedList &original_copy) {
+    &OrderedList<key_type, data_type, default_comparison_function>::operator=(const OrderedList &original_copy) {
    orderedList = original_copy.orderedList;
    return *this;
 }
 
-template <class key_type, class data_type,
-          int (*default_comparison_function)(const key_type &, const data_type &)>
-bool OrderedList<key_type, data_type, default_comparison_function>::HasData(
-    const key_type &key, int (*cf)(const key_type &, const data_type &)) const {
+template <class key_type, class data_type, int (*default_comparison_function)(const key_type &, const data_type &)>
+bool OrderedList<key_type, data_type, default_comparison_function>::HasData(const key_type &key,
+                                                                            int (*cf)(const key_type &,
+                                                                                      const data_type &)) const {
    bool objectExists;
    GetIndexFromKey(key, &objectExists, cf);
    return objectExists;
 }
 
-template <class key_type, class data_type,
-          int (*default_comparison_function)(const key_type &, const data_type &)>
+template <class key_type, class data_type, int (*default_comparison_function)(const key_type &, const data_type &)>
 data_type OrderedList<key_type, data_type, default_comparison_function>::GetElementFromKey(
     const key_type &key, int (*cf)(const key_type &, const data_type &)) const {
    bool objectExists;
@@ -128,8 +114,7 @@ data_type OrderedList<key_type, data_type, default_comparison_function>::GetElem
    RakAssert(objectExists);
    return orderedList[index];
 }
-template <class key_type, class data_type,
-          int (*default_comparison_function)(const key_type &, const data_type &)>
+template <class key_type, class data_type, int (*default_comparison_function)(const key_type &, const data_type &)>
 bool OrderedList<key_type, data_type, default_comparison_function>::GetElementFromKey(
     const key_type &key, data_type &element, int (*cf)(const key_type &, const data_type &)) const {
    bool objectExists;
@@ -138,8 +123,7 @@ bool OrderedList<key_type, data_type, default_comparison_function>::GetElementFr
    if (objectExists) element = orderedList[index];
    return objectExists;
 }
-template <class key_type, class data_type,
-          int (*default_comparison_function)(const key_type &, const data_type &)>
+template <class key_type, class data_type, int (*default_comparison_function)(const key_type &, const data_type &)>
 unsigned OrderedList<key_type, data_type, default_comparison_function>::GetIndexFromKey(
     const key_type &key, bool *objectExists, int (*cf)(const key_type &, const data_type &)) const {
    int index, upperBound, lowerBound;
@@ -185,11 +169,10 @@ unsigned OrderedList<key_type, data_type, default_comparison_function>::GetIndex
    }
 }
 
-template <class key_type, class data_type,
-          int (*default_comparison_function)(const key_type &, const data_type &)>
+template <class key_type, class data_type, int (*default_comparison_function)(const key_type &, const data_type &)>
 unsigned OrderedList<key_type, data_type, default_comparison_function>::Insert(
-    const key_type &key, const data_type &data, bool assertOnDuplicate, const char *file,
-    unsigned int line, int (*cf)(const key_type &, const data_type &)) {
+    const key_type &key, const data_type &data, bool assertOnDuplicate, const char *file, unsigned int line,
+    int (*cf)(const key_type &, const data_type &)) {
    (void)assertOnDuplicate;
    bool objectExists;
    unsigned index;
@@ -211,10 +194,10 @@ unsigned OrderedList<key_type, data_type, default_comparison_function>::Insert(
    }
 }
 
-template <class key_type, class data_type,
-          int (*default_comparison_function)(const key_type &, const data_type &)>
-unsigned OrderedList<key_type, data_type, default_comparison_function>::Remove(
-    const key_type &key, int (*cf)(const key_type &, const data_type &)) {
+template <class key_type, class data_type, int (*default_comparison_function)(const key_type &, const data_type &)>
+unsigned OrderedList<key_type, data_type, default_comparison_function>::Remove(const key_type &key,
+                                                                               int (*cf)(const key_type &,
+                                                                                         const data_type &)) {
    bool objectExists;
    unsigned index;
    index = GetIndexFromKey(key, &objectExists, cf);
@@ -230,10 +213,10 @@ unsigned OrderedList<key_type, data_type, default_comparison_function>::Remove(
    return index;
 }
 
-template <class key_type, class data_type,
-          int (*default_comparison_function)(const key_type &, const data_type &)>
-unsigned OrderedList<key_type, data_type, default_comparison_function>::RemoveIfExists(
-    const key_type &key, int (*cf)(const key_type &, const data_type &)) {
+template <class key_type, class data_type, int (*default_comparison_function)(const key_type &, const data_type &)>
+unsigned OrderedList<key_type, data_type, default_comparison_function>::RemoveIfExists(const key_type &key,
+                                                                                       int (*cf)(const key_type &,
+                                                                                                 const data_type &)) {
    bool objectExists;
    unsigned index;
    index = GetIndexFromKey(key, &objectExists, cf);
@@ -245,51 +228,42 @@ unsigned OrderedList<key_type, data_type, default_comparison_function>::RemoveIf
    return index;
 }
 
-template <class key_type, class data_type,
-          int (*default_comparison_function)(const key_type &, const data_type &)>
-void OrderedList<key_type, data_type, default_comparison_function>::RemoveAtIndex(
-    const unsigned index) {
+template <class key_type, class data_type, int (*default_comparison_function)(const key_type &, const data_type &)>
+void OrderedList<key_type, data_type, default_comparison_function>::RemoveAtIndex(const unsigned index) {
    orderedList.RemoveAtIndex(index);
 }
 
-template <class key_type, class data_type,
-          int (*default_comparison_function)(const key_type &, const data_type &)>
-void OrderedList<key_type, data_type, default_comparison_function>::InsertAtIndex(
-    const data_type &data, const unsigned index, const char *file, unsigned int line) {
+template <class key_type, class data_type, int (*default_comparison_function)(const key_type &, const data_type &)>
+void OrderedList<key_type, data_type, default_comparison_function>::InsertAtIndex(const data_type &data,
+                                                                                  const unsigned index,
+                                                                                  const char *file, unsigned int line) {
    orderedList.Insert(data, index, file, line);
 }
 
-template <class key_type, class data_type,
-          int (*default_comparison_function)(const key_type &, const data_type &)>
-void OrderedList<key_type, data_type, default_comparison_function>::InsertAtEnd(
-    const data_type &data, const char *file, unsigned int line) {
+template <class key_type, class data_type, int (*default_comparison_function)(const key_type &, const data_type &)>
+void OrderedList<key_type, data_type, default_comparison_function>::InsertAtEnd(const data_type &data, const char *file,
+                                                                                unsigned int line) {
    orderedList.Insert(data, file, line);
 }
 
-template <class key_type, class data_type,
-          int (*default_comparison_function)(const key_type &, const data_type &)>
-void OrderedList<key_type, data_type, default_comparison_function>::RemoveFromEnd(
-    const unsigned num) {
+template <class key_type, class data_type, int (*default_comparison_function)(const key_type &, const data_type &)>
+void OrderedList<key_type, data_type, default_comparison_function>::RemoveFromEnd(const unsigned num) {
    orderedList.RemoveFromEnd(num);
 }
 
-template <class key_type, class data_type,
-          int (*default_comparison_function)(const key_type &, const data_type &)>
-void OrderedList<key_type, data_type, default_comparison_function>::Clear(bool doNotDeallocate,
-                                                                          const char *file,
+template <class key_type, class data_type, int (*default_comparison_function)(const key_type &, const data_type &)>
+void OrderedList<key_type, data_type, default_comparison_function>::Clear(bool doNotDeallocate, const char *file,
                                                                           unsigned int line) {
    orderedList.Clear(doNotDeallocate, file, line);
 }
 
-template <class key_type, class data_type,
-          int (*default_comparison_function)(const key_type &, const data_type &)>
+template <class key_type, class data_type, int (*default_comparison_function)(const key_type &, const data_type &)>
 data_type &OrderedList<key_type, data_type, default_comparison_function>::operator[](
     const unsigned int position) const {
    return orderedList[position];
 }
 
-template <class key_type, class data_type,
-          int (*default_comparison_function)(const key_type &, const data_type &)>
+template <class key_type, class data_type, int (*default_comparison_function)(const key_type &, const data_type &)>
 unsigned OrderedList<key_type, data_type, default_comparison_function>::Size(void) const {
    return orderedList.Size();
 }

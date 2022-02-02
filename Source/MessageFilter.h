@@ -43,11 +43,10 @@ struct FilterSet {
    RakNet::TimeMS disallowedMessageBanTimeMS;
    RakNet::TimeMS timeExceedBanTimeMS;
    RakNet::TimeMS maxMemberTimeMS;
-   void (*invalidMessageCallback)(RakPeerInterface *peer, AddressOrGUID systemAddress,
-                                  int filterSetID, void *userData, unsigned char messageID);
+   void (*invalidMessageCallback)(RakPeerInterface *peer, AddressOrGUID systemAddress, int filterSetID, void *userData,
+                                  unsigned char messageID);
    void *disallowedCallbackUserData;
-   void (*timeoutCallback)(RakPeerInterface *peer, AddressOrGUID systemAddress, int filterSetID,
-                           void *userData);
+   void (*timeoutCallback)(RakPeerInterface *peer, AddressOrGUID systemAddress, int filterSetID, void *userData);
    void *timeoutUserData;
    int filterSetID;
    bool allowedIDs[MESSAGE_FILTER_MAX_MESSAGE_ID];
@@ -120,8 +119,8 @@ class RAK_DLL_EXPORT MessageFilter : public PluginInterface2 {
    /// for the ban duration \param[in] banTimeMS Passed to the milliseconds parameter of
    /// RakPeer::AddToBanList. \param[in] filterSetID A user defined ID to represent a filter set. If
    /// no filter with this ID exists, one will be created with default settings.
-   void SetActionOnDisallowedMessage(bool kickOnDisallowed, bool banOnDisallowed,
-                                     RakNet::TimeMS banTimeMS, int filterSetID);
+   void SetActionOnDisallowedMessage(bool kickOnDisallowed, bool banOnDisallowed, RakNet::TimeMS banTimeMS,
+                                     int filterSetID);
 
    /// Set a user callback to be called on an invalid message for a particular filterSet
    /// \param[in] filterSetID A user defined ID to represent a filter set.  If no filter with this
@@ -129,8 +128,7 @@ class RAK_DLL_EXPORT MessageFilter : public PluginInterface2 {
    /// with the callback \param[in] invalidMessageCallback A pointer to a C function to be called
    /// back with the specified parameters.
    void SetDisallowedMessageCallback(int filterSetID, void *userData,
-                                     void (*invalidMessageCallback)(RakPeerInterface *peer,
-                                                                    AddressOrGUID addressOrGUID,
+                                     void (*invalidMessageCallback)(RakPeerInterface *peer, AddressOrGUID addressOrGUID,
                                                                     int filterSetID, void *userData,
                                                                     unsigned char messageID));
 
@@ -140,8 +138,7 @@ class RAK_DLL_EXPORT MessageFilter : public PluginInterface2 {
    /// with the callback \param[in] invalidMessageCallback A pointer to a C function to be called
    /// back with the specified parameters.
    void SetTimeoutCallback(int filterSetID, void *userData,
-                           void (*invalidMessageCallback)(RakPeerInterface *peer,
-                                                          AddressOrGUID addressOrGUID,
+                           void (*invalidMessageCallback)(RakPeerInterface *peer, AddressOrGUID addressOrGUID,
                                                           int filterSetID, void *userData));
 
    /// Limit how long a connection can stay in a particular filterSetID. After this time, the
@@ -152,8 +149,7 @@ class RAK_DLL_EXPORT MessageFilter : public PluginInterface2 {
    /// Passed to the milliseconds parameter of RakPeer::AddToBanList. \param[in] filterSetID A user
    /// defined ID to represent a filter set.  If no filter with this ID exists, one will be created
    /// with default settings.
-   void SetFilterMaxTime(int allowedTimeMS, bool banOnExceed, RakNet::TimeMS banTimeMS,
-                         int filterSetID);
+   void SetFilterMaxTime(int allowedTimeMS, bool banOnExceed, RakNet::TimeMS banTimeMS, int filterSetID);
 
    /// Get the filterSetID a system is using.  Returns -1 for none.
    /// \param[in] addressOrGUID The system we are referring to
@@ -191,8 +187,7 @@ class RAK_DLL_EXPORT MessageFilter : public PluginInterface2 {
    // --------------------------------------------------------------------------------------------
    virtual void Update(void);
    virtual PluginReceiveResult OnReceive(Packet *packet);
-   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
-                                bool isIncoming);
+   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID, bool isIncoming);
    virtual void OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                    PI2_LostConnectionReason lostConnectionReason);
 
@@ -200,8 +195,7 @@ class RAK_DLL_EXPORT MessageFilter : public PluginInterface2 {
    void Clear(void);
    void DeallocateFilterSet(FilterSet *filterSet);
    FilterSet *GetFilterSetByID(int filterSetID);
-   void OnInvalidMessage(FilterSet *filterSet, AddressOrGUID systemAddress,
-                         unsigned char messageID);
+   void OnInvalidMessage(FilterSet *filterSet, AddressOrGUID systemAddress, unsigned char messageID);
 
    DataStructures::OrderedList<int, FilterSet *, FilterSetComp> filterList;
    // Change to guid

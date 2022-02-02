@@ -37,8 +37,7 @@ struct HashIndex {
 };
 
 /// \brief Using a string as a identifier for a node, store an allocated pointer to that node
-template <class key_type, class data_type, unsigned int HASH_SIZE,
-          unsigned long (*hashFunction)(const key_type &)>
+template <class key_type, class data_type, unsigned int HASH_SIZE, unsigned long (*hashFunction)(const key_type &)>
 class RAK_DLL_EXPORT Hash {
   public:
    /// Default constructor
@@ -56,8 +55,7 @@ class RAK_DLL_EXPORT Hash {
    bool HasData(key_type key);
    data_type &ItemAtIndex(const HashIndex &index);
    key_type KeyAtIndex(const HashIndex &index);
-   void GetAsList(DataStructures::List<data_type> &itemList,
-                  DataStructures::List<key_type> &keyList, const char *file,
+   void GetAsList(DataStructures::List<data_type> &itemList, DataStructures::List<key_type> &keyList, const char *file,
                   unsigned int line) const;
    unsigned int Size(void) const;
 
@@ -81,23 +79,20 @@ class RAK_DLL_EXPORT Hash {
    unsigned int size;
 };
 
-template <class key_type, class data_type, unsigned int HASH_SIZE,
-          unsigned long (*hashFunction)(const key_type &)>
+template <class key_type, class data_type, unsigned int HASH_SIZE, unsigned long (*hashFunction)(const key_type &)>
 Hash<key_type, data_type, HASH_SIZE, hashFunction>::Hash() {
    nodeList = 0;
    size = 0;
 }
 
-template <class key_type, class data_type, unsigned int HASH_SIZE,
-          unsigned long (*hashFunction)(const key_type &)>
+template <class key_type, class data_type, unsigned int HASH_SIZE, unsigned long (*hashFunction)(const key_type &)>
 Hash<key_type, data_type, HASH_SIZE, hashFunction>::~Hash() {
    Clear(_FILE_AND_LINE_);
 }
 
-template <class key_type, class data_type, unsigned int HASH_SIZE,
-          unsigned long (*hashFunction)(const key_type &)>
-void Hash<key_type, data_type, HASH_SIZE, hashFunction>::Push(key_type key, const data_type &input,
-                                                              const char *file, unsigned int line) {
+template <class key_type, class data_type, unsigned int HASH_SIZE, unsigned long (*hashFunction)(const key_type &)>
+void Hash<key_type, data_type, HASH_SIZE, hashFunction>::Push(key_type key, const data_type &input, const char *file,
+                                                              unsigned int line) {
    unsigned long hashIndex = (*hashFunction)(key) % HASH_SIZE;
    if (nodeList == 0) {
       nodeList = RakNet::OP_NEW_ARRAY<Node *>(HASH_SIZE, file, line);
@@ -111,8 +106,7 @@ void Hash<key_type, data_type, HASH_SIZE, hashFunction>::Push(key_type key, cons
    size++;
 }
 
-template <class key_type, class data_type, unsigned int HASH_SIZE,
-          unsigned long (*hashFunction)(const key_type &)>
+template <class key_type, class data_type, unsigned int HASH_SIZE, unsigned long (*hashFunction)(const key_type &)>
 data_type *Hash<key_type, data_type, HASH_SIZE, hashFunction>::Peek(key_type key) {
    if (nodeList == 0) return 0;
 
@@ -125,10 +119,9 @@ data_type *Hash<key_type, data_type, HASH_SIZE, hashFunction>::Peek(key_type key
    return 0;
 }
 
-template <class key_type, class data_type, unsigned int HASH_SIZE,
-          unsigned long (*hashFunction)(const key_type &)>
-bool Hash<key_type, data_type, HASH_SIZE, hashFunction>::Pop(data_type &out, key_type key,
-                                                             const char *file, unsigned int line) {
+template <class key_type, class data_type, unsigned int HASH_SIZE, unsigned long (*hashFunction)(const key_type &)>
+bool Hash<key_type, data_type, HASH_SIZE, hashFunction>::Pop(data_type &out, key_type key, const char *file,
+                                                             unsigned int line) {
    if (nodeList == 0) return false;
 
    unsigned long hashIndex = (*hashFunction)(key) % HASH_SIZE;
@@ -174,10 +167,8 @@ bool Hash<key_type, data_type, HASH_SIZE, hashFunction>::Pop(data_type &out, key
    return false;
 }
 
-template <class key_type, class data_type, unsigned int HASH_SIZE,
-          unsigned long (*hashFunction)(const key_type &)>
-bool Hash<key_type, data_type, HASH_SIZE, hashFunction>::RemoveAtIndex(HashIndex index,
-                                                                       const char *file,
+template <class key_type, class data_type, unsigned int HASH_SIZE, unsigned long (*hashFunction)(const key_type &)>
+bool Hash<key_type, data_type, HASH_SIZE, hashFunction>::RemoveAtIndex(HashIndex index, const char *file,
                                                                        unsigned int line) {
    if (index.IsInvalid()) return false;
 
@@ -213,15 +204,12 @@ bool Hash<key_type, data_type, HASH_SIZE, hashFunction>::RemoveAtIndex(HashIndex
    return true;
 }
 
-template <class key_type, class data_type, unsigned int HASH_SIZE,
-          unsigned long (*hashFunction)(const key_type &)>
-bool Hash<key_type, data_type, HASH_SIZE, hashFunction>::Remove(key_type key, const char *file,
-                                                                unsigned int line) {
+template <class key_type, class data_type, unsigned int HASH_SIZE, unsigned long (*hashFunction)(const key_type &)>
+bool Hash<key_type, data_type, HASH_SIZE, hashFunction>::Remove(key_type key, const char *file, unsigned int line) {
    return RemoveAtIndex(GetIndexOf(key), file, line);
 }
 
-template <class key_type, class data_type, unsigned int HASH_SIZE,
-          unsigned long (*hashFunction)(const key_type &)>
+template <class key_type, class data_type, unsigned int HASH_SIZE, unsigned long (*hashFunction)(const key_type &)>
 HashIndex Hash<key_type, data_type, HASH_SIZE, hashFunction>::GetIndexOf(key_type key) {
    if (nodeList == 0) {
       HashIndex temp;
@@ -248,14 +236,12 @@ HashIndex Hash<key_type, data_type, HASH_SIZE, hashFunction>::GetIndexOf(key_typ
    return idx;
 }
 
-template <class key_type, class data_type, unsigned int HASH_SIZE,
-          unsigned long (*hashFunction)(const key_type &)>
+template <class key_type, class data_type, unsigned int HASH_SIZE, unsigned long (*hashFunction)(const key_type &)>
 bool Hash<key_type, data_type, HASH_SIZE, hashFunction>::HasData(key_type key) {
    return GetIndexOf(key).IsInvalid() == false;
 }
 
-template <class key_type, class data_type, unsigned int HASH_SIZE,
-          unsigned long (*hashFunction)(const key_type &)>
+template <class key_type, class data_type, unsigned int HASH_SIZE, unsigned long (*hashFunction)(const key_type &)>
 data_type &Hash<key_type, data_type, HASH_SIZE, hashFunction>::ItemAtIndex(const HashIndex &index) {
    Node *node = nodeList[index.primaryIndex];
    RakAssert(node);
@@ -267,8 +253,7 @@ data_type &Hash<key_type, data_type, HASH_SIZE, hashFunction>::ItemAtIndex(const
    return node->data;
 }
 
-template <class key_type, class data_type, unsigned int HASH_SIZE,
-          unsigned long (*hashFunction)(const key_type &)>
+template <class key_type, class data_type, unsigned int HASH_SIZE, unsigned long (*hashFunction)(const key_type &)>
 key_type Hash<key_type, data_type, HASH_SIZE, hashFunction>::KeyAtIndex(const HashIndex &index) {
    Node *node = nodeList[index.primaryIndex];
    RakAssert(node);
@@ -280,10 +265,8 @@ key_type Hash<key_type, data_type, HASH_SIZE, hashFunction>::KeyAtIndex(const Ha
    return node->string;
 }
 
-template <class key_type, class data_type, unsigned int HASH_SIZE,
-          unsigned long (*hashFunction)(const key_type &)>
-void Hash<key_type, data_type, HASH_SIZE, hashFunction>::Clear(const char *file,
-                                                               unsigned int line) {
+template <class key_type, class data_type, unsigned int HASH_SIZE, unsigned long (*hashFunction)(const key_type &)>
+void Hash<key_type, data_type, HASH_SIZE, hashFunction>::Clear(const char *file, unsigned int line) {
    if (nodeList) {
       unsigned int i;
       for (i = 0; i < HASH_SIZE; i++) ClearIndex(i, file, line);
@@ -293,10 +276,8 @@ void Hash<key_type, data_type, HASH_SIZE, hashFunction>::Clear(const char *file,
    }
 }
 
-template <class key_type, class data_type, unsigned int HASH_SIZE,
-          unsigned long (*hashFunction)(const key_type &)>
-void Hash<key_type, data_type, HASH_SIZE, hashFunction>::ClearIndex(unsigned int index,
-                                                                    const char *file,
+template <class key_type, class data_type, unsigned int HASH_SIZE, unsigned long (*hashFunction)(const key_type &)>
+void Hash<key_type, data_type, HASH_SIZE, hashFunction>::ClearIndex(unsigned int index, const char *file,
                                                                     unsigned int line) {
    Node *node = nodeList[index];
    Node *next;
@@ -309,11 +290,10 @@ void Hash<key_type, data_type, HASH_SIZE, hashFunction>::ClearIndex(unsigned int
    nodeList[index] = 0;
 }
 
-template <class key_type, class data_type, unsigned int HASH_SIZE,
-          unsigned long (*hashFunction)(const key_type &)>
-void Hash<key_type, data_type, HASH_SIZE, hashFunction>::GetAsList(
-    DataStructures::List<data_type> &itemList, DataStructures::List<key_type> &keyList,
-    const char *file, unsigned int line) const {
+template <class key_type, class data_type, unsigned int HASH_SIZE, unsigned long (*hashFunction)(const key_type &)>
+void Hash<key_type, data_type, HASH_SIZE, hashFunction>::GetAsList(DataStructures::List<data_type> &itemList,
+                                                                   DataStructures::List<key_type> &keyList,
+                                                                   const char *file, unsigned int line) const {
    if (nodeList == 0) return;
    itemList.Clear(false, _FILE_AND_LINE_);
    keyList.Clear(false, _FILE_AND_LINE_);
@@ -331,8 +311,7 @@ void Hash<key_type, data_type, HASH_SIZE, hashFunction>::GetAsList(
       }
    }
 }
-template <class key_type, class data_type, unsigned int HASH_SIZE,
-          unsigned long (*hashFunction)(const key_type &)>
+template <class key_type, class data_type, unsigned int HASH_SIZE, unsigned long (*hashFunction)(const key_type &)>
 unsigned int Hash<key_type, data_type, HASH_SIZE, hashFunction>::Size(void) const {
    return size;
 }

@@ -155,8 +155,7 @@ void MemoryPool<MemoryBlockType>::Release(MemoryBlockType *m, const char *file, 
       curPage->next->prev = curPage->prev;
       curPage->prev->next = curPage->next;
 
-      if (unavailablePagesSize > 0 && curPage == unavailablePages)
-         unavailablePages = unavailablePages->next;
+      if (unavailablePagesSize > 0 && curPage == unavailablePages) unavailablePages = unavailablePages->next;
 
       if (availablePagesSize++ == 0) {
          availablePages = curPage;
@@ -171,8 +170,7 @@ void MemoryPool<MemoryBlockType>::Release(MemoryBlockType *m, const char *file, 
    } else {
       curPage->availableStack[curPage->availableStackSize++] = memoryWithPage;
 
-      if (curPage->availableStackSize == BlocksPerPage() &&
-          availablePagesSize >= DS_MEMORY_POOL_MAX_FREE_PAGES) {
+      if (curPage->availableStackSize == BlocksPerPage() && availablePagesSize >= DS_MEMORY_POOL_MAX_FREE_PAGES) {
          // After a certain point, just deallocate empty pages rather than keep them around
          if (curPage == availablePages) {
             availablePages = curPage->next;
@@ -241,14 +239,12 @@ int MemoryPool<MemoryBlockType>::BlocksPerPage(void) const {
    return memoryPoolPageSize / sizeof(MemoryWithPage);
 }
 template <class MemoryBlockType>
-bool MemoryPool<MemoryBlockType>::InitPage(Page *page, Page *prev, const char *file,
-                                           unsigned int line) {
+bool MemoryPool<MemoryBlockType>::InitPage(Page *page, Page *prev, const char *file, unsigned int line) {
    int i = 0;
    const int bpp = BlocksPerPage();
    page->block = (MemoryWithPage *)rakMalloc_Ex(memoryPoolPageSize, file, line);
    if (page->block == 0) return false;
-   page->availableStack =
-       (MemoryWithPage **)rakMalloc_Ex(sizeof(MemoryWithPage *) * bpp, file, line);
+   page->availableStack = (MemoryWithPage **)rakMalloc_Ex(sizeof(MemoryWithPage *) * bpp, file, line);
    if (page->availableStack == 0) {
       rakFree_Ex(page->block, file, line);
       return false;

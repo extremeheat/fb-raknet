@@ -83,8 +83,7 @@ void RNS2_Berkley::GetSystemAddressIPV4(RNS2Socket rns2Socket, SystemAddress *sy
    }
 }
 
-void RNS2_Berkley::GetSystemAddressIPV4And6(RNS2Socket rns2Socket,
-                                            SystemAddress *systemAddressOut) {
+void RNS2_Berkley::GetSystemAddressIPV4And6(RNS2Socket rns2Socket, SystemAddress *systemAddressOut) {
 #if RAKNET_SUPPORT_IPV6 == 1
 
    socklen_t slen;
@@ -95,9 +94,8 @@ void RNS2_Berkley::GetSystemAddressIPV4And6(RNS2Socket rns2Socket,
 #if defined(_WIN32) && defined(_DEBUG)
       DWORD dwIOError = GetLastError();
       LPVOID messageBuffer;
-      FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
-                        FORMAT_MESSAGE_IGNORE_INSERTS,
-                    NULL, dwIOError, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),  // Default language
+      FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL,
+                    dwIOError, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),  // Default language
                     (LPTSTR)&messageBuffer, 0, NULL);
       // something has gone wrong here...
       RAKNET_DEBUG_PRINTF("getsockname failed:Error code - %d\n%s", dwIOError, messageBuffer);
@@ -139,16 +137,15 @@ void RNS2_Berkley::GetSystemAddressIPV4And6(RNS2Socket rns2Socket,
 #ifdef _MSC_VER
 #pragma warning(disable : 4702)  // warning C4702: unreachable code
 #endif
-RNS2BindResult RNS2_Berkley::BindSharedIPV4(RNS2_BerkleyBindParameters *bindParameters,
-                                            const char *file, unsigned int line) {
+RNS2BindResult RNS2_Berkley::BindSharedIPV4(RNS2_BerkleyBindParameters *bindParameters, const char *file,
+                                            unsigned int line) {
    (void)file;
    (void)line;
 
    int ret;
    memset(&boundAddress.address.addr4, 0, sizeof(sockaddr_in));
    boundAddress.address.addr4.sin_port = htons(bindParameters->port);
-   rns2Socket =
-       (int)socket__(bindParameters->addressFamily, bindParameters->type, bindParameters->protocol);
+   rns2Socket = (int)socket__(bindParameters->addressFamily, bindParameters->type, bindParameters->protocol);
    if (rns2Socket == -1) return BR_FAILED_TO_BIND_SOCKET;
 
    SetSocketOptions();
@@ -168,8 +165,7 @@ RNS2BindResult RNS2_Berkley::BindSharedIPV4(RNS2_BerkleyBindParameters *bindPara
    }
 
    // bind our name to the socket
-   ret = bind__(rns2Socket, (struct sockaddr *)&boundAddress.address.addr4,
-                sizeof(boundAddress.address.addr4));
+   ret = bind__(rns2Socket, (struct sockaddr *)&boundAddress.address.addr4, sizeof(boundAddress.address.addr4));
 
    if (ret <= -1) {
 #if defined(_WIN32)
@@ -187,16 +183,13 @@ RNS2BindResult RNS2_Berkley::BindSharedIPV4(RNS2_BerkleyBindParameters *bindPara
             break;
 
          case EINVAL:
-            RAKNET_DEBUG_PRINTF(
-                "bind__(): The addrlen is wrong, or the socket was not in the AF_UNIX family.\n");
+            RAKNET_DEBUG_PRINTF("bind__(): The addrlen is wrong, or the socket was not in the AF_UNIX family.\n");
             break;
          case EROFS:
-            RAKNET_DEBUG_PRINTF(
-                "bind__(): The socket inode would reside on a read-only file system.\n");
+            RAKNET_DEBUG_PRINTF("bind__(): The socket inode would reside on a read-only file system.\n");
             break;
          case EFAULT:
-            RAKNET_DEBUG_PRINTF(
-                "bind__(): my_addr points outside the user's accessible address space.\n");
+            RAKNET_DEBUG_PRINTF("bind__(): my_addr points outside the user's accessible address space.\n");
             break;
          case ENAMETOOLONG:
             RAKNET_DEBUG_PRINTF("bind__(): my_addr is too long.\n");
@@ -212,13 +205,11 @@ RNS2BindResult RNS2_Berkley::BindSharedIPV4(RNS2_BerkleyBindParameters *bindPara
             break;
          case EACCES:
             // Port reserved on PS4
-            RAKNET_DEBUG_PRINTF(
-                "bind__(): Search permission is denied on a component of the path prefix.\n");
+            RAKNET_DEBUG_PRINTF("bind__(): Search permission is denied on a component of the path prefix.\n");
             break;
 
          case ELOOP:
-            RAKNET_DEBUG_PRINTF(
-                "bind__(): Too many symbolic links were encountered in resolving my_addr.\n");
+            RAKNET_DEBUG_PRINTF("bind__(): Too many symbolic links were encountered in resolving my_addr.\n");
             break;
 
          default:
@@ -235,8 +226,8 @@ RNS2BindResult RNS2_Berkley::BindSharedIPV4(RNS2_BerkleyBindParameters *bindPara
    return BR_SUCCESS;
 }
 
-RNS2BindResult RNS2_Berkley::BindSharedIPV4And6(RNS2_BerkleyBindParameters *bindParameters,
-                                                const char *file, unsigned int line) {
+RNS2BindResult RNS2_Berkley::BindSharedIPV4And6(RNS2_BerkleyBindParameters *bindParameters, const char *file,
+                                                unsigned int line) {
    (void)file;
    (void)line;
    (void)bindParameters;
@@ -252,9 +243,8 @@ RNS2BindResult RNS2_Berkley::BindSharedIPV4And6(RNS2_BerkleyBindParameters *bind
    Itoa(bindParameters->port, portStr, 10);
 
    // On Ubuntu, "" returns "No address associated with hostname" while 0 works.
-   if (bindParameters->hostAddress &&
-       (_stricmp(bindParameters->hostAddress, "UNASSIGNED_SYSTEM_ADDRESS") == 0 ||
-        bindParameters->hostAddress[0] == 0)) {
+   if (bindParameters->hostAddress && (_stricmp(bindParameters->hostAddress, "UNASSIGNED_SYSTEM_ADDRESS") == 0 ||
+                                       bindParameters->hostAddress[0] == 0)) {
       getaddrinfo(0, portStr, &hints, &servinfo);
    } else {
       getaddrinfo(bindParameters->hostAddress, portStr, &hints, &servinfo);
@@ -321,14 +311,11 @@ void RNS2_Berkley::RecvFromBlockingIPV4And6(RNS2RecvStruct *recvFromStruct) {
       DWORD dwIOError = GetLastError();
       if (dwIoError != 10035) {
          LPVOID messageBuffer;
-         FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
-                           FORMAT_MESSAGE_IGNORE_INSERTS,
-                       NULL, dwIOError,
-                       MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),  // Default language
+         FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+                       NULL, dwIOError, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),  // Default language
                        (LPTSTR)&messageBuffer, 0, NULL);
          // I see this hit on XP with IPV6 for some reason
-         RAKNET_DEBUG_PRINTF("Warning: recvfrom failed:Error code - %d\n%s", dwIOError,
-                             messageBuffer);
+         RAKNET_DEBUG_PRINTF("Warning: recvfrom failed:Error code - %d\n%s", dwIOError, messageBuffer);
          LocalFree(messageBuffer);
       }
    }
@@ -339,17 +326,13 @@ void RNS2_Berkley::RecvFromBlockingIPV4And6(RNS2RecvStruct *recvFromStruct) {
 
    {
       if (their_addr.ss_family == AF_INET) {
-         memcpy(&recvFromStruct->systemAddress.address.addr4, (sockaddr_in *)&their_addr,
-                sizeof(sockaddr_in));
-         recvFromStruct->systemAddress.debugPort =
-             ntohs(recvFromStruct->systemAddress.address.addr4.sin_port);
+         memcpy(&recvFromStruct->systemAddress.address.addr4, (sockaddr_in *)&their_addr, sizeof(sockaddr_in));
+         recvFromStruct->systemAddress.debugPort = ntohs(recvFromStruct->systemAddress.address.addr4.sin_port);
          //	systemAddressOut->address.addr4.sin_port=ntohs(
          // systemAddressOut->address.addr4.sin_port );
       } else {
-         memcpy(&recvFromStruct->systemAddress.address.addr6, (sockaddr_in6 *)&their_addr,
-                sizeof(sockaddr_in6));
-         recvFromStruct->systemAddress.debugPort =
-             ntohs(recvFromStruct->systemAddress.address.addr6.sin6_port);
+         memcpy(&recvFromStruct->systemAddress.address.addr6, (sockaddr_in6 *)&their_addr, sizeof(sockaddr_in6));
+         recvFromStruct->systemAddress.debugPort = ntohs(recvFromStruct->systemAddress.address.addr6.sin6_port);
          //	systemAddressOut->address.addr6.sin6_port=ntohs(
          // systemAddressOut->address.addr6.sin6_port );
       }
@@ -376,8 +359,7 @@ void RNS2_Berkley::RecvFromBlockingIPV4(RNS2RecvStruct *recvFromStruct) {
    }
 
    recvFromStruct->bytesRead =
-       recvfrom__(GetSocket(), recvFromStruct->data, sizeof(recvFromStruct->data), flag,
-                  sockAddrPtr, socketlenPtr);
+       recvfrom__(GetSocket(), recvFromStruct->data, sizeof(recvFromStruct->data), flag, sockAddrPtr, socketlenPtr);
 
    if (recvFromStruct->bytesRead <= 0) {
       /*

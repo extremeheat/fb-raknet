@@ -81,11 +81,9 @@ class RAK_DLL_EXPORT UDPForwarder {
    /// AF_INET (default). For IPV6, use AF_INET6. To autoselect, use AF_UNSPEC. \param[out]
    /// forwardingPort New opened port for forwarding \param[out] forwardingSocket New opened socket
    /// for forwarding \return UDPForwarderResult
-   UDPForwarderResult StartForwarding(SystemAddress source, SystemAddress destination,
-                                      RakNet::TimeMS timeoutOnNoDataMS,
+   UDPForwarderResult StartForwarding(SystemAddress source, SystemAddress destination, RakNet::TimeMS timeoutOnNoDataMS,
                                       const char *forceHostAddress, unsigned short socketFamily,
-                                      unsigned short *forwardingPort,
-                                      __UDPSOCKET__ *forwardingSocket);
+                                      unsigned short *forwardingPort, __UDPSOCKET__ *forwardingSocket);
 
    /// No longer forward datagrams from source to destination
    /// \param[in] source The source IP and port

@@ -58,8 +58,8 @@ int CloudServer::KeyDataListComp(const CloudKey &key, CloudDataList *const &data
    return 0;
 }
 
-int CloudServer::BufferedGetResponseFromServerComp(
-    const RakNetGUID &key, CloudServer::BufferedGetResponseFromServer *const &data) {
+int CloudServer::BufferedGetResponseFromServerComp(const RakNetGUID &key,
+                                                   CloudServer::BufferedGetResponseFromServer *const &data) {
    if (key < data->serverAddress) return -1;
    if (key > data->serverAddress) return 1;
    return 0;
@@ -205,8 +205,7 @@ void CloudServer::OnPostRequest(Packet *packet) {
    key.Serialize(false, &bsIn);
    uint32_t dataLengthBytes;
    bsIn.Read(dataLengthBytes);
-   if (maxUploadBytesPerClient > 0 && dataLengthBytes > maxUploadBytesPerClient)
-      return;  // Exceeded max upload bytes
+   if (maxUploadBytesPerClient > 0 && dataLengthBytes > maxUploadBytesPerClient) return;  // Exceeded max upload bytes
 
    bsIn.AlignReadToByteBoundary();
    for (unsigned int filterIndex = 0; filterIndex < queryFilters.Size(); filterIndex++) {
@@ -239,8 +238,7 @@ void CloudServer::OnPostRequest(Packet *packet) {
       remoteCloudClient = remoteSystems.ItemAtIndex(remoteSystemsHashIndex);
       bool objectExists;
       // Add to RemoteCloudClient::uploadedKeys if it isn't there already
-      unsigned int uploadedKeysIndex =
-          remoteCloudClient->uploadedKeys.GetIndexFromKey(key, &objectExists);
+      unsigned int uploadedKeysIndex = remoteCloudClient->uploadedKeys.GetIndexFromKey(key, &objectExists);
       if (objectExists == false) {
          remoteCloudClient->uploadedKeys.InsertAtIndex(key, uploadedKeysIndex, _FILE_AND_LINE_);
       }
@@ -249,8 +247,7 @@ void CloudServer::OnPostRequest(Packet *packet) {
    bool cloudDataAlreadyUploaded;
    unsigned int dataRepositoryIndex;
    bool dataRepositoryExists;
-   CloudDataList *cloudDataList =
-       GetOrAllocateCloudDataList(key, &dataRepositoryExists, dataRepositoryIndex);
+   CloudDataList *cloudDataList = GetOrAllocateCloudDataList(key, &dataRepositoryExists, dataRepositoryIndex);
    if (dataRepositoryExists == false) {
       cloudDataList->uploaderCount = 1;
       cloudDataAlreadyUploaded = false;
@@ -261,11 +258,9 @@ void CloudServer::OnPostRequest(Packet *packet) {
 
    CloudData *cloudData;
    bool keyDataListExists;
-   unsigned int keyDataListIndex =
-       cloudDataList->keyData.GetIndexFromKey(packet->guid, &keyDataListExists);
+   unsigned int keyDataListIndex = cloudDataList->keyData.GetIndexFromKey(packet->guid, &keyDataListExists);
    if (keyDataListExists == false) {
-      if (maxUploadBytesPerClient > 0 &&
-          remoteCloudClient->uploadedBytes + dataLengthBytes > maxUploadBytesPerClient) {
+      if (maxUploadBytesPerClient > 0 && remoteCloudClient->uploadedBytes + dataLengthBytes > maxUploadBytesPerClient) {
          // Undo prior insertion of cloudDataList into cloudData if needed
          if (keyDataListExists == false) {
             RakNet::OP_DELETE(cloudDataList, _FILE_AND_LINE_);
@@ -317,17 +312,14 @@ void CloudServer::OnPostRequest(Packet *packet) {
          if (cloudData->serverSystemAddress.GetPort() == 0) {
             // Fix localhost port
             cloudData->serverSystemAddress.SetPortHostOrder(
-                rakPeerInterface->GetSocket(UNASSIGNED_SYSTEM_ADDRESS)
-                    ->GetBoundAddress()
-                    .GetPort());
+                rakPeerInterface->GetSocket(UNASSIGNED_SYSTEM_ADDRESS)->GetBoundAddress().GetPort());
          }
 
          cloudData->clientSystemAddress = packet->systemAddress;
       }
 
       if (maxUploadBytesPerClient > 0 &&
-          remoteCloudClient->uploadedBytes - cloudData->dataLengthBytes + dataLengthBytes >
-              maxUploadBytesPerClient) {
+          remoteCloudClient->uploadedBytes - cloudData->dataLengthBytes + dataLengthBytes > maxUploadBytesPerClient) {
          // Undo prior insertion of cloudDataList into cloudData if needed
          if (dataRepositoryExists == false) {
             RakNet::OP_DELETE(cloudDataList, _FILE_AND_LINE_);
@@ -362,10 +354,8 @@ void CloudServer::OnPostRequest(Packet *packet) {
    }
 
    // Existing data field changed
-   NotifyClientSubscribersOfDataChange(cloudData, cloudDataList->key,
-                                       cloudData->specificSubscribers, true);
-   NotifyClientSubscribersOfDataChange(cloudData, cloudDataList->key,
-                                       cloudDataList->nonSpecificSubscribers, true);
+   NotifyClientSubscribersOfDataChange(cloudData, cloudDataList->key, cloudData->specificSubscribers, true);
+   NotifyClientSubscribersOfDataChange(cloudData, cloudDataList->key, cloudDataList->nonSpecificSubscribers, true);
 
    // Send update to all remote servers that subscribed to this key
    NotifyServerSubscribersOfDataChange(cloudData, cloudDataList->key, true);
@@ -399,9 +389,7 @@ void CloudServer::OnReleaseRequest(Packet *packet) {
    }
 
    for (unsigned int filterIndex = 0; filterIndex < queryFilters.Size(); filterIndex++) {
-      if (queryFilters[filterIndex]->OnReleaseRequest(packet->guid, packet->systemAddress,
-                                                      cloudKeys) == false)
-         return;
+      if (queryFilters[filterIndex]->OnReleaseRequest(packet->guid, packet->systemAddress, cloudKeys) == false) return;
    }
 
    for (uint16_t keyCountIndex = 0; keyCountIndex < keyCount; keyCountIndex++) {
@@ -411,19 +399,16 @@ void CloudServer::OnReleaseRequest(Packet *packet) {
 
       // Remove remote systems uploaded keys
       bool objectExists;
-      unsigned int uploadedKeysIndex =
-          remoteCloudClient->uploadedKeys.GetIndexFromKey(key, &objectExists);
+      unsigned int uploadedKeysIndex = remoteCloudClient->uploadedKeys.GetIndexFromKey(key, &objectExists);
       if (objectExists) {
          bool dataRepositoryExists;
-         unsigned int dataRepositoryIndex =
-             dataRepository.GetIndexFromKey(key, &dataRepositoryExists);
+         unsigned int dataRepositoryIndex = dataRepository.GetIndexFromKey(key, &dataRepositoryExists);
          CloudDataList *cloudDataList = dataRepository[dataRepositoryIndex];
          RakAssert(cloudDataList);
 
          CloudData *cloudData;
          bool keyDataListExists;
-         unsigned int keyDataListIndex =
-             cloudDataList->keyData.GetIndexFromKey(packet->guid, &keyDataListExists);
+         unsigned int keyDataListIndex = cloudDataList->keyData.GetIndexFromKey(packet->guid, &keyDataListExists);
          cloudData = cloudDataList->keyData[keyDataListIndex];
 
          remoteCloudClient->uploadedKeys.RemoveAtIndex(uploadedKeysIndex);
@@ -431,10 +416,9 @@ void CloudServer::OnReleaseRequest(Packet *packet) {
          cloudDataList->uploaderCount--;
 
          // Broadcast destruction of this key to subscribers
-         NotifyClientSubscribersOfDataChange(cloudData, cloudDataList->key,
-                                             cloudData->specificSubscribers, false);
-         NotifyClientSubscribersOfDataChange(cloudData, cloudDataList->key,
-                                             cloudDataList->nonSpecificSubscribers, false);
+         NotifyClientSubscribersOfDataChange(cloudData, cloudDataList->key, cloudData->specificSubscribers, false);
+         NotifyClientSubscribersOfDataChange(cloudData, cloudDataList->key, cloudDataList->nonSpecificSubscribers,
+                                             false);
          NotifyServerSubscribersOfDataChange(cloudData, cloudDataList->key, false);
 
          cloudData->Clear();
@@ -488,9 +472,9 @@ void CloudServer::OnGetRequest(Packet *packet) {
    }
 
    for (unsigned int filterIndex = 0; filterIndex < queryFilters.Size(); filterIndex++) {
-      if (queryFilters[filterIndex]->OnGetRequest(
-              packet->guid, packet->systemAddress, getRequest->cloudQueryWithAddresses.cloudQuery,
-              getRequest->cloudQueryWithAddresses.specificSystems) == false)
+      if (queryFilters[filterIndex]->OnGetRequest(packet->guid, packet->systemAddress,
+                                                  getRequest->cloudQueryWithAddresses.cloudQuery,
+                                                  getRequest->cloudQueryWithAddresses.specificSystems) == false)
          return;
    }
 
@@ -499,8 +483,7 @@ void CloudServer::OnGetRequest(Packet *packet) {
 
    // Send request to servers that have this data
    DataStructures::List<RemoteServer *> remoteServersWithData;
-   GetServersWithUploadedKeys(getRequest->cloudQueryWithAddresses.cloudQuery.keys,
-                              remoteServersWithData);
+   GetServersWithUploadedKeys(getRequest->cloudQueryWithAddresses.cloudQuery.keys, remoteServersWithData);
 
    if (remoteServersWithData.Size() == 0) {
       ProcessAndTransmitGetRequest(getRequest);
@@ -511,16 +494,13 @@ void CloudServer::OnGetRequest(Packet *packet) {
       getRequest->cloudQueryWithAddresses.Serialize(true, &bsOut);
       bsOut.Write(getRequest->requestId);
 
-      for (unsigned int remoteServerIndex = 0; remoteServerIndex < remoteServersWithData.Size();
-           remoteServerIndex++) {
+      for (unsigned int remoteServerIndex = 0; remoteServerIndex < remoteServersWithData.Size(); remoteServerIndex++) {
          BufferedGetResponseFromServer *bufferedGetResponseFromServer =
              RakNet::OP_NEW<BufferedGetResponseFromServer>(_FILE_AND_LINE_);
-         bufferedGetResponseFromServer->serverAddress =
-             remoteServersWithData[remoteServerIndex]->serverAddress;
+         bufferedGetResponseFromServer->serverAddress = remoteServersWithData[remoteServerIndex]->serverAddress;
          bufferedGetResponseFromServer->gotResult = false;
-         getRequest->remoteServerResponses.Insert(
-             remoteServersWithData[remoteServerIndex]->serverAddress, bufferedGetResponseFromServer,
-             true, _FILE_AND_LINE_);
+         getRequest->remoteServerResponses.Insert(remoteServersWithData[remoteServerIndex]->serverAddress,
+                                                  bufferedGetResponseFromServer, true, _FILE_AND_LINE_);
 
          SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0,
                      remoteServersWithData[remoteServerIndex]->serverAddress, false);
@@ -544,36 +524,30 @@ void CloudServer::OnGetRequest(Packet *packet) {
       }
 
       unsigned int keyIndex;
-      for (keyIndex = 0; keyIndex < getRequest->cloudQueryWithAddresses.cloudQuery.keys.Size();
-           keyIndex++) {
+      for (keyIndex = 0; keyIndex < getRequest->cloudQueryWithAddresses.cloudQuery.keys.Size(); keyIndex++) {
          cloudKey = getRequest->cloudQueryWithAddresses.cloudQuery.keys[keyIndex];
 
          unsigned int keySubscriberIndex;
          bool hasKeySubscriber;
-         keySubscriberIndex =
-             remoteCloudClient->subscribedKeys.GetIndexFromKey(cloudKey, &hasKeySubscriber);
+         keySubscriberIndex = remoteCloudClient->subscribedKeys.GetIndexFromKey(cloudKey, &hasKeySubscriber);
          KeySubscriberID *keySubscriberId;
          if (hasKeySubscriber) {
             DataStructures::List<RakNetGUID> specificSystems;
-            UnsubscribeFromKey(remoteCloudClient, packet->guid, keySubscriberIndex, cloudKey,
-                               specificSystems);
+            UnsubscribeFromKey(remoteCloudClient, packet->guid, keySubscriberIndex, cloudKey, specificSystems);
          }
 
          keySubscriberId = RakNet::OP_NEW<KeySubscriberID>(_FILE_AND_LINE_);
          keySubscriberId->key = cloudKey;
 
          unsigned int specificSystemIndex;
-         for (specificSystemIndex = 0;
-              specificSystemIndex < getRequest->cloudQueryWithAddresses.specificSystems.Size();
+         for (specificSystemIndex = 0; specificSystemIndex < getRequest->cloudQueryWithAddresses.specificSystems.Size();
               specificSystemIndex++) {
             keySubscriberId->specificSystemsSubscribedTo.Insert(
                 getRequest->cloudQueryWithAddresses.specificSystems[specificSystemIndex],
-                getRequest->cloudQueryWithAddresses.specificSystems[specificSystemIndex], true,
-                _FILE_AND_LINE_);
+                getRequest->cloudQueryWithAddresses.specificSystems[specificSystemIndex], true, _FILE_AND_LINE_);
          }
 
-         remoteCloudClient->subscribedKeys.InsertAtIndex(keySubscriberId, keySubscriberIndex,
-                                                         _FILE_AND_LINE_);
+         remoteCloudClient->subscribedKeys.InsertAtIndex(keySubscriberId, keySubscriberIndex, _FILE_AND_LINE_);
 
          // Add CloudData in a similar way
          unsigned int dataRepositoryIndex;
@@ -594,8 +568,7 @@ void CloudServer::OnGetRequest(Packet *packet) {
             for (specificSystemIndex = 0;
                  specificSystemIndex < getRequest->cloudQueryWithAddresses.specificSystems.Size();
                  specificSystemIndex++) {
-               RakNetGUID specificSystem =
-                   getRequest->cloudQueryWithAddresses.specificSystems[specificSystemIndex];
+               RakNetGUID specificSystem = getRequest->cloudQueryWithAddresses.specificSystems[specificSystemIndex];
 
                unsigned int keyDataListIndex =
                    cloudDataList->keyData.GetIndexFromKey(specificSystem, &keyDataListExists);
@@ -615,31 +588,27 @@ void CloudServer::OnGetRequest(Packet *packet) {
                }
 
                ++cloudDataList->subscriberCount;
-               cloudData->specificSubscribers.Insert(packet->guid, packet->guid, true,
-                                                     _FILE_AND_LINE_);
+               cloudData->specificSubscribers.Insert(packet->guid, packet->guid, true, _FILE_AND_LINE_);
             }
          } else {
             ++cloudDataList->subscriberCount;
-            cloudDataList->nonSpecificSubscribers.Insert(packet->guid, packet->guid, true,
-                                                         _FILE_AND_LINE_);
+            cloudDataList->nonSpecificSubscribers.Insert(packet->guid, packet->guid, true, _FILE_AND_LINE_);
 
             // Remove packet->guid from CloudData::specificSubscribers among all instances of
             // cloudDataList->keyData
             unsigned int subscribedKeysIndex;
             bool subscribedKeysIndexExists;
-            subscribedKeysIndex = remoteCloudClient->subscribedKeys.GetIndexFromKey(
-                cloudDataList->key, &subscribedKeysIndexExists);
+            subscribedKeysIndex =
+                remoteCloudClient->subscribedKeys.GetIndexFromKey(cloudDataList->key, &subscribedKeysIndexExists);
             if (subscribedKeysIndexExists) {
                KeySubscriberID *keySubscriberId;
                keySubscriberId = remoteCloudClient->subscribedKeys[subscribedKeysIndex];
                unsigned int specificSystemIndex;
-               for (specificSystemIndex = 0;
-                    specificSystemIndex < keySubscriberId->specificSystemsSubscribedTo.Size();
+               for (specificSystemIndex = 0; specificSystemIndex < keySubscriberId->specificSystemsSubscribedTo.Size();
                     specificSystemIndex++) {
                   bool keyDataExists;
                   unsigned int keyDataIndex = cloudDataList->keyData.GetIndexFromKey(
-                      keySubscriberId->specificSystemsSubscribedTo[specificSystemIndex],
-                      &keyDataExists);
+                      keySubscriberId->specificSystemsSubscribedTo[specificSystemIndex], &keyDataExists);
                   if (keyDataExists) {
                      CloudData *keyData = cloudDataList->keyData[keyDataIndex];
                      keyData->specificSubscribers.Remove(packet->guid);
@@ -689,8 +658,8 @@ void CloudServer::OnUnsubscribeRequest(Packet *packet) {
    }
 
    for (unsigned int filterIndex = 0; filterIndex < queryFilters.Size(); filterIndex++) {
-      if (queryFilters[filterIndex]->OnUnsubscribeRequest(packet->guid, packet->systemAddress,
-                                                          cloudKeys, specificSystems) == false)
+      if (queryFilters[filterIndex]->OnUnsubscribeRequest(packet->guid, packet->systemAddress, cloudKeys,
+                                                          specificSystems) == false)
          return;
    }
 
@@ -708,13 +677,11 @@ void CloudServer::OnUnsubscribeRequest(Packet *packet) {
 
       unsigned int keySubscriberIndex;
       bool hasKeySubscriber;
-      keySubscriberIndex =
-          remoteCloudClient->subscribedKeys.GetIndexFromKey(cloudKey, &hasKeySubscriber);
+      keySubscriberIndex = remoteCloudClient->subscribedKeys.GetIndexFromKey(cloudKey, &hasKeySubscriber);
 
       if (hasKeySubscriber == false) continue;
 
-      UnsubscribeFromKey(remoteCloudClient, packet->guid, keySubscriberIndex, cloudKey,
-                         specificSystems);
+      UnsubscribeFromKey(remoteCloudClient, packet->guid, keySubscriberIndex, cloudKey, specificSystems);
    }
 
    if (remoteCloudClient->IsUnused()) {
@@ -773,8 +740,7 @@ void CloudServer::OnServerToServerGetResponse(Packet *packet) {
    GetRequest *getRequest = getRequests[getRequestIndex];
    bool hasRemoteServer;
    unsigned int remoteServerResponsesIndex;
-   remoteServerResponsesIndex =
-       getRequest->remoteServerResponses.GetIndexFromKey(packet->guid, &hasRemoteServer);
+   remoteServerResponsesIndex = getRequest->remoteServerResponses.GetIndexFromKey(packet->guid, &hasRemoteServer);
    if (hasRemoteServer == false) return;
    BufferedGetResponseFromServer *bufferedGetResponseFromServer;
    bufferedGetResponseFromServer = getRequest->remoteServerResponses[remoteServerResponsesIndex];
@@ -814,8 +780,7 @@ void CloudServer::OnClosedConnection(const SystemAddress &systemAddress, RakNetG
              getRequest->remoteServerResponses.GetIndexFromKey(rakNetGUID, &waitingForThisServer);
          if (waitingForThisServer) {
             getRequest->remoteServerResponses[remoteServerResponsesIndex]->Clear(this);
-            RakNet::OP_DELETE(getRequest->remoteServerResponses[remoteServerResponsesIndex],
-                              _FILE_AND_LINE_);
+            RakNet::OP_DELETE(getRequest->remoteServerResponses[remoteServerResponsesIndex], _FILE_AND_LINE_);
             getRequest->remoteServerResponses.RemoveAtIndex(remoteServerResponsesIndex);
 
             if (getRequest->AllRemoteServersHaveResponded()) {
@@ -838,8 +803,7 @@ void CloudServer::OnClosedConnection(const SystemAddress &systemAddress, RakNetG
    if (remoteSystemIndex.IsInvalid() == false) {
       RemoteCloudClient *remoteCloudClient = remoteSystems.ItemAtIndex(remoteSystemIndex);
       unsigned int uploadedKeysIndex;
-      for (uploadedKeysIndex = 0; uploadedKeysIndex < remoteCloudClient->uploadedKeys.Size();
-           uploadedKeysIndex++) {
+      for (uploadedKeysIndex = 0; uploadedKeysIndex < remoteCloudClient->uploadedKeys.Size(); uploadedKeysIndex++) {
          // Delete keys this system has uploaded
          bool keyDataRepositoryExists;
          unsigned int dataRepositoryIndex = dataRepository.GetIndexFromKey(
@@ -847,16 +811,15 @@ void CloudServer::OnClosedConnection(const SystemAddress &systemAddress, RakNetG
          if (keyDataRepositoryExists) {
             CloudDataList *cloudDataList = dataRepository[dataRepositoryIndex];
             bool keyDataExists;
-            unsigned int keyDataIndex =
-                cloudDataList->keyData.GetIndexFromKey(rakNetGUID, &keyDataExists);
+            unsigned int keyDataIndex = cloudDataList->keyData.GetIndexFromKey(rakNetGUID, &keyDataExists);
             if (keyDataExists) {
                CloudData *cloudData = cloudDataList->keyData[keyDataIndex];
                cloudDataList->uploaderCount--;
 
-               NotifyClientSubscribersOfDataChange(cloudData, cloudDataList->key,
-                                                   cloudData->specificSubscribers, false);
-               NotifyClientSubscribersOfDataChange(cloudData, cloudDataList->key,
-                                                   cloudDataList->nonSpecificSubscribers, false);
+               NotifyClientSubscribersOfDataChange(cloudData, cloudDataList->key, cloudData->specificSubscribers,
+                                                   false);
+               NotifyClientSubscribersOfDataChange(cloudData, cloudDataList->key, cloudDataList->nonSpecificSubscribers,
+                                                   false);
                NotifyServerSubscribersOfDataChange(cloudData, cloudDataList->key, false);
 
                cloudData->Clear();
@@ -900,13 +863,11 @@ void CloudServer::OnClosedConnection(const SystemAddress &systemAddress, RakNetG
                --cloudDataList->subscriberCount;
             } else {
                unsigned int specificSystemIndex;
-               for (specificSystemIndex = 0;
-                    specificSystemIndex < keySubscriberId->specificSystemsSubscribedTo.Size();
+               for (specificSystemIndex = 0; specificSystemIndex < keySubscriberId->specificSystemsSubscribedTo.Size();
                     specificSystemIndex++) {
                   bool keyDataExists;
                   unsigned int keyDataIndex = cloudDataList->keyData.GetIndexFromKey(
-                      keySubscriberId->specificSystemsSubscribedTo[specificSystemIndex],
-                      &keyDataExists);
+                      keySubscriberId->specificSystemsSubscribedTo[specificSystemIndex], &keyDataExists);
                   if (keyDataExists) {
                      CloudData *keyData = cloudDataList->keyData[keyDataIndex];
                      keyData->specificSubscribers.Remove(rakNetGUID);
@@ -964,9 +925,9 @@ void CloudServer::Clear(void) {
    remoteSystems.Clear(_FILE_AND_LINE_);
 }
 
-void CloudServer::WriteCloudQueryRowFromResultList(
-    DataStructures::List<CloudData *> &cloudDataResultList,
-    DataStructures::List<CloudKey> &cloudKeyResultList, BitStream *bsOut) {
+void CloudServer::WriteCloudQueryRowFromResultList(DataStructures::List<CloudData *> &cloudDataResultList,
+                                                   DataStructures::List<CloudKey> &cloudKeyResultList,
+                                                   BitStream *bsOut) {
    bsOut->WriteCasted<uint32_t>(cloudKeyResultList.Size());
    unsigned int i;
    for (i = 0; i < cloudKeyResultList.Size(); i++) {
@@ -974,9 +935,10 @@ void CloudServer::WriteCloudQueryRowFromResultList(
    }
 }
 
-void CloudServer::WriteCloudQueryRowFromResultList(
-    unsigned int i, DataStructures::List<CloudData *> &cloudDataResultList,
-    DataStructures::List<CloudKey> &cloudKeyResultList, BitStream *bsOut) {
+void CloudServer::WriteCloudQueryRowFromResultList(unsigned int i,
+                                                   DataStructures::List<CloudData *> &cloudDataResultList,
+                                                   DataStructures::List<CloudKey> &cloudKeyResultList,
+                                                   BitStream *bsOut) {
    CloudQueryRow cloudQueryRow;
    CloudData *cloudData = cloudDataResultList[i];
    cloudQueryRow.key = cloudKeyResultList[i];
@@ -989,9 +951,9 @@ void CloudServer::WriteCloudQueryRowFromResultList(
    cloudQueryRow.Serialize(true, bsOut, 0);
 }
 
-void CloudServer::NotifyClientSubscribersOfDataChange(
-    CloudData *cloudData, CloudKey &key,
-    DataStructures::OrderedList<RakNetGUID, RakNetGUID> &subscribers, bool wasUpdated) {
+void CloudServer::NotifyClientSubscribersOfDataChange(CloudData *cloudData, CloudKey &key,
+                                                      DataStructures::OrderedList<RakNetGUID, RakNetGUID> &subscribers,
+                                                      bool wasUpdated) {
    RakNet::BitStream bsOut;
    bsOut.Write((MessageID)ID_CLOUD_SUBSCRIPTION_NOTIFICATION);
    bsOut.Write(wasUpdated);
@@ -1011,9 +973,9 @@ void CloudServer::NotifyClientSubscribersOfDataChange(
    }
 }
 
-void CloudServer::NotifyClientSubscribersOfDataChange(
-    CloudQueryRow *row, DataStructures::OrderedList<RakNetGUID, RakNetGUID> &subscribers,
-    bool wasUpdated) {
+void CloudServer::NotifyClientSubscribersOfDataChange(CloudQueryRow *row,
+                                                      DataStructures::OrderedList<RakNetGUID, RakNetGUID> &subscribers,
+                                                      bool wasUpdated) {
    RakNet::BitStream bsOut;
    bsOut.Write((MessageID)ID_CLOUD_SUBSCRIPTION_NOTIFICATION);
    bsOut.Write(wasUpdated);
@@ -1025,8 +987,7 @@ void CloudServer::NotifyClientSubscribersOfDataChange(
    }
 }
 
-void CloudServer::NotifyServerSubscribersOfDataChange(CloudData *cloudData, CloudKey &key,
-                                                      bool wasUpdated) {
+void CloudServer::NotifyServerSubscribersOfDataChange(CloudData *cloudData, CloudKey &key, bool wasUpdated) {
    // Find every server that has subscribed
    // Send them change notifications
    RakNet::BitStream bsOut;
@@ -1045,10 +1006,8 @@ void CloudServer::NotifyServerSubscribersOfDataChange(CloudData *cloudData, Clou
 
    unsigned int i;
    for (i = 0; i < remoteServers.Size(); i++) {
-      if (remoteServers[i]->gotSubscribedAndUploadedKeys == false ||
-          remoteServers[i]->subscribedKeys.HasData(key)) {
-         SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, remoteServers[i]->serverAddress,
-                     false);
+      if (remoteServers[i]->gotSubscribedAndUploadedKeys == false || remoteServers[i]->subscribedKeys.HasData(key)) {
+         SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, remoteServers[i]->serverAddress, false);
       }
    }
 }
@@ -1093,19 +1052,16 @@ void CloudServer::ProcessAndTransmitGetRequest(GetRequest *getRequest) {
    //	BufferedGetResponseFromServer getResponse;
    CloudQueryResult cloudQueryResult;
    cloudQueryResult.cloudQuery = getRequest->cloudQueryWithAddresses.cloudQuery;
-   cloudQueryResult.subscribeToResults =
-       getRequest->cloudQueryWithAddresses.cloudQuery.subscribeToResults;
+   cloudQueryResult.subscribeToResults = getRequest->cloudQueryWithAddresses.cloudQuery.subscribeToResults;
    cloudQueryResult.SerializeHeader(true, &bsOut);
 
    DataStructures::List<CloudData *> cloudDataResultList;
    DataStructures::List<CloudKey> cloudKeyResultList;
-   ProcessCloudQueryWithAddresses(getRequest->cloudQueryWithAddresses, cloudDataResultList,
-                                  cloudKeyResultList);
+   ProcessCloudQueryWithAddresses(getRequest->cloudQueryWithAddresses, cloudDataResultList, cloudKeyResultList);
    bool unlimitedRows = getRequest->cloudQueryWithAddresses.cloudQuery.maxRowsToReturn == 0;
 
    uint32_t localNumRows = (uint32_t)cloudDataResultList.Size();
-   if (unlimitedRows == false &&
-       localNumRows > getRequest->cloudQueryWithAddresses.cloudQuery.startingRowIndex &&
+   if (unlimitedRows == false && localNumRows > getRequest->cloudQueryWithAddresses.cloudQuery.startingRowIndex &&
        localNumRows - getRequest->cloudQueryWithAddresses.cloudQuery.startingRowIndex >
            getRequest->cloudQueryWithAddresses.cloudQuery.maxRowsToReturn)
       localNumRows = getRequest->cloudQueryWithAddresses.cloudQuery.startingRowIndex +
@@ -1115,31 +1071,26 @@ void CloudServer::ProcessAndTransmitGetRequest(GetRequest *getRequest) {
    uint32_t localRowsToWrite;
    unsigned int skipRows;
    if (localNumRows > getRequest->cloudQueryWithAddresses.cloudQuery.startingRowIndex) {
-      localRowsToWrite =
-          localNumRows - getRequest->cloudQueryWithAddresses.cloudQuery.startingRowIndex;
+      localRowsToWrite = localNumRows - getRequest->cloudQueryWithAddresses.cloudQuery.startingRowIndex;
       skipRows = 0;
    } else {
       localRowsToWrite = 0;
       skipRows = getRequest->cloudQueryWithAddresses.cloudQuery.startingRowIndex - localNumRows;
    }
    cloudQueryResult.SerializeNumRows(true, localRowsToWrite, &bsOut);
-   for (unsigned int i = getRequest->cloudQueryWithAddresses.cloudQuery.startingRowIndex;
-        i < localNumRows; i++) {
+   for (unsigned int i = getRequest->cloudQueryWithAddresses.cloudQuery.startingRowIndex; i < localNumRows; i++) {
       WriteCloudQueryRowFromResultList(i, cloudDataResultList, cloudKeyResultList, &bsOut);
    }
 
    // Append remote systems for remaining rows
-   if (unlimitedRows == true ||
-       getRequest->cloudQueryWithAddresses.cloudQuery.maxRowsToReturn > localRowsToWrite) {
+   if (unlimitedRows == true || getRequest->cloudQueryWithAddresses.cloudQuery.maxRowsToReturn > localRowsToWrite) {
       uint32_t remainingRows = 0;
       uint32_t additionalRowsWritten = 0;
       if (unlimitedRows == false)
-         remainingRows =
-             getRequest->cloudQueryWithAddresses.cloudQuery.maxRowsToReturn - localRowsToWrite;
+         remainingRows = getRequest->cloudQueryWithAddresses.cloudQuery.maxRowsToReturn - localRowsToWrite;
 
       unsigned int remoteServerResponseIndex;
-      for (remoteServerResponseIndex = 0;
-           remoteServerResponseIndex < getRequest->remoteServerResponses.Size();
+      for (remoteServerResponseIndex = 0; remoteServerResponseIndex < getRequest->remoteServerResponses.Size();
            remoteServerResponseIndex++) {
          BufferedGetResponseFromServer *bufferedGetResponseFromServer =
              getRequest->remoteServerResponses[remoteServerResponseIndex];
@@ -1151,8 +1102,7 @@ void CloudServer::ProcessAndTransmitGetRequest(GetRequest *getRequest) {
                --skipRows;
                continue;
             }
-            bufferedGetResponseFromServer->queryResult.rowsReturned[cloudQueryRowIndex]->Serialize(
-                true, &bsOut, this);
+            bufferedGetResponseFromServer->queryResult.rowsReturned[cloudQueryRowIndex]->Serialize(true, &bsOut, this);
 
             ++additionalRowsWritten;
             if (unlimitedRows == false && --remainingRows == 0) break;
@@ -1173,10 +1123,9 @@ void CloudServer::ProcessAndTransmitGetRequest(GetRequest *getRequest) {
    SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, getRequest->requestingClient, false);
 }
 
-void CloudServer::ProcessCloudQueryWithAddresses(
-    CloudServer::CloudQueryWithAddresses &cloudQueryWithAddresses,
-    DataStructures::List<CloudData *> &cloudDataResultList,
-    DataStructures::List<CloudKey> &cloudKeyResultList) {
+void CloudServer::ProcessCloudQueryWithAddresses(CloudServer::CloudQueryWithAddresses &cloudQueryWithAddresses,
+                                                 DataStructures::List<CloudData *> &cloudDataResultList,
+                                                 DataStructures::List<CloudKey> &cloudKeyResultList) {
    CloudQueryResult cloudQueryResult;
    CloudQueryRow cloudQueryRow;
    unsigned int queryIndex;
@@ -1198,23 +1147,19 @@ void CloudServer::ProcessCloudQueryWithAddresses(
             if (cloudQueryWithAddresses.specificSystems.Size() > 0) {
                // Return data for matching systems
                unsigned int specificSystemIndex;
-               for (specificSystemIndex = 0;
-                    specificSystemIndex < cloudQueryWithAddresses.specificSystems.Size();
+               for (specificSystemIndex = 0; specificSystemIndex < cloudQueryWithAddresses.specificSystems.Size();
                     specificSystemIndex++) {
                   bool uploaderExists;
                   keyDataIndex = cloudDataList->keyData.GetIndexFromKey(
-                      cloudQueryWithAddresses.specificSystems[specificSystemIndex],
-                      &uploaderExists);
+                      cloudQueryWithAddresses.specificSystems[specificSystemIndex], &uploaderExists);
                   if (uploaderExists) {
-                     cloudDataResultList.Push(cloudDataList->keyData[keyDataIndex],
-                                              _FILE_AND_LINE_);
+                     cloudDataResultList.Push(cloudDataList->keyData[keyDataIndex], _FILE_AND_LINE_);
                      cloudKeyResultList.Push(key, _FILE_AND_LINE_);
                   }
                }
             } else {
                // Return data for all systems
-               for (keyDataIndex = 0; keyDataIndex < cloudDataList->keyData.Size();
-                    keyDataIndex++) {
+               for (keyDataIndex = 0; keyDataIndex < cloudDataList->keyData.Size(); keyDataIndex++) {
                   cloudDataResultList.Push(cloudDataList->keyData[keyDataIndex], _FILE_AND_LINE_);
                   cloudKeyResultList.Push(key, _FILE_AND_LINE_);
                }
@@ -1229,8 +1174,7 @@ void CloudServer::SendUploadedAndSubscribedKeysToServer(RakNetGUID systemAddress
    bsOut.Write((MessageID)ID_CLOUD_SERVER_TO_SERVER_COMMAND);
    bsOut.Write((MessageID)STSC_ADD_UPLOADED_AND_SUBSCRIBED_KEYS);
    bsOut.WriteCasted<uint16_t>(dataRepository.Size());
-   for (unsigned int i = 0; i < dataRepository.Size(); i++)
-      dataRepository[i]->key.Serialize(true, &bsOut);
+   for (unsigned int i = 0; i < dataRepository.Size(); i++) dataRepository[i]->key.Serialize(true, &bsOut);
 
    BitSize_t startOffset, endOffset;
    uint16_t subscribedKeyCount = 0;
@@ -1257,8 +1201,7 @@ void CloudServer::SendUploadedKeyToServers(CloudKey &cloudKey) {
    bsOut.Write((MessageID)STSC_ADD_UPLOADED_KEY);
    cloudKey.Serialize(true, &bsOut);
    for (unsigned int i = 0; i < remoteServers.Size(); i++)
-      SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, remoteServers[i]->serverAddress,
-                  false);
+      SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, remoteServers[i]->serverAddress, false);
 }
 
 void CloudServer::SendSubscribedKeyToServers(CloudKey &cloudKey) {
@@ -1267,8 +1210,7 @@ void CloudServer::SendSubscribedKeyToServers(CloudKey &cloudKey) {
    bsOut.Write((MessageID)STSC_ADD_SUBSCRIBED_KEY);
    cloudKey.Serialize(true, &bsOut);
    for (unsigned int i = 0; i < remoteServers.Size(); i++)
-      SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, remoteServers[i]->serverAddress,
-                  false);
+      SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, remoteServers[i]->serverAddress, false);
 }
 
 void CloudServer::RemoveUploadedKeyFromServers(CloudKey &cloudKey) {
@@ -1277,8 +1219,7 @@ void CloudServer::RemoveUploadedKeyFromServers(CloudKey &cloudKey) {
    bsOut.Write((MessageID)STSC_REMOVE_UPLOADED_KEY);
    cloudKey.Serialize(true, &bsOut);
    for (unsigned int i = 0; i < remoteServers.Size(); i++)
-      SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, remoteServers[i]->serverAddress,
-                  false);
+      SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, remoteServers[i]->serverAddress, false);
 }
 
 void CloudServer::RemoveSubscribedKeyFromServers(CloudKey &cloudKey) {
@@ -1287,8 +1228,7 @@ void CloudServer::RemoveSubscribedKeyFromServers(CloudKey &cloudKey) {
    bsOut.Write((MessageID)STSC_REMOVE_SUBSCRIBED_KEY);
    cloudKey.Serialize(true, &bsOut);
    for (unsigned int i = 0; i < remoteServers.Size(); i++)
-      SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, remoteServers[i]->serverAddress,
-                  false);
+      SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, remoteServers[i]->serverAddress, false);
 }
 
 void CloudServer::OnSendUploadedAndSubscribedKeysToServer(Packet *packet) {
@@ -1311,8 +1251,7 @@ void CloudServer::OnSendUploadedAndSubscribedKeysToServer(Packet *packet) {
 
       //	insertionIndex =
       remoteServer->uploadedKeys.GetIndexFromKey(cloudKey, &alreadyHasKey);
-      if (alreadyHasKey == false)
-         remoteServer->uploadedKeys.Insert(cloudKey, cloudKey, true, _FILE_AND_LINE_);
+      if (alreadyHasKey == false) remoteServer->uploadedKeys.Insert(cloudKey, cloudKey, true, _FILE_AND_LINE_);
    }
 
    bsIn.Read(numSubscribedKeys);
@@ -1322,8 +1261,7 @@ void CloudServer::OnSendUploadedAndSubscribedKeysToServer(Packet *packet) {
 
       // insertionIndex =
       remoteServer->subscribedKeys.GetIndexFromKey(cloudKey, &alreadyHasKey);
-      if (alreadyHasKey == false)
-         remoteServer->subscribedKeys.Insert(cloudKey, cloudKey, true, _FILE_AND_LINE_);
+      if (alreadyHasKey == false) remoteServer->subscribedKeys.Insert(cloudKey, cloudKey, true, _FILE_AND_LINE_);
    }
 
    // Potential todo - join servers
@@ -1345,8 +1283,7 @@ void CloudServer::OnSendUploadedKeyToServers(Packet *packet) {
    bool alreadyHasKey;
    //	insertionIndex =
    remoteServer->uploadedKeys.GetIndexFromKey(cloudKey, &alreadyHasKey);
-   if (alreadyHasKey == false)
-      remoteServer->uploadedKeys.Insert(cloudKey, cloudKey, true, _FILE_AND_LINE_);
+   if (alreadyHasKey == false) remoteServer->uploadedKeys.Insert(cloudKey, cloudKey, true, _FILE_AND_LINE_);
 }
 
 void CloudServer::OnSendSubscribedKeyToServers(Packet *packet) {
@@ -1366,8 +1303,7 @@ void CloudServer::OnSendSubscribedKeyToServers(Packet *packet) {
 
    // Do not need to send current values, the Get request will do that as the Get request is sent at
    // the same time
-   if (alreadyHasKey == false)
-      remoteServer->subscribedKeys.Insert(cloudKey, cloudKey, true, _FILE_AND_LINE_);
+   if (alreadyHasKey == false) remoteServer->subscribedKeys.Insert(cloudKey, cloudKey, true, _FILE_AND_LINE_);
 }
 
 void CloudServer::OnRemoveUploadedKeyFromServers(Packet *packet) {
@@ -1427,8 +1363,7 @@ void CloudServer::OnServerDataChanged(Packet *packet) {
    cloudDataList = dataRepository[dataRepositoryIndex];
    CloudData *cloudData;
    bool keyDataListExists;
-   unsigned int keyDataListIndex =
-       cloudDataList->keyData.GetIndexFromKey(row.clientGUID, &keyDataListExists);
+   unsigned int keyDataListIndex = cloudDataList->keyData.GetIndexFromKey(row.clientGUID, &keyDataListExists);
    if (keyDataListExists == true) {
       cloudData = cloudDataList->keyData[keyDataListIndex];
       NotifyClientSubscribersOfDataChange(&row, cloudData->specificSubscribers, wasUpdated);
@@ -1438,9 +1373,8 @@ void CloudServer::OnServerDataChanged(Packet *packet) {
    DeallocateRowData(row.data);
 }
 
-void CloudServer::GetServersWithUploadedKeys(
-    DataStructures::List<CloudKey> &keys,
-    DataStructures::List<CloudServer::RemoteServer *> &remoteServersWithData) {
+void CloudServer::GetServersWithUploadedKeys(DataStructures::List<CloudKey> &keys,
+                                             DataStructures::List<CloudServer::RemoteServer *> &remoteServersWithData) {
    remoteServersWithData.Clear(true, _FILE_AND_LINE_);
 
    unsigned int i, j;
@@ -1456,8 +1390,7 @@ void CloudServer::GetServersWithUploadedKeys(
          } else {
             remoteServers[i]->workingFlag = false;
             for (j = 0; j < keys.Size(); j++) {
-               if (remoteServers[i]->workingFlag == false &&
-                   remoteServers[i]->uploadedKeys.HasData(keys[j])) {
+               if (remoteServers[i]->workingFlag == false && remoteServers[i]->uploadedKeys.HasData(keys[j])) {
                   remoteServers[i]->workingFlag = true;
                   remoteServersWithData.Push(remoteServers[i], _FILE_AND_LINE_);
                   break;
@@ -1468,8 +1401,8 @@ void CloudServer::GetServersWithUploadedKeys(
    }
 }
 
-CloudServer::CloudDataList *CloudServer::GetOrAllocateCloudDataList(
-    CloudKey key, bool *dataRepositoryExists, unsigned int &dataRepositoryIndex) {
+CloudServer::CloudDataList *CloudServer::GetOrAllocateCloudDataList(CloudKey key, bool *dataRepositoryExists,
+                                                                    unsigned int &dataRepositoryIndex) {
    CloudDataList *cloudDataList;
 
    dataRepositoryIndex = dataRepository.GetIndexFromKey(key, dataRepositoryExists);
@@ -1486,20 +1419,17 @@ CloudServer::CloudDataList *CloudServer::GetOrAllocateCloudDataList(
    return cloudDataList;
 }
 
-void CloudServer::UnsubscribeFromKey(RemoteCloudClient *remoteCloudClient,
-                                     RakNetGUID remoteCloudClientGuid,
+void CloudServer::UnsubscribeFromKey(RemoteCloudClient *remoteCloudClient, RakNetGUID remoteCloudClientGuid,
                                      unsigned int keySubscriberIndex, CloudKey &cloudKey,
                                      DataStructures::List<RakNetGUID> &specificSystems) {
    KeySubscriberID *keySubscriberId = remoteCloudClient->subscribedKeys[keySubscriberIndex];
 
    // If removing specific systems, but global subscription, fail
-   if (keySubscriberId->specificSystemsSubscribedTo.Size() == 0 && specificSystems.Size() > 0)
-      return;
+   if (keySubscriberId->specificSystemsSubscribedTo.Size() == 0 && specificSystems.Size() > 0) return;
 
    bool dataRepositoryExists;
    CloudDataList *cloudDataList;
-   unsigned int dataRepositoryIndex =
-       dataRepository.GetIndexFromKey(cloudKey, &dataRepositoryExists);
+   unsigned int dataRepositoryIndex = dataRepository.GetIndexFromKey(cloudKey, &dataRepositoryExists);
    if (dataRepositoryExists == false) return;
 
    unsigned int i, j;
@@ -1518,13 +1448,11 @@ void CloudServer::UnsubscribeFromKey(RemoteCloudClient *remoteCloudClient,
       for (j = 0; j < specificSystems.Size(); j++) {
          unsigned int specificSystemsSubscribedToIndex;
          bool hasSpecificSystemsSubscribedTo;
-         specificSystemsSubscribedToIndex =
-             keySubscriberId->specificSystemsSubscribedTo.GetIndexFromKey(
-                 specificSystems[j], &hasSpecificSystemsSubscribedTo);
+         specificSystemsSubscribedToIndex = keySubscriberId->specificSystemsSubscribedTo.GetIndexFromKey(
+             specificSystems[j], &hasSpecificSystemsSubscribedTo);
          if (hasSpecificSystemsSubscribedTo) {
             RemoveSpecificSubscriber(specificSystems[j], cloudDataList, remoteCloudClientGuid);
-            keySubscriberId->specificSystemsSubscribedTo.RemoveAtIndex(
-                specificSystemsSubscribedToIndex);
+            keySubscriberId->specificSystemsSubscribedTo.RemoveAtIndex(specificSystemsSubscribedToIndex);
          }
       }
    }
@@ -1542,17 +1470,15 @@ void CloudServer::UnsubscribeFromKey(RemoteCloudClient *remoteCloudClient,
    }
 }
 
-void CloudServer::RemoveSpecificSubscriber(RakNetGUID specificSubscriber,
-                                           CloudDataList *cloudDataList,
+void CloudServer::RemoveSpecificSubscriber(RakNetGUID specificSubscriber, CloudDataList *cloudDataList,
                                            RakNetGUID remoteCloudClientGuid) {
    bool keyDataListExists;
-   unsigned int keyDataListIndex =
-       cloudDataList->keyData.GetIndexFromKey(specificSubscriber, &keyDataListExists);
+   unsigned int keyDataListIndex = cloudDataList->keyData.GetIndexFromKey(specificSubscriber, &keyDataListExists);
    if (keyDataListExists == false) return;
    CloudData *cloudData = cloudDataList->keyData[keyDataListIndex];
    bool hasSpecificSubscriber;
-   unsigned int specificSubscriberIndex = cloudData->specificSubscribers.GetIndexFromKey(
-       remoteCloudClientGuid, &hasSpecificSubscriber);
+   unsigned int specificSubscriberIndex =
+       cloudData->specificSubscribers.GetIndexFromKey(remoteCloudClientGuid, &hasSpecificSubscriber);
    if (hasSpecificSubscriber) {
       cloudData->specificSubscribers.RemoveAtIndex(specificSubscriberIndex);
       cloudDataList->subscriberCount--;
@@ -1564,9 +1490,7 @@ void CloudServer::RemoveSpecificSubscriber(RakNetGUID specificSubscriber,
    }
 }
 
-void CloudServer::ForceExternalSystemAddress(SystemAddress forcedAddress) {
-   forceAddress = forcedAddress;
-}
+void CloudServer::ForceExternalSystemAddress(SystemAddress forcedAddress) { forceAddress = forcedAddress; }
 
 void CloudServer::AddQueryFilter(CloudServerQueryFilter *filter) {
    if (queryFilters.GetIndexOf(filter) != (unsigned int)-1) return;

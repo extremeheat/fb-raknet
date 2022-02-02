@@ -86,8 +86,7 @@ structureType *ThreadsafeAllocatingQueue<structureType>::Pop(void) {
 }
 
 template <class structureType>
-structureType *ThreadsafeAllocatingQueue<structureType>::Allocate(const char *file,
-                                                                  unsigned int line) {
+structureType *ThreadsafeAllocatingQueue<structureType>::Allocate(const char *file, unsigned int line) {
    structureType *s;
    memoryPoolMutex.Lock();
    s = memoryPool.Allocate(file, line);
@@ -97,8 +96,7 @@ structureType *ThreadsafeAllocatingQueue<structureType>::Allocate(const char *fi
    return s;
 }
 template <class structureType>
-void ThreadsafeAllocatingQueue<structureType>::Deallocate(structureType *s, const char *file,
-                                                          unsigned int line) {
+void ThreadsafeAllocatingQueue<structureType>::Deallocate(structureType *s, const char *file, unsigned int line) {
    // Call delete operator, memory pool doesn't do this
    s->~structureType();
    memoryPoolMutex.Lock();

@@ -58,8 +58,7 @@ void DynDNS::Stop(void) {
 }
 
 // newIPAddress is optional - if left out, DynDNS will use whatever it receives
-void DynDNS::UpdateHostIPAsynch(const char *dnsHost, const char *newIPAddress,
-                                const char *usernameAndPassword) {
+void DynDNS::UpdateHostIPAsynch(const char *dnsHost, const char *newIPAddress, const char *usernameAndPassword) {
    myIPStr[0] = 0;
 
    if (tcp == 0) tcp = RakNet::OP_NEW<TCPInterface>(_FILE_AND_LINE_);
@@ -85,8 +84,7 @@ void DynDNS::UpdateHostIPAsynch(const char *dnsHost, const char *newIPAddress,
    getString += "Host: members.dyndns.org\n";
    getString += "Authorization: Basic ";
    char outputData[512];
-   Base64Encoding((const unsigned char *)usernameAndPassword, (int)strlen(usernameAndPassword),
-                  outputData);
+   Base64Encoding((const unsigned char *)usernameAndPassword, (int)strlen(usernameAndPassword), outputData);
    getString += outputData;
    getString += "User-Agent: Jenkins Software LLC - PC - 1.0\n\n";
 }
@@ -132,8 +130,7 @@ void DynDNS::Update(void) {
          result = strstr((char *)packet->data, "Connection: close");
          if (result != 0) {
             result += strlen("Connection: close");
-            while (*result && ((*result == '\r') || (*result == '\n') || (*result == ' ')))
-               result++;
+            while (*result && ((*result == '\r') || (*result == '\n') || (*result == ' '))) result++;
             for (i = 0; i < 13; i++) {
                if (strncmp(resultTable[i].code, result, strlen(resultTable[i].code)) == 0) {
                   if (resultTable[i].resultCode == RC_SUCCESS) {
@@ -208,8 +205,7 @@ void DynDNS::Update(void) {
 
    if (tcp->HasLostConnection() != UNASSIGNED_SYSTEM_ADDRESS) {
       if (connectPhase == CP_WAITING_FOR_DYNDNS_RESPONSE) {
-         SetCompleted(RC_CONNECTION_LOST_WITHOUT_RESPONSE,
-                      "Connection lost to DynDNS during GET operation");
+         SetCompleted(RC_CONNECTION_LOST_WITHOUT_RESPONSE, "Connection lost to DynDNS during GET operation");
       }
    }
 }

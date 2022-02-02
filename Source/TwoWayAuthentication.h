@@ -139,11 +139,9 @@ class RAK_DLL_EXPORT TwoWayAuthentication : public PluginInterface2 {
    };
 
   protected:
-   void PushToUser(MessageID messageId, RakNet::RakString password,
-                   RakNet::AddressOrGUID remoteSystem);
+   void PushToUser(MessageID messageId, RakNet::RakString password, RakNet::AddressOrGUID remoteSystem);
    // Key is identifier, data is password
-   DataStructures::Hash<RakNet::RakString, RakNet::RakString, 16, RakNet::RakString::ToInteger>
-       passwords;
+   DataStructures::Hash<RakNet::RakString, RakNet::RakString, 16, RakNet::RakString::ToInteger> passwords;
 
    RakNet::Time whenLastTimeoutCheck;
 

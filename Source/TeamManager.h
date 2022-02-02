@@ -308,8 +308,7 @@ class RAK_DLL_EXPORT TM_TeamMember {
    void UpdateListsToNoTeam(NoTeamId nti);
    bool JoinAnyTeamCheck(void) const;
    bool JoinSpecificTeamCheck(TM_Team *specificTeamToJoin, bool ignoreRequested) const;
-   bool SwitchSpecificTeamCheck(TM_Team *teamToJoin, TM_Team *teamToLeave,
-                                bool ignoreRequested) const;
+   bool SwitchSpecificTeamCheck(TM_Team *teamToJoin, TM_Team *teamToLeave, bool ignoreRequested) const;
    bool LeaveTeamCheck(TM_Team *team) const;
    void UpdateTeamsRequestedToAny(void);
    void UpdateTeamsRequestedToNone(void);
@@ -604,24 +603,21 @@ class TM_World {
       unsigned int requestIndex;
    };
    /// \internal
-   static int JoinRequestHelperComp(const TM_World::JoinRequestHelper &key,
-                                    const TM_World::JoinRequestHelper &data);
+   static int JoinRequestHelperComp(const TM_World::JoinRequestHelper &key, const TM_World::JoinRequestHelper &data);
 
   protected:
    virtual void OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                    PI2_LostConnectionReason lostConnectionReason);
-   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
-                                bool isIncoming);
+   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID, bool isIncoming);
 
    // Teams with too many members have those members go to other teams.
    void EnforceTeamBalance(NoTeamId noTeamSubcategory);
    void KickExcessMembers(NoTeamId noTeamSubcategory);
    void FillRequestedSlots(void);
-   unsigned int GetAvailableTeamIndexWithFewestMembers(TeamMemberLimit secondaryLimit,
-                                                       JoinPermissions joinPermissions);
+   unsigned int GetAvailableTeamIndexWithFewestMembers(TeamMemberLimit secondaryLimit, JoinPermissions joinPermissions);
 
-   void GetSortedJoinRequests(DataStructures::OrderedList<JoinRequestHelper, JoinRequestHelper,
-                                                          JoinRequestHelperComp> &joinRequests);
+   void GetSortedJoinRequests(
+       DataStructures::OrderedList<JoinRequestHelper, JoinRequestHelper, JoinRequestHelperComp> &joinRequests);
 
    // Send a message to all participants
    void BroadcastToParticipants(RakNet::BitStream *bsOut, RakNetGUID exclusionGuid);
@@ -634,8 +630,8 @@ class TM_World {
    // 2. Else return 0
    TM_Team *JoinAnyTeam(TM_TeamMember *teamMember, int *resultCode);
 
-   int JoinSpecificTeam(TM_TeamMember *teamMember, TM_Team *team, bool isTeamSwitch,
-                        TM_Team *teamToLeave, DataStructures::List<TM_Team *> &teamsWeAreLeaving);
+   int JoinSpecificTeam(TM_TeamMember *teamMember, TM_Team *team, bool isTeamSwitch, TM_Team *teamToLeave,
+                        DataStructures::List<TM_Team *> &teamsWeAreLeaving);
 
    TeamMemberLimit GetBalancedTeamLimit(void) const;
 
@@ -741,18 +737,16 @@ class RAK_DLL_EXPORT TeamManager : public PluginInterface2 {
    /// read out parameters \param[in] A packet where
    /// packet->data[0]==ID_TEAM_BALANCER_REQUESTED_TEAM_FULL \return true on success, false on read
    /// error
-   void DecomposeTeamFull(Packet *packet, TM_World **world, TM_TeamMember **teamMember,
-                          TM_Team **team, uint16_t &currentMembers,
-                          uint16_t &memberLimitIncludingBalancing, bool &balancingIsActive,
+   void DecomposeTeamFull(Packet *packet, TM_World **world, TM_TeamMember **teamMember, TM_Team **team,
+                          uint16_t &currentMembers, uint16_t &memberLimitIncludingBalancing, bool &balancingIsActive,
                           JoinPermissions &joinPermissions);
 
    /// \brief When you get ID_TEAM_BALANCER_REQUESTED_TEAM_LOCKED, pass the packet to this function
    /// to read out parameters \param[in] A packet where
    /// packet->data[0]==ID_TEAM_BALANCER_REQUESTED_TEAM_LOCKED \return true on success, false on
    /// read error
-   void DecomposeTeamLocked(Packet *packet, TM_World **world, TM_TeamMember **teamMember,
-                            TM_Team **team, uint16_t &currentMembers,
-                            uint16_t &memberLimitIncludingBalancing, bool &balancingIsActive,
+   void DecomposeTeamLocked(Packet *packet, TM_World **world, TM_TeamMember **teamMember, TM_Team **team,
+                            uint16_t &currentMembers, uint16_t &memberLimitIncludingBalancing, bool &balancingIsActive,
                             JoinPermissions &joinPermissions);
 
    /// \brief Clear all memory and reset everything.
@@ -773,30 +767,25 @@ class RAK_DLL_EXPORT TeamManager : public PluginInterface2 {
    /// \param[out] world Set to the world this \a teamMember is on. 0 on bad lookup.
    /// \param[out] teamMember Set to the teamMember affected. 0 on bad lookup.
    /// \param[out] teamCancelled Set to the team that was cancelled. 0 for all teams.
-   void DecodeTeamCancelled(Packet *packet, TM_World **world, TM_TeamMember **teamMember,
-                            TM_Team **teamCancelled);
+   void DecodeTeamCancelled(Packet *packet, TM_World **world, TM_TeamMember **teamMember, TM_Team **teamCancelled);
 
   protected:
    virtual void Update(void);
    virtual PluginReceiveResult OnReceive(Packet *packet);
    virtual void OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                    PI2_LostConnectionReason lostConnectionReason);
-   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
-                                bool isIncoming);
-   void Send(const RakNet::BitStream *bitStream, const AddressOrGUID systemIdentifier,
-             bool broadcast);
+   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID, bool isIncoming);
+   void Send(const RakNet::BitStream *bitStream, const AddressOrGUID systemIdentifier, bool broadcast);
 
-   void EncodeTeamFullOrLocked(RakNet::BitStream *bitStream, TM_TeamMember *teamMember,
-                               TM_Team *team);
-   void DecomposeTeamFullOrLocked(RakNet::BitStream *bsIn, TM_World **world,
-                                  TM_TeamMember **teamMember, TM_Team **team,
+   void EncodeTeamFullOrLocked(RakNet::BitStream *bitStream, TM_TeamMember *teamMember, TM_Team *team);
+   void DecomposeTeamFullOrLocked(RakNet::BitStream *bsIn, TM_World **world, TM_TeamMember **teamMember, TM_Team **team,
                                   uint16_t &currentMembers, uint16_t &memberLimitIncludingBalancing,
                                   bool &balancingIsActive, JoinPermissions &joinPermissions);
    void ProcessTeamAssigned(RakNet::BitStream *bsIn);
 
    void EncodeTeamAssigned(RakNet::BitStream *bitStream, TM_TeamMember *teamMember);
-   void RemoveFromTeamsRequestedAndAddTeam(TM_TeamMember *teamMember, TM_Team *team,
-                                           bool isTeamSwitch, TM_Team *teamToLeave);
+   void RemoveFromTeamsRequestedAndAddTeam(TM_TeamMember *teamMember, TM_Team *team, bool isTeamSwitch,
+                                           TM_Team *teamToLeave);
 
    void PushTeamAssigned(TM_TeamMember *teamMember);
    void PushBitStream(RakNet::BitStream *bitStream);
@@ -822,8 +811,7 @@ class RAK_DLL_EXPORT TeamManager : public PluginInterface2 {
    /// \return true on success, false on read error
    void DecodeTeamAssigned(RakNet::BitStream *bsIn, TM_World **world, TM_TeamMember **teamMember,
                            NoTeamId &noTeamSubcategory, JoinTeamType &joinTeamType,
-                           DataStructures::List<TM_Team *> &newTeam,
-                           DataStructures::List<TM_Team *> &teamsLeft,
+                           DataStructures::List<TM_Team *> &newTeam, DataStructures::List<TM_Team *> &teamsLeft,
                            DataStructures::List<TM_Team *> &teamsJoined);
 
    // O(1) lookup for a given world. If I need more worlds, change this to a hash or ordered list

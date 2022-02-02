@@ -88,78 +88,52 @@ class RAK_DLL_EXPORT Rackspace2EventCallback {
   public:
    Rackspace2EventCallback() {}
    virtual ~Rackspace2EventCallback() {}
-   virtual void OnAuthenticationResult(RackspaceEventType eventType,
-                                       const char *htmlAdditionalInfo) = 0;
-   virtual void OnListServersResult(RackspaceEventType eventType,
-                                    const char *htmlAdditionalInfo) = 0;
-   virtual void OnListServersWithDetailsResult(RackspaceEventType eventType,
-                                               const char *htmlAdditionalInfo) = 0;
-   virtual void OnCreateServerResult(RackspaceEventType eventType,
-                                     const char *htmlAdditionalInfo) = 0;
-   virtual void OnGetServerDetails(RackspaceEventType eventType,
-                                   const char *htmlAdditionalInfo) = 0;
-   virtual void OnUpdateServerNameOrPassword(RackspaceEventType eventType,
-                                             const char *htmlAdditionalInfo) = 0;
+   virtual void OnAuthenticationResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnListServersResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnListServersWithDetailsResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnCreateServerResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnGetServerDetails(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnUpdateServerNameOrPassword(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
    virtual void OnDeleteServer(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
-   virtual void OnListServerAddresses(RackspaceEventType eventType,
-                                      const char *htmlAdditionalInfo) = 0;
-   virtual void OnShareServerAddress(RackspaceEventType eventType,
-                                     const char *htmlAdditionalInfo) = 0;
-   virtual void OnDeleteServerAddress(RackspaceEventType eventType,
-                                      const char *htmlAdditionalInfo) = 0;
+   virtual void OnListServerAddresses(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnShareServerAddress(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnDeleteServerAddress(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
    virtual void OnRebootServer(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
    virtual void OnRebuildServer(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
    virtual void OnResizeServer(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
-   virtual void OnConfirmResizedServer(RackspaceEventType eventType,
-                                       const char *htmlAdditionalInfo) = 0;
-   virtual void OnRevertResizedServer(RackspaceEventType eventType,
-                                      const char *htmlAdditionalInfo) = 0;
-   virtual void OnListFlavorsResult(RackspaceEventType eventType,
-                                    const char *htmlAdditionalInfo) = 0;
-   virtual void OnGetFlavorDetailsResult(RackspaceEventType eventType,
-                                         const char *htmlAdditionalInfo) = 0;
-   virtual void OnListImagesResult(RackspaceEventType eventType,
-                                   const char *htmlAdditionalInfo) = 0;
-   virtual void OnCreateImageResult(RackspaceEventType eventType,
-                                    const char *htmlAdditionalInfo) = 0;
-   virtual void OnGetImageDetailsResult(RackspaceEventType eventType,
-                                        const char *htmlAdditionalInfo) = 0;
-   virtual void OnDeleteImageResult(RackspaceEventType eventType,
-                                    const char *htmlAdditionalInfo) = 0;
-   virtual void OnListSharedIPGroups(RackspaceEventType eventType,
-                                     const char *htmlAdditionalInfo) = 0;
-   virtual void OnListSharedIPGroupsWithDetails(RackspaceEventType eventType,
-                                                const char *htmlAdditionalInfo) = 0;
-   virtual void OnCreateSharedIPGroup(RackspaceEventType eventType,
-                                      const char *htmlAdditionalInfo) = 0;
-   virtual void OnGetSharedIPGroupDetails(RackspaceEventType eventType,
-                                          const char *htmlAdditionalInfo) = 0;
-   virtual void OnDeleteSharedIPGroup(RackspaceEventType eventType,
-                                      const char *htmlAdditionalInfo) = 0;
+   virtual void OnConfirmResizedServer(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnRevertResizedServer(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnListFlavorsResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnGetFlavorDetailsResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnListImagesResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnCreateImageResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnGetImageDetailsResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnDeleteImageResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnListSharedIPGroups(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnListSharedIPGroupsWithDetails(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnCreateSharedIPGroup(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnGetSharedIPGroupDetails(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
+   virtual void OnDeleteSharedIPGroup(RackspaceEventType eventType, const char *htmlAdditionalInfo) = 0;
 
-   virtual void OnConnectionAttemptFailure(RackspaceOperationType operationType,
-                                           const char *url) = 0;
+   virtual void OnConnectionAttemptFailure(RackspaceOperationType operationType, const char *url) = 0;
 };
 
 /// \brief Callback interface to receive the results of operations, with a default result
 class RAK_DLL_EXPORT RackspaceEventCallback_Default : public Rackspace2EventCallback {
   public:
-   virtual void ExecuteDefault(const char *callbackName, RackspaceEventType eventType,
-                               const char *htmlAdditionalInfo) {
+   virtual void ExecuteDefault(const char *callbackName, RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       (void)callbackName;
       (void)eventType;
       (void)htmlAdditionalInfo;
    }
 
-   virtual void OnAuthenticationResult(RackspaceEventType eventType,
-                                       const char *htmlAdditionalInfo) {
+   virtual void OnAuthenticationResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnAuthenticationResult", eventType, htmlAdditionalInfo);
    }
    virtual void OnListServersResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnListServersResult", eventType, htmlAdditionalInfo);
    }
-   virtual void OnListServersWithDetailsResult(RackspaceEventType eventType,
-                                               const char *htmlAdditionalInfo) {
+   virtual void OnListServersWithDetailsResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnListServersWithDetailsResult", eventType, htmlAdditionalInfo);
    }
    virtual void OnCreateServerResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
@@ -168,22 +142,19 @@ class RAK_DLL_EXPORT RackspaceEventCallback_Default : public Rackspace2EventCall
    virtual void OnGetServerDetails(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnGetServerDetails", eventType, htmlAdditionalInfo);
    }
-   virtual void OnUpdateServerNameOrPassword(RackspaceEventType eventType,
-                                             const char *htmlAdditionalInfo) {
+   virtual void OnUpdateServerNameOrPassword(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnUpdateServerNameOrPassword", eventType, htmlAdditionalInfo);
    }
    virtual void OnDeleteServer(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnDeleteServer", eventType, htmlAdditionalInfo);
    }
-   virtual void OnListServerAddresses(RackspaceEventType eventType,
-                                      const char *htmlAdditionalInfo) {
+   virtual void OnListServerAddresses(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnListServerAddresses", eventType, htmlAdditionalInfo);
    }
    virtual void OnShareServerAddress(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnShareServerAddress", eventType, htmlAdditionalInfo);
    }
-   virtual void OnDeleteServerAddress(RackspaceEventType eventType,
-                                      const char *htmlAdditionalInfo) {
+   virtual void OnDeleteServerAddress(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnDeleteServerAddress", eventType, htmlAdditionalInfo);
    }
    virtual void OnRebootServer(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
@@ -195,19 +166,16 @@ class RAK_DLL_EXPORT RackspaceEventCallback_Default : public Rackspace2EventCall
    virtual void OnResizeServer(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnResizeServer", eventType, htmlAdditionalInfo);
    }
-   virtual void OnConfirmResizedServer(RackspaceEventType eventType,
-                                       const char *htmlAdditionalInfo) {
+   virtual void OnConfirmResizedServer(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnConfirmResizedServer", eventType, htmlAdditionalInfo);
    }
-   virtual void OnRevertResizedServer(RackspaceEventType eventType,
-                                      const char *htmlAdditionalInfo) {
+   virtual void OnRevertResizedServer(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnRevertResizedServer", eventType, htmlAdditionalInfo);
    }
    virtual void OnListFlavorsResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnListFlavorsResult", eventType, htmlAdditionalInfo);
    }
-   virtual void OnGetFlavorDetailsResult(RackspaceEventType eventType,
-                                         const char *htmlAdditionalInfo) {
+   virtual void OnGetFlavorDetailsResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnGetFlavorDetailsResult", eventType, htmlAdditionalInfo);
    }
    virtual void OnListImagesResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
@@ -216,8 +184,7 @@ class RAK_DLL_EXPORT RackspaceEventCallback_Default : public Rackspace2EventCall
    virtual void OnCreateImageResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnCreateImageResult", eventType, htmlAdditionalInfo);
    }
-   virtual void OnGetImageDetailsResult(RackspaceEventType eventType,
-                                        const char *htmlAdditionalInfo) {
+   virtual void OnGetImageDetailsResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnGetImageDetailsResult", eventType, htmlAdditionalInfo);
    }
    virtual void OnDeleteImageResult(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
@@ -226,20 +193,16 @@ class RAK_DLL_EXPORT RackspaceEventCallback_Default : public Rackspace2EventCall
    virtual void OnListSharedIPGroups(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnListSharedIPGroups", eventType, htmlAdditionalInfo);
    }
-   virtual void OnListSharedIPGroupsWithDetails(RackspaceEventType eventType,
-                                                const char *htmlAdditionalInfo) {
+   virtual void OnListSharedIPGroupsWithDetails(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnListSharedIPGroupsWithDetails", eventType, htmlAdditionalInfo);
    }
-   virtual void OnCreateSharedIPGroup(RackspaceEventType eventType,
-                                      const char *htmlAdditionalInfo) {
+   virtual void OnCreateSharedIPGroup(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnCreateSharedIPGroup", eventType, htmlAdditionalInfo);
    }
-   virtual void OnGetSharedIPGroupDetails(RackspaceEventType eventType,
-                                          const char *htmlAdditionalInfo) {
+   virtual void OnGetSharedIPGroupDetails(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnGetSharedIPGroupDetails", eventType, htmlAdditionalInfo);
    }
-   virtual void OnDeleteSharedIPGroup(RackspaceEventType eventType,
-                                      const char *htmlAdditionalInfo) {
+   virtual void OnDeleteSharedIPGroup(RackspaceEventType eventType, const char *htmlAdditionalInfo) {
       ExecuteDefault("OnDeleteSharedIPGroup", eventType, htmlAdditionalInfo);
    }
 
@@ -467,8 +430,8 @@ class RAK_DLL_EXPORT Rackspace {
 
    /// \brief Mostly for internal use, but you can use it to execute an operation with more complex
    /// xml if desired See the Rackspace.cpp on how to use it
-   void AddOperation(RackspaceOperationType type, RakNet::RakString httpCommand,
-                     RakNet::RakString operation, RakNet::RakString xml);
+   void AddOperation(RackspaceOperationType type, RakNet::RakString httpCommand, RakNet::RakString operation,
+                     RakNet::RakString xml);
 
   protected:
    DataStructures::List<Rackspace2EventCallback *> eventCallbacks;

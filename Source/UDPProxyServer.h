@@ -37,28 +37,24 @@ struct UDPProxyServerResultHandler {
    /// Called when our login succeeds
    /// \param[out] usedPassword The password we passed to UDPProxyServer::LoginToCoordinator()
    /// \param[out] proxyServer The plugin calling this callback
-   virtual void OnLoginSuccess(RakNet::RakString usedPassword,
-                               RakNet::UDPProxyServer *proxyServerPlugin) = 0;
+   virtual void OnLoginSuccess(RakNet::RakString usedPassword, RakNet::UDPProxyServer *proxyServerPlugin) = 0;
 
    /// We are already logged in.
    /// This login failed, but the system is operational as if it succeeded
    /// \param[out] usedPassword The password we passed to UDPProxyServer::LoginToCoordinator()
    /// \param[out] proxyServer The plugin calling this callback
-   virtual void OnAlreadyLoggedIn(RakNet::RakString usedPassword,
-                                  RakNet::UDPProxyServer *proxyServerPlugin) = 0;
+   virtual void OnAlreadyLoggedIn(RakNet::RakString usedPassword, RakNet::UDPProxyServer *proxyServerPlugin) = 0;
 
    /// The coordinator operator forgot to call UDPProxyCoordinator::SetRemoteLoginPassword()
    /// \param[out] usedPassword The password we passed to UDPProxyServer::LoginToCoordinator()
    /// \param[out] proxyServer The plugin calling this callback
-   virtual void OnNoPasswordSet(RakNet::RakString usedPassword,
-                                RakNet::UDPProxyServer *proxyServerPlugin) = 0;
+   virtual void OnNoPasswordSet(RakNet::RakString usedPassword, RakNet::UDPProxyServer *proxyServerPlugin) = 0;
 
    /// The coordinator operator set a different password in
    /// UDPProxyCoordinator::SetRemoteLoginPassword() than what we passed \param[out] usedPassword
    /// The password we passed to UDPProxyServer::LoginToCoordinator() \param[out] proxyServer The
    /// plugin calling this callback
-   virtual void OnWrongPassword(RakNet::RakString usedPassword,
-                                RakNet::UDPProxyServer *proxyServerPlugin) = 0;
+   virtual void OnWrongPassword(RakNet::RakString usedPassword, RakNet::UDPProxyServer *proxyServerPlugin) = 0;
 };
 
 /// \brief UDPProxyServer to control our instance of UDPForwarder

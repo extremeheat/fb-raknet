@@ -56,9 +56,8 @@ void HuffmanEncodingTree::FreeMemory(void) {
 void HuffmanEncodingTree::GenerateFromFrequencyTable(unsigned int frequencyTable[256]) {
    int counter;
    HuffmanEncodingTreeNode *node;
-   HuffmanEncodingTreeNode
-       *leafList[256];  // Keep a copy of the pointers to all the leaves so we can generate the
-                        // encryption table bottom-up, which is easier
+   HuffmanEncodingTreeNode *leafList[256];  // Keep a copy of the pointers to all the leaves so we can generate the
+                                            // encryption table bottom-up, which is easier
    // 1.  Make 256 trees each with a weight equal to the frequency of the corresponding character
    DataStructures::LinkedList<HuffmanEncodingTreeNode *> huffmanEncodingTreeNodeList;
 
@@ -126,9 +125,8 @@ void HuffmanEncodingTree::GenerateFromFrequencyTable(unsigned int frequencyTable
       currentNode = leafList[counter];
 
       do {
-         if (currentNode->parent->left ==
-             currentNode)  // We're storing the paths in reverse order.since we are going from the
-                           // leaf to the root
+         if (currentNode->parent->left == currentNode)  // We're storing the paths in reverse order.since we are going
+                                                        // from the leaf to the root
             tempPath[tempPathLength++] = false;
          else
             tempPath[tempPathLength++] = true;
@@ -152,8 +150,7 @@ void HuffmanEncodingTree::GenerateFromFrequencyTable(unsigned int frequencyTable
 
       // Read data from the bitstream, which is written to the encoding table in bits and bitlength.
       // Note this function allocates the encodingTable[counter].encoding pointer
-      encodingTable[counter].bitLength =
-          (unsigned char)bitStream.CopyData(&encodingTable[counter].encoding);
+      encodingTable[counter].bitLength = (unsigned char)bitStream.CopyData(&encodingTable[counter].encoding);
 
       // Reset the bitstream for the next iteration
       bitStream.Reset();
@@ -161,15 +158,14 @@ void HuffmanEncodingTree::GenerateFromFrequencyTable(unsigned int frequencyTable
 }
 
 // Pass an array of bytes to array and a preallocated BitStream to receive the output
-void HuffmanEncodingTree::EncodeArray(unsigned char *input, size_t sizeInBytes,
-                                      RakNet::BitStream *output) {
+void HuffmanEncodingTree::EncodeArray(unsigned char *input, size_t sizeInBytes, RakNet::BitStream *output) {
    unsigned counter;
 
    // For each input byte, Write out the corresponding series of 1's and 0's that give the encoded
    // representation
    for (counter = 0; counter < sizeInBytes; counter++) {
-      output->WriteBits(encodingTable[input[counter]].encoding,
-                        encodingTable[input[counter]].bitLength, false);  // Data is left aligned
+      output->WriteBits(encodingTable[input[counter]].encoding, encodingTable[input[counter]].bitLength,
+                        false);  // Data is left aligned
    }
 
    // Byte align the output so the unassigned remaining bits don't equate to some actual value
@@ -193,8 +189,8 @@ void HuffmanEncodingTree::EncodeArray(unsigned char *input, size_t sizeInBytes,
    }
 }
 
-unsigned HuffmanEncodingTree::DecodeArray(RakNet::BitStream *input, BitSize_t sizeInBits,
-                                          size_t maxCharsToWrite, unsigned char *output) {
+unsigned HuffmanEncodingTree::DecodeArray(RakNet::BitStream *input, BitSize_t sizeInBits, size_t maxCharsToWrite,
+                                          unsigned char *output) {
    HuffmanEncodingTreeNode *currentNode;
 
    unsigned outputWriteIndex;
@@ -224,8 +220,7 @@ unsigned HuffmanEncodingTree::DecodeArray(RakNet::BitStream *input, BitSize_t si
 }
 
 // Pass an array of encoded bytes to array and a preallocated BitStream to receive the output
-void HuffmanEncodingTree::DecodeArray(unsigned char *input, BitSize_t sizeInBits,
-                                      RakNet::BitStream *output) {
+void HuffmanEncodingTree::DecodeArray(unsigned char *input, BitSize_t sizeInBits, RakNet::BitStream *output) {
    HuffmanEncodingTreeNode *currentNode;
 
    if (sizeInBits <= 0) return;
@@ -244,9 +239,8 @@ void HuffmanEncodingTree::DecodeArray(unsigned char *input, BitSize_t sizeInBits
 
       if (currentNode->left == 0 && currentNode->right == 0)  // Leaf
       {
-         output->WriteBits(
-             &(currentNode->value), sizeof(char) * 8,
-             true);  // Use WriteBits instead of Write(char) because we want to avoid TYPE_CHECKING
+         output->WriteBits(&(currentNode->value), sizeof(char) * 8,
+                           true);  // Use WriteBits instead of Write(char) because we want to avoid TYPE_CHECKING
          currentNode = root;
       }
    }

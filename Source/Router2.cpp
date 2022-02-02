@@ -141,9 +141,8 @@ bool Router2::ConnectInternal(RakNetGUID endpointGuid, bool returnConnectionLost
    if (largestPing < 0) {
       char buff[512];
       if (debugInterface)
-         debugInterface->ShowFailure(
-             FormatStringTS(buff, "Router2: ConnectInternal(%lld) failed at %s:%i\n",
-                            endpointGuid.g, __FILE__, __LINE__));
+         debugInterface->ShowFailure(FormatStringTS(buff, "Router2: ConnectInternal(%lld) failed at %s:%i\n",
+                                                    endpointGuid.g, __FILE__, __LINE__));
 
       // Not connected to anyone
       return false;
@@ -155,9 +154,8 @@ bool Router2::ConnectInternal(RakNetGUID endpointGuid, bool returnConnectionLost
       connectionRequestsMutex.Unlock();
       char buff[512];
       if (debugInterface)
-         debugInterface->ShowFailure(
-             FormatStringTS(buff, "Router2: ConnectInternal(%lld) failed at %s:%i\n",
-                            endpointGuid.g, __FILE__, __LINE__));
+         debugInterface->ShowFailure(FormatStringTS(buff, "Router2: ConnectInternal(%lld) failed at %s:%i\n",
+                                                    endpointGuid.g, __FILE__, __LINE__));
 
       return false;
    }
@@ -172,8 +170,7 @@ bool Router2::ConnectInternal(RakNetGUID endpointGuid, bool returnConnectionLost
    if (guids.Size() == 0) {
       char buff[512];
       if (debugInterface)
-         debugInterface->ShowFailure(
-             FormatStringTS(buff, "Router2 failed at %s:%i\n", _FILE_AND_LINE_));
+         debugInterface->ShowFailure(FormatStringTS(buff, "Router2 failed at %s:%i\n", _FILE_AND_LINE_));
 
       return false;
    }
@@ -195,22 +192,20 @@ bool Router2::ConnectInternal(RakNetGUID endpointGuid, bool returnConnectionLost
          bsOut.Write((MessageID)ID_ROUTER_2_INTERNAL);
          bsOut.Write((unsigned char)ID_ROUTER_2_QUERY_FORWARDING);
          bsOut.Write(endpointGuid);
-         uint32_t pack_id =
-             rakPeerInterface->Send(&bsOut, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, crs.guid, false);
+         uint32_t pack_id = rakPeerInterface->Send(&bsOut, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, crs.guid, false);
 
          if (debugInterface) {
             char buff[512];
             debugInterface->ShowDiagnostic(
-                FormatStringTS(buff, "Router2::ConnectInternal: at %s:%i, pack_id = %d", __FILE__,
-                               __LINE__, pack_id));
+                FormatStringTS(buff, "Router2::ConnectInternal: at %s:%i, pack_id = %d", __FILE__, __LINE__, pack_id));
          }
 
       } else {
          if (debugInterface) {
             char buff[512];
-            debugInterface->ShowDiagnostic(
-                FormatStringTS(buff, "Router2::ConnectInternal: at %s:%i [else ..].: %lld==%lld",
-                               __FILE__, __LINE__, guids[i].g, endpointGuid.g));
+            debugInterface->ShowDiagnostic(FormatStringTS(buff,
+                                                          "Router2::ConnectInternal: at %s:%i [else ..].: %lld==%lld",
+                                                          __FILE__, __LINE__, guids[i].g, endpointGuid.g));
          }
       }
    }
@@ -220,9 +215,8 @@ bool Router2::ConnectInternal(RakNetGUID endpointGuid, bool returnConnectionLost
 
    if (debugInterface) {
       char buff[512];
-      debugInterface->ShowDiagnostic(
-          FormatStringTS(buff, "Broadcasting ID_ROUTER_2_QUERY_FORWARDING to %lld at %s:%i\n",
-                         endpointGuid.g, __FILE__, __LINE__));
+      debugInterface->ShowDiagnostic(FormatStringTS(
+          buff, "Broadcasting ID_ROUTER_2_QUERY_FORWARDING to %lld at %s:%i\n", endpointGuid.g, __FILE__, __LINE__));
    }
 
    return true;
@@ -276,9 +270,8 @@ PluginReceiveResult Router2::OnReceive(Packet *packet) {
                char buff[512];
                char buff2[32];
                packet->systemAddress.ToString(true, buff2);
-               debugInterface->ShowDiagnostic(
-                   FormatStringTS(buff, "Got ID_ROUTER_2_REQUEST_FORWARDING on ip %s from %lld, ",
-                                  buff2, packet->guid.g));
+               debugInterface->ShowDiagnostic(FormatStringTS(
+                   buff, "Got ID_ROUTER_2_REQUEST_FORWARDING on ip %s from %lld, ", buff2, packet->guid.g));
             }
 
             OnRequestForwarding(packet);
@@ -287,9 +280,8 @@ PluginReceiveResult Router2::OnReceive(Packet *packet) {
          case ID_ROUTER_2_INCREASE_TIMEOUT: {
             /// The routed system wants more time to stay alive on no communication, in case the
             /// router drops or crashes
-            rakPeerInterface->SetTimeoutTime(
-                rakPeerInterface->GetTimeoutTime(packet->systemAddress) + 10000,
-                packet->systemAddress);
+            rakPeerInterface->SetTimeoutTime(rakPeerInterface->GetTimeoutTime(packet->systemAddress) + 10000,
+                                             packet->systemAddress);
             return RR_STOP_PROCESSING_AND_DEALLOCATE;
          }
       }
@@ -304,11 +296,11 @@ PluginReceiveResult Router2::OnReceive(Packet *packet) {
                char buff[512];
                char buff2[32];
                sa.ToString(false, buff2);
-               debugInterface->ShowDiagnostic(FormatStringTS(
-                   buff,
-                   "Got ID_ROUTER_2_REPLY_TO_SENDER_PORT %i on address %s, replying with "
-                   "ID_ROUTER_2_MINI_PUNCH_REPLY at %s:%i\n",
-                   sa.GetPort(), buff2, _FILE_AND_LINE_));
+               debugInterface->ShowDiagnostic(
+                   FormatStringTS(buff,
+                                  "Got ID_ROUTER_2_REPLY_TO_SENDER_PORT %i on address %s, replying with "
+                                  "ID_ROUTER_2_MINI_PUNCH_REPLY at %s:%i\n",
+                                  sa.GetPort(), buff2, _FILE_AND_LINE_));
 
                //						packet->systemAddress.ToString(true,buff2);
                //						debugInterface->ShowDiagnostic(FormatStringTS(buff,"Got
@@ -359,8 +351,7 @@ PluginReceiveResult Router2::OnReceive(Packet *packet) {
    } else if (packet->data[0] == ID_CONNECTION_REQUEST_ACCEPTED) {
       unsigned int forwardingIndex;
       forwardedConnectionListMutex.Lock();
-      for (forwardingIndex = 0; forwardingIndex < forwardedConnectionList.Size();
-           forwardingIndex++) {
+      for (forwardingIndex = 0; forwardingIndex < forwardedConnectionList.Size(); forwardingIndex++) {
          if (forwardedConnectionList[forwardingIndex].endpointGuid == packet->guid &&
              forwardedConnectionList[forwardingIndex].weInitiatedForwarding)
             break;
@@ -378,17 +369,15 @@ PluginReceiveResult Router2::OnReceive(Packet *packet) {
 
          if (debugInterface) {
             char buff[512];
-            debugInterface->ShowDiagnostic(
-                FormatStringTS(buff,
-                               "Got ID_CONNECTION_REQUEST_ACCEPTED, "
-                               "sending ID_ROUTER_2_INCREASE_TIMEOUT to the %lld at %s:%i\n",
-                               packet->guid.g, __FILE__, __LINE__));
+            debugInterface->ShowDiagnostic(FormatStringTS(buff,
+                                                          "Got ID_CONNECTION_REQUEST_ACCEPTED, "
+                                                          "sending ID_ROUTER_2_INCREASE_TIMEOUT to the %lld at %s:%i\n",
+                                                          packet->guid.g, __FILE__, __LINE__));
          }
 
          // Also take longer ourselves
-         rakPeerInterface->SetTimeoutTime(
-             rakPeerInterface->GetTimeoutTime(packet->systemAddress) + 10000,
-             packet->systemAddress);
+         rakPeerInterface->SetTimeoutTime(rakPeerInterface->GetTimeoutTime(packet->systemAddress) + 10000,
+                                          packet->systemAddress);
       } else {
          // ~Gwynn: Fix for Receive hanging up problem on Windows XP
          // See
@@ -417,11 +406,9 @@ void Router2::Update(void) {
          unsigned int connectionRequestGuidIndex = 0;
          connectionRequest->connectionRequestSystemsMutex.Lock();
          while (connectionRequestGuidIndex < connectionRequest->connectionRequestSystems.Size()) {
-            if (connectionRequest->connectionRequestSystems[connectionRequestGuidIndex]
-                    .pingToEndpoint < 0) {
+            if (connectionRequest->connectionRequestSystems[connectionRequestGuidIndex].pingToEndpoint < 0) {
                anyRemoved = true;
-               connectionRequest->connectionRequestSystems.RemoveAtIndexFast(
-                   connectionRequestGuidIndex);
+               connectionRequest->connectionRequestSystems.RemoveAtIndexFast(connectionRequestGuidIndex);
             } else {
                connectionRequestGuidIndex++;
             }
@@ -452,8 +439,7 @@ void Router2::Update(void) {
    miniPunchesInProgressMutex.Lock();
    while (i < miniPunchesInProgress.Size()) {
       if (miniPunchesInProgress[i].timeout < curTime) {
-         SendFailureOnCannotForward(miniPunchesInProgress[i].sourceGuid,
-                                    miniPunchesInProgress[i].endpointGuid);
+         SendFailureOnCannotForward(miniPunchesInProgress[i].sourceGuid, miniPunchesInProgress[i].endpointGuid);
          miniPunchesInProgress.RemoveAtIndexFast(i);
       } else if (curTime > miniPunchesInProgress[i].nextAction) {
          miniPunchesInProgress[i].nextAction = curTime + 100;
@@ -475,9 +461,9 @@ void Router2::OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID 
       if (forwardedConnectionList[forwardedConnectionIndex].endpointGuid == rakNetGUID) {
          if (debugInterface) {
             char buff[512];
-            debugInterface->ShowDiagnostic(FormatStringTS(
-                buff, "Closed connection to the %lld, removing forwarding from list at %s:%i\n",
-                rakNetGUID.g, __FILE__, __LINE__));
+            debugInterface->ShowDiagnostic(
+                FormatStringTS(buff, "Closed connection to the %lld, removing forwarding from list at %s:%i\n",
+                               rakNetGUID.g, __FILE__, __LINE__));
          }
 
          // No longer need forwarding
@@ -488,8 +474,7 @@ void Router2::OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID 
          // ID_CONNECTION_LOST. Also remove connection request if it already is in the list, to
          // restart it
          connectionRequestsMutex.Lock();
-         unsigned int pos = GetConnectionRequestIndex(
-             forwardedConnectionList[forwardedConnectionIndex].endpointGuid);
+         unsigned int pos = GetConnectionRequestIndex(forwardedConnectionList[forwardedConnectionIndex].endpointGuid);
          if ((unsigned int)-1 != pos) {
             RakNet::OP_DELETE(connectionRequests[pos], __FILE__, __LINE__);
             connectionRequests.RemoveAtIndexFast(pos);
@@ -502,9 +487,8 @@ void Router2::OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID 
 
          if (debugInterface) {
             char buff[512];
-            debugInterface->ShowDiagnostic(
-                FormatStringTS(buff, "Closed connection %lld, restarting forwarding at %s:%i\n",
-                               rakNetGUID.g, __FILE__, __LINE__));
+            debugInterface->ShowDiagnostic(FormatStringTS(
+                buff, "Closed connection %lld, restarting forwarding at %s:%i\n", rakNetGUID.g, __FILE__, __LINE__));
          }
 
          // This should not be removed - the connection is still forwarded, but perhaps through
@@ -528,9 +512,9 @@ void Router2::OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID 
          {
             if (debugInterface) {
                char buff[512];
-               debugInterface->ShowDiagnostic(FormatStringTS(
-                   buff, "Aborted connection to the %lld, aborted forwarding at %s:%i\n",
-                   rakNetGUID.g, __FILE__, __LINE__));
+               debugInterface->ShowDiagnostic(
+                   FormatStringTS(buff, "Aborted connection to the %lld, aborted forwarding at %s:%i\n", rakNetGUID.g,
+                                  __FILE__, __LINE__));
             }
 
             RemoveConnectionRequest(connectionRequestIndex);
@@ -540,10 +524,9 @@ void Router2::OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID 
          {
             if (debugInterface) {
                char buff[512];
-               debugInterface->ShowDiagnostic(FormatStringTS(
-                   buff,
-                   "Aborted connection attempt to %lld, restarting forwarding to %lld at %s:%i\n",
-                   rakNetGUID.g, cr->endpointGuid.g, __FILE__, __LINE__));
+               debugInterface->ShowDiagnostic(
+                   FormatStringTS(buff, "Aborted connection attempt to %lld, restarting forwarding to %lld at %s:%i\n",
+                                  rakNetGUID.g, cr->endpointGuid.g, __FILE__, __LINE__));
             }
             //                 if(volatile bool is_my_fix_a_truth = true) { // A system in the list
             //                 of potential systems to try routing to dropped. There is no need to
@@ -574,11 +557,9 @@ void Router2::OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID 
    unsigned int i = 0;
    miniPunchesInProgressMutex.Lock();
    while (i < miniPunchesInProgress.Size()) {
-      if (miniPunchesInProgress[i].sourceGuid == rakNetGUID ||
-          miniPunchesInProgress[i].endpointGuid == rakNetGUID) {
+      if (miniPunchesInProgress[i].sourceGuid == rakNetGUID || miniPunchesInProgress[i].endpointGuid == rakNetGUID) {
          if (miniPunchesInProgress[i].sourceGuid != rakNetGUID) {
-            SendFailureOnCannotForward(miniPunchesInProgress[i].sourceGuid,
-                                       miniPunchesInProgress[i].endpointGuid);
+            SendFailureOnCannotForward(miniPunchesInProgress[i].sourceGuid, miniPunchesInProgress[i].endpointGuid);
          }
          miniPunchesInProgress.RemoveAtIndexFast(i);
       } else
@@ -587,22 +568,21 @@ void Router2::OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID 
    miniPunchesInProgressMutex.Unlock();
 }
 
-void Router2::OnFailedConnectionAttempt(
-    Packet *packet, PI2_FailedConnectionAttemptReason failedConnectionAttemptReason) {
+void Router2::OnFailedConnectionAttempt(Packet *packet,
+                                        PI2_FailedConnectionAttemptReason failedConnectionAttemptReason) {
    (void)failedConnectionAttemptReason;
    (void)packet;
 
    unsigned int forwardedConnectionIndex = 0;
    forwardedConnectionListMutex.Lock();
    while (forwardedConnectionIndex < forwardedConnectionList.Size()) {
-      if (forwardedConnectionList[forwardedConnectionIndex].intermediaryAddress ==
-          packet->systemAddress) {
+      if (forwardedConnectionList[forwardedConnectionIndex].intermediaryAddress == packet->systemAddress) {
          if (debugInterface) {
             char buff[512];
-            debugInterface->ShowDiagnostic(FormatStringTS(
-                buff, "Failed connection attempt to forwarded system (%lld : %s) at %s:%i\n",
-                forwardedConnectionList[forwardedConnectionIndex].endpointGuid.g,
-                packet->systemAddress.ToString(true), __FILE__, __LINE__));
+            debugInterface->ShowDiagnostic(
+                FormatStringTS(buff, "Failed connection attempt to forwarded system (%lld : %s) at %s:%i\n",
+                               forwardedConnectionList[forwardedConnectionIndex].endpointGuid.g,
+                               packet->systemAddress.ToString(true), __FILE__, __LINE__));
          }
 
          packet->guid = forwardedConnectionList[forwardedConnectionIndex].endpointGuid;
@@ -626,8 +606,7 @@ bool Router2::UpdateForwarding(ConnnectRequest *connectionRequest) {
 
       //	printf("Router2 failed at %s:%i\n", __FILE__, __LINE__);
       if (connectionRequest->returnConnectionLostOnFailure) {
-         ReturnToUser(ID_CONNECTION_LOST, connectionRequest->endpointGuid,
-                      UNASSIGNED_SYSTEM_ADDRESS,
+         ReturnToUser(ID_CONNECTION_LOST, connectionRequest->endpointGuid, UNASSIGNED_SYSTEM_ADDRESS,
                       true);  // This is a connection which was previously established. Rerouting is
                               // not possible.
                               //             bool sendDisconnectionNotification = false;
@@ -636,21 +615,20 @@ bool Router2::UpdateForwarding(ConnnectRequest *connectionRequest) {
          //             rakPeerInterface->CloseConnection(%lld)" ,
          //             connectionRequest->endpointGuid.g);
       } else
-         ReturnToUser(ID_ROUTER_2_FORWARDING_NO_PATH, connectionRequest->endpointGuid,
-                      UNASSIGNED_SYSTEM_ADDRESS, false);
+         ReturnToUser(ID_ROUTER_2_FORWARDING_NO_PATH, connectionRequest->endpointGuid, UNASSIGNED_SYSTEM_ADDRESS,
+                      false);
 
       if (debugInterface) {
          char buff[512];
-         debugInterface->ShowDiagnostic(FormatStringTS(
-             buff, "Forwarding failed, no remaining systems at %s:%i\n", _FILE_AND_LINE_));
+         debugInterface->ShowDiagnostic(
+             FormatStringTS(buff, "Forwarding failed, no remaining systems at %s:%i\n", _FILE_AND_LINE_));
       }
 
       forwardedConnectionListMutex.Lock();
 
-      for (unsigned int forwardedConnectionIndex = 0;
-           forwardedConnectionIndex < forwardedConnectionList.Size(); forwardedConnectionIndex++) {
-         if (forwardedConnectionList[forwardedConnectionIndex].endpointGuid ==
-                 connectionRequest->endpointGuid &&
+      for (unsigned int forwardedConnectionIndex = 0; forwardedConnectionIndex < forwardedConnectionList.Size();
+           forwardedConnectionIndex++) {
+         if (forwardedConnectionList[forwardedConnectionIndex].endpointGuid == connectionRequest->endpointGuid &&
              forwardedConnectionList[forwardedConnectionIndex].weInitiatedForwarding) {
             forwardedConnectionList.RemoveAtIndexFast(forwardedConnectionIndex);
             break;
@@ -690,11 +668,9 @@ void Router2::RemoveConnectionRequest(unsigned int connectionRequestIndex) {
 
 int ConnectionRequestSystemComp(const Router2::ConnectionRequestSystem &key,
                                 const Router2::ConnectionRequestSystem &data) {
-   if (key.pingToEndpoint * (key.usedForwardingEntries + 1) <
-       data.pingToEndpoint * (data.usedForwardingEntries + 1))
+   if (key.pingToEndpoint * (key.usedForwardingEntries + 1) < data.pingToEndpoint * (data.usedForwardingEntries + 1))
       return -1;
-   if (key.pingToEndpoint * (key.usedForwardingEntries + 1) ==
-       data.pingToEndpoint * (data.usedForwardingEntries + 1))
+   if (key.pingToEndpoint * (key.usedForwardingEntries + 1) == data.pingToEndpoint * (data.usedForwardingEntries + 1))
       return 1;
    if (key.guid < data.guid) return -1;
    if (key.guid > data.guid) return -1;
@@ -705,30 +681,24 @@ void Router2::RequestForwarding(ConnnectRequest *connectionRequest) {
    RakAssert(connectionRequest->requestState == R2RS_REQUEST_STATE_QUERY_FORWARDING);
    connectionRequest->requestState = REQUEST_STATE_REQUEST_FORWARDING;
 
-   if (connectionRequest->GetGuidIndex(connectionRequest->lastRequestedForwardingSystem) !=
-       (unsigned int)-1) {
+   if (connectionRequest->GetGuidIndex(connectionRequest->lastRequestedForwardingSystem) != (unsigned int)-1) {
       char buff[512];
       if (debugInterface)
-         debugInterface->ShowFailure(
-             FormatStringTS(buff, "Router2 failed at %s:%i\n", _FILE_AND_LINE_));
+         debugInterface->ShowFailure(FormatStringTS(buff, "Router2 failed at %s:%i\n", _FILE_AND_LINE_));
       return;
    }
 
    // Prioritize systems to request forwarding
-   DataStructures::OrderedList<ConnectionRequestSystem, ConnectionRequestSystem,
-                               ConnectionRequestSystemComp>
+   DataStructures::OrderedList<ConnectionRequestSystem, ConnectionRequestSystem, ConnectionRequestSystemComp>
        commandList;
    unsigned int connectionRequestGuidIndex;
    connectionRequest->connectionRequestSystemsMutex.Lock();
-   for (connectionRequestGuidIndex = 0;
-        connectionRequestGuidIndex < connectionRequest->connectionRequestSystems.Size();
+   for (connectionRequestGuidIndex = 0; connectionRequestGuidIndex < connectionRequest->connectionRequestSystems.Size();
         connectionRequestGuidIndex++) {
-      RakAssert(
-          connectionRequest->connectionRequestSystems[connectionRequestGuidIndex].pingToEndpoint >=
-          0);
+      RakAssert(connectionRequest->connectionRequestSystems[connectionRequestGuidIndex].pingToEndpoint >= 0);
       commandList.Insert(connectionRequest->connectionRequestSystems[connectionRequestGuidIndex],
-                         connectionRequest->connectionRequestSystems[connectionRequestGuidIndex],
-                         true, _FILE_AND_LINE_);
+                         connectionRequest->connectionRequestSystems[connectionRequestGuidIndex], true,
+                         _FILE_AND_LINE_);
    }
    connectionRequest->connectionRequestSystemsMutex.Unlock();
 
@@ -743,13 +713,12 @@ void Router2::RequestForwarding(ConnnectRequest *connectionRequest) {
 
    if (debugInterface) {
       char buff[512];
-      debugInterface->ShowDiagnostic(
-          FormatStringTS(buff,
-                         "Sending ID_ROUTER_2_REQUEST_FORWARDING "
-                         "(connectionRequest->lastRequestedForwardingSystem = %lld, "
-                         "connectionRequest->endpointGuid = %lld) at %s:%i\n",
-                         connectionRequest->lastRequestedForwardingSystem.g,
-                         connectionRequest->endpointGuid.g, __FILE__, __LINE__));
+      debugInterface->ShowDiagnostic(FormatStringTS(buff,
+                                                    "Sending ID_ROUTER_2_REQUEST_FORWARDING "
+                                                    "(connectionRequest->lastRequestedForwardingSystem = %lld, "
+                                                    "connectionRequest->endpointGuid = %lld) at %s:%i\n",
+                                                    connectionRequest->lastRequestedForwardingSystem.g,
+                                                    connectionRequest->endpointGuid.g, __FILE__, __LINE__));
    }
 }
 
@@ -768,9 +737,8 @@ int Router2::ReturnFailureOnCannotForward(RakNetGUID sourceGuid, RakNetGUID endp
    if (udpForwarder == 0 || udpForwarder->GetUsedForwardEntries() / 2 > maximumForwardingRequests) {
       char buff[512];
       if (debugInterface)
-         debugInterface->ShowFailure(
-             FormatStringTS(buff, "Router2 failed (%lld -> %lld) at %s:%i\n", sourceGuid.g,
-                            endpointGuid.g, __FILE__, __LINE__));
+         debugInterface->ShowFailure(FormatStringTS(buff, "Router2 failed (%lld -> %lld) at %s:%i\n", sourceGuid.g,
+                                                    endpointGuid.g, __FILE__, __LINE__));
       SendFailureOnCannotForward(sourceGuid, endpointGuid);
       return -1;
    }
@@ -787,8 +755,7 @@ int Router2::ReturnFailureOnCannotForward(RakNetGUID sourceGuid, RakNetGUID endp
 
          char buff[512];
          if (debugInterface)
-            debugInterface->ShowFailure(
-                FormatStringTS(buff, "Router2 failed at %s:%i\n", __FILE__, __LINE__));
+            debugInterface->ShowFailure(FormatStringTS(buff, "Router2 failed at %s:%i\n", __FILE__, __LINE__));
          SendFailureOnCannotForward(sourceGuid, endpointGuid);
          return -1;
       }
@@ -800,9 +767,8 @@ int Router2::ReturnFailureOnCannotForward(RakNetGUID sourceGuid, RakNetGUID endp
    if (pingToEndpoint == -1) {
       char buff[512];
       if (debugInterface)
-         debugInterface->ShowFailure(
-             FormatStringTS(buff, "Router2 failed (%lld -> %lld)  at %s:%i\n", sourceGuid.g,
-                            endpointGuid.g, __FILE__, __LINE__));
+         debugInterface->ShowFailure(FormatStringTS(buff, "Router2 failed (%lld -> %lld)  at %s:%i\n", sourceGuid.g,
+                                                    endpointGuid.g, __FILE__, __LINE__));
 
       SendFailureOnCannotForward(sourceGuid, endpointGuid);
       return -1;
@@ -821,8 +787,8 @@ void Router2::OnQueryForwarding(Packet *packet) {
    if (pingToEndpoint == -1) {
       char buff[512];
       if (debugInterface)
-         debugInterface->ShowFailure(FormatStringTS(buff, "Router2 failed (%lld) at %s:%i\n",
-                                                    packet->guid.g, __FILE__, __LINE__));
+         debugInterface->ShowFailure(
+             FormatStringTS(buff, "Router2 failed (%lld) at %s:%i\n", packet->guid.g, __FILE__, __LINE__));
       return;
    }
 
@@ -839,9 +805,8 @@ void Router2::OnQueryForwarding(Packet *packet) {
 
    if (debugInterface) {
       char buff[512];
-      debugInterface->ShowDiagnostic(
-          FormatStringTS(buff, "Sending ID_ROUTER_2_REPLY_FORWARDING to the %lld at %s:%i\n",
-                         packet->guid.g, __FILE__, __LINE__));
+      debugInterface->ShowDiagnostic(FormatStringTS(buff, "Sending ID_ROUTER_2_REPLY_FORWARDING to the %lld at %s:%i\n",
+                                                    packet->guid.g, __FILE__, __LINE__));
    }
 }
 
@@ -860,21 +825,20 @@ void Router2::OnQueryForwardingReply(Packet *packet) {
       connectionRequestsMutex.Unlock();
       char buff[512];
       if (debugInterface)
-         debugInterface->ShowFailure(FormatStringTS(buff, "Router2 failed (%lld) at %s:%i\n",
-                                                    endpointGuid.g, __FILE__, __LINE__));
+         debugInterface->ShowFailure(
+             FormatStringTS(buff, "Router2 failed (%lld) at %s:%i\n", endpointGuid.g, __FILE__, __LINE__));
       return;
    }
 
    connectionRequests[connectionRequestIndex]->connectionRequestSystemsMutex.Lock();
-   unsigned int connectionRequestGuidIndex =
-       connectionRequests[connectionRequestIndex]->GetGuidIndex(packet->guid);
+   unsigned int connectionRequestGuidIndex = connectionRequests[connectionRequestIndex]->GetGuidIndex(packet->guid);
    if (connectionRequestGuidIndex == (unsigned int)-1) {
       connectionRequests[connectionRequestIndex]->connectionRequestSystemsMutex.Unlock();
       connectionRequestsMutex.Unlock();
       char buff[512];
       if (debugInterface)
-         debugInterface->ShowFailure(FormatStringTS(buff, "Router2 failed (%lld) at %s:%i\n",
-                                                    endpointGuid.g, __FILE__, __LINE__));
+         debugInterface->ShowFailure(
+             FormatStringTS(buff, "Router2 failed (%lld) at %s:%i\n", endpointGuid.g, __FILE__, __LINE__));
       return;
    }
 
@@ -882,10 +846,9 @@ void Router2::OnQueryForwardingReply(Packet *packet) {
       char buff[512];
       char buff2[512];
       packet->systemAddress.ToString(true, buff2);
-      debugInterface->ShowDiagnostic(FormatStringTS(
-          buff,
-          "Got ID_ROUTER_2_REPLY_FORWARDING on address %s(%lld -> %lld) canForward=%i at %s:%i\n",
-          buff2, packet->guid.g, endpointGuid.g, canForward, __FILE__, __LINE__));
+      debugInterface->ShowDiagnostic(
+          FormatStringTS(buff, "Got ID_ROUTER_2_REPLY_FORWARDING on address %s(%lld -> %lld) canForward=%i at %s:%i\n",
+                         buff2, packet->guid.g, endpointGuid.g, canForward, __FILE__, __LINE__));
    }
 
    if (canForward) {
@@ -896,12 +859,10 @@ void Router2::OnQueryForwardingReply(Packet *packet) {
       connectionRequests[connectionRequestIndex]
           ->connectionRequestSystems[connectionRequestGuidIndex]
           .usedForwardingEntries = usedEntries;
-      connectionRequests[connectionRequestIndex]
-          ->connectionRequestSystems[connectionRequestGuidIndex]
-          .pingToEndpoint = rakPeerInterface->GetAveragePing(packet->guid) + pingToEndpoint;
+      connectionRequests[connectionRequestIndex]->connectionRequestSystems[connectionRequestGuidIndex].pingToEndpoint =
+          rakPeerInterface->GetAveragePing(packet->guid) + pingToEndpoint;
    } else {
-      connectionRequests[connectionRequestIndex]->connectionRequestSystems.RemoveAtIndex(
-          connectionRequestGuidIndex);
+      connectionRequests[connectionRequestIndex]->connectionRequestSystems.RemoveAtIndex(connectionRequestGuidIndex);
    }
    connectionRequests[connectionRequestIndex]->connectionRequestSystemsMutex.Unlock();
 
@@ -911,8 +872,8 @@ void Router2::OnQueryForwardingReply(Packet *packet) {
    connectionRequestsMutex.Unlock();
 }
 
-void Router2::SendForwardingSuccess(MessageID messageId, RakNetGUID sourceGuid,
-                                    RakNetGUID endpointGuid, unsigned short sourceToDstPort) {
+void Router2::SendForwardingSuccess(MessageID messageId, RakNetGUID sourceGuid, RakNetGUID endpointGuid,
+                                    unsigned short sourceToDstPort) {
    RakNet::BitStream bsOut;
    bsOut.Write(messageId);
    bsOut.Write(endpointGuid);
@@ -922,16 +883,15 @@ void Router2::SendForwardingSuccess(MessageID messageId, RakNetGUID sourceGuid,
    if (debugInterface) {
       char buff[512];
       if (messageId == ID_ROUTER_2_FORWARDING_ESTABLISHED)
-         debugInterface->ShowDiagnostic(FormatStringTS(
-             buff, "Sending ID_ROUTER_2_FORWARDING_ESTABLISHED at %s:%i\n", _FILE_AND_LINE_));
+         debugInterface->ShowDiagnostic(
+             FormatStringTS(buff, "Sending ID_ROUTER_2_FORWARDING_ESTABLISHED at %s:%i\n", _FILE_AND_LINE_));
       else
          debugInterface->ShowDiagnostic(
              FormatStringTS(buff, "Sending ID_ROUTER_2_REROUTED at %s:%i\n", _FILE_AND_LINE_));
    }
 }
 
-void Router2::SendOOBFromRakNetPort(OutOfBandIdentifiers oob, BitStream *extraData,
-                                    SystemAddress sa) {
+void Router2::SendOOBFromRakNetPort(OutOfBandIdentifiers oob, BitStream *extraData, SystemAddress sa) {
    RakNet::BitStream oobBs;
    oobBs.Write((unsigned char)oob);
    if (extraData) {
@@ -940,12 +900,11 @@ void Router2::SendOOBFromRakNetPort(OutOfBandIdentifiers oob, BitStream *extraDa
    }
    char ipAddressString[32];
    sa.ToString(false, ipAddressString);
-   rakPeerInterface->SendOutOfBand((const char *)ipAddressString, sa.GetPort(),
-                                   (const char *)oobBs.GetData(), oobBs.GetNumberOfBytesUsed());
+   rakPeerInterface->SendOutOfBand((const char *)ipAddressString, sa.GetPort(), (const char *)oobBs.GetData(),
+                                   oobBs.GetNumberOfBytesUsed());
 }
 
-void Router2::SendOOBFromSpecifiedSocket(OutOfBandIdentifiers oob, SystemAddress sa,
-                                         __UDPSOCKET__ socket) {
+void Router2::SendOOBFromSpecifiedSocket(OutOfBandIdentifiers oob, SystemAddress sa, __UDPSOCKET__ socket) {
    RakNet::BitStream bs;
    rakPeerInterface->WriteOutOfBandHeader(&bs);
    bs.Write((unsigned char)oob);
@@ -953,12 +912,12 @@ void Router2::SendOOBFromSpecifiedSocket(OutOfBandIdentifiers oob, SystemAddress
    // __FILE__, __LINE__  );
 
    if (sa.address.addr4.sin_family == AF_INET) {
-      sendto__(socket, (const char *)bs.GetData(), bs.GetNumberOfBytesUsed(), 0,
-               (const sockaddr *)&sa.address.addr4, sizeof(sockaddr_in));
+      sendto__(socket, (const char *)bs.GetData(), bs.GetNumberOfBytesUsed(), 0, (const sockaddr *)&sa.address.addr4,
+               sizeof(sockaddr_in));
    } else {
 #if RAKNET_SUPPORT_IPV6 == 1
-      sendto__(socket, (const char *)bs.GetData(), bs.GetNumberOfBytesUsed(), 0,
-               (const sockaddr *)&sa.address.addr6, sizeof(sockaddr_in6));
+      sendto__(socket, (const char *)bs.GetData(), bs.GetNumberOfBytesUsed(), 0, (const sockaddr *)&sa.address.addr6,
+               sizeof(sockaddr_in6));
 #endif
    }
 }
@@ -967,13 +926,11 @@ void Router2::SendOOBMessages(Router2::MiniPunchRequest *mpr) {
    // Mini NAT punch
    // Send from srcToDestPort to packet->systemAddress (source). If the message arrives, the remote
    // system should reply.
-   SendOOBFromSpecifiedSocket(ID_ROUTER_2_REPLY_TO_SENDER_PORT, mpr->sourceAddress,
-                              mpr->forwardingSocket);
+   SendOOBFromSpecifiedSocket(ID_ROUTER_2_REPLY_TO_SENDER_PORT, mpr->sourceAddress, mpr->forwardingSocket);
 
    // Send from destToSourcePort to endpointSystemAddress (destination). If the message arrives, the
    // remote system should reply.
-   SendOOBFromSpecifiedSocket(ID_ROUTER_2_REPLY_TO_SENDER_PORT, mpr->endpointAddress,
-                              mpr->forwardingSocket);
+   SendOOBFromSpecifiedSocket(ID_ROUTER_2_REPLY_TO_SENDER_PORT, mpr->endpointAddress, mpr->forwardingSocket);
 
    if (debugInterface) {
       char buff[512];
@@ -982,13 +939,11 @@ void Router2::SendOOBMessages(Router2::MiniPunchRequest *mpr) {
 
       mpr->sourceAddress.ToString(true, buff2);
 
-      debugInterface->ShowDiagnostic(
-          FormatStringTS(buff, "call SendOOBFromSpecifiedSocket(...,%s,...)", buff2));
+      debugInterface->ShowDiagnostic(FormatStringTS(buff, "call SendOOBFromSpecifiedSocket(...,%s,...)", buff2));
 
       mpr->endpointAddress.ToString(true, buff2);
 
-      debugInterface->ShowDiagnostic(
-          FormatStringTS(buff, "call SendOOBFromSpecifiedSocket(...,%s,...)", buff2));
+      debugInterface->ShowDiagnostic(FormatStringTS(buff, "call SendOOBFromSpecifiedSocket(...,%s,...)", buff2));
    }
 
    // Tell source to send to forwardingPort
@@ -1014,31 +969,29 @@ void Router2::OnRequestForwarding(Packet *packet) {
    if (pingToEndpoint == -1) {
       char buff[512];
       if (debugInterface)
-         debugInterface->ShowFailure(FormatStringTS(
-             buff, "Router2 failed (packet->guid =%lld, endpointGuid = %lld) at %s:%i\n",
-             packet->guid.g, endpointGuid.g, __FILE__, __LINE__));
+         debugInterface->ShowFailure(
+             FormatStringTS(buff, "Router2 failed (packet->guid =%lld, endpointGuid = %lld) at %s:%i\n", packet->guid.g,
+                            endpointGuid.g, __FILE__, __LINE__));
       return;
    }
 
    unsigned short forwardingPort = 0;
    __UDPSOCKET__ forwardingSocket = INVALID_SOCKET;
    SystemAddress endpointSystemAddress = rakPeerInterface->GetSystemAddressFromGuid(endpointGuid);
-   UDPForwarderResult result =
-       udpForwarder->StartForwarding(packet->systemAddress, endpointSystemAddress, 30000, 0,
-                                     socketFamily, &forwardingPort, &forwardingSocket);
+   UDPForwarderResult result = udpForwarder->StartForwarding(packet->systemAddress, endpointSystemAddress, 30000, 0,
+                                                             socketFamily, &forwardingPort, &forwardingSocket);
 
    if (result == UDPFORWARDER_FORWARDING_ALREADY_EXISTS) {
       if (debugInterface) {
          char buff[512];
-         debugInterface->ShowDiagnostic(FormatStringTS(
-             buff,
-             "Got ID_ROUTER_2_REQUEST_FORWARDING, result=UDPFORWARDER_FORWARDING_ALREADY_EXISTS "
-             "(packet->guid =%lld, endpointGuid = %lld) at %s:%i\n",
-             packet->guid.g, endpointGuid.g, __FILE__, __LINE__));
+         debugInterface->ShowDiagnostic(
+             FormatStringTS(buff,
+                            "Got ID_ROUTER_2_REQUEST_FORWARDING, result=UDPFORWARDER_FORWARDING_ALREADY_EXISTS "
+                            "(packet->guid =%lld, endpointGuid = %lld) at %s:%i\n",
+                            packet->guid.g, endpointGuid.g, __FILE__, __LINE__));
       }
 
-      SendForwardingSuccess(ID_ROUTER_2_FORWARDING_ESTABLISHED, packet->guid, endpointGuid,
-                            forwardingPort);
+      SendForwardingSuccess(ID_ROUTER_2_FORWARDING_ESTABLISHED, packet->guid, endpointGuid, forwardingPort);
    } else if (result == UDPFORWARDER_NO_SOCKETS) {
       char buff[512];
       char buff2[64];
@@ -1046,11 +999,11 @@ void Router2::OnRequestForwarding(Packet *packet) {
       packet->systemAddress.ToString(true, buff2);
       endpointSystemAddress.ToString(true, buff3);
       if (debugInterface)
-         debugInterface->ShowFailure(FormatStringTS(
-             buff,
-             "Router2 failed at %s:%i with UDPFORWARDER_NO_SOCKETS, packet->systemAddress=%s, "
-             "endpointSystemAddress=%s, forwardingPort=%i, forwardingSocket=%i\n",
-             __FILE__, __LINE__, buff2, buff3, forwardingPort, forwardingSocket));
+         debugInterface->ShowFailure(
+             FormatStringTS(buff,
+                            "Router2 failed at %s:%i with UDPFORWARDER_NO_SOCKETS, packet->systemAddress=%s, "
+                            "endpointSystemAddress=%s, forwardingPort=%i, forwardingSocket=%i\n",
+                            __FILE__, __LINE__, buff2, buff3, forwardingPort, forwardingSocket));
       SendFailureOnCannotForward(packet->guid, endpointGuid);
    } else if (result == UDPFORWARDER_INVALID_PARAMETERS) {
       char buff[512];
@@ -1073,11 +1026,11 @@ void Router2::OnRequestForwarding(Packet *packet) {
       packet->systemAddress.ToString(true, buff2);
       endpointSystemAddress.ToString(true, buff3);
       if (debugInterface)
-         debugInterface->ShowFailure(FormatStringTS(
-             buff,
-             "Router2 failed at %s:%i with UDPFORWARDER_BIND_FAILED, packet->systemAddress=%s, "
-             "endpointSystemAddress=%s, forwardingPort=%i, forwardingSocket=%i\n",
-             __FILE__, __LINE__, buff2, buff3, forwardingPort, forwardingSocket));
+         debugInterface->ShowFailure(
+             FormatStringTS(buff,
+                            "Router2 failed at %s:%i with UDPFORWARDER_BIND_FAILED, packet->systemAddress=%s, "
+                            "endpointSystemAddress=%s, forwardingPort=%i, forwardingSocket=%i\n",
+                            __FILE__, __LINE__, buff2, buff3, forwardingPort, forwardingSocket));
       SendFailureOnCannotForward(packet->guid, endpointGuid);
    } else {
       if (debugInterface) {
@@ -1086,12 +1039,11 @@ void Router2::OnRequestForwarding(Packet *packet) {
          endpointSystemAddress.ToString(true, buff2);
          packet->systemAddress.ToString(true, buff3);
          char buff[512];
-         debugInterface->ShowDiagnostic(
-             FormatStringTS(buff,
-                            "Got ID_ROUTER_2_REQUEST_FORWARDING.\n"
-                            "endpointAddress=%s\nsourceAddress=%s\nforwardingPort=%i\n "
-                            "calling SendOOBMessages at %s:%i\n",
-                            buff2, buff3, forwardingPort, _FILE_AND_LINE_));
+         debugInterface->ShowDiagnostic(FormatStringTS(buff,
+                                                       "Got ID_ROUTER_2_REQUEST_FORWARDING.\n"
+                                                       "endpointAddress=%s\nsourceAddress=%s\nforwardingPort=%i\n "
+                                                       "calling SendOOBMessages at %s:%i\n",
+                                                       buff2, buff3, forwardingPort, _FILE_AND_LINE_));
       }
 
       // Store the punch request
@@ -1134,29 +1086,26 @@ void Router2::OnMiniPunchReplyBounce(Packet *packet) {
    while (i < miniPunchesInProgress.Size()) {
       if (miniPunchesInProgress[i].sourceGuid == packet->guid ||
           miniPunchesInProgress[i].endpointGuid == packet->guid) {
-         if (miniPunchesInProgress[i].sourceGuid == packet->guid)
-            miniPunchesInProgress[i].gotReplyFromSource = true;
+         if (miniPunchesInProgress[i].sourceGuid == packet->guid) miniPunchesInProgress[i].gotReplyFromSource = true;
          if (miniPunchesInProgress[i].endpointGuid == packet->guid)
             miniPunchesInProgress[i].gotReplyFromEndpoint = true;
 
          if (debugInterface) {
             char buff[512];
-            debugInterface->ShowDiagnostic(FormatStringTS(
-                buff,
-                "Processing ID_ROUTER_2_MINI_PUNCH_REPLY_BOUNCE, gotReplyFromSource=%i "
-                "gotReplyFromEndpoint=%i at %s:%i\n",
-                miniPunchesInProgress[i].gotReplyFromSource,
-                miniPunchesInProgress[i].gotReplyFromEndpoint, __FILE__, __LINE__));
+            debugInterface->ShowDiagnostic(
+                FormatStringTS(buff,
+                               "Processing ID_ROUTER_2_MINI_PUNCH_REPLY_BOUNCE, gotReplyFromSource=%i "
+                               "gotReplyFromEndpoint=%i at %s:%i\n",
+                               miniPunchesInProgress[i].gotReplyFromSource,
+                               miniPunchesInProgress[i].gotReplyFromEndpoint, __FILE__, __LINE__));
          }
 
          if (miniPunchesInProgress[i].gotReplyFromEndpoint == true &&
              miniPunchesInProgress[i].gotReplyFromSource == true) {
             SendForwardingSuccess(ID_ROUTER_2_REROUTED, miniPunchesInProgress[i].endpointGuid,
-                                  miniPunchesInProgress[i].sourceGuid,
-                                  miniPunchesInProgress[i].forwardingPort);
-            SendForwardingSuccess(
-                ID_ROUTER_2_FORWARDING_ESTABLISHED, miniPunchesInProgress[i].sourceGuid,
-                miniPunchesInProgress[i].endpointGuid, miniPunchesInProgress[i].forwardingPort);
+                                  miniPunchesInProgress[i].sourceGuid, miniPunchesInProgress[i].forwardingPort);
+            SendForwardingSuccess(ID_ROUTER_2_FORWARDING_ESTABLISHED, miniPunchesInProgress[i].sourceGuid,
+                                  miniPunchesInProgress[i].endpointGuid, miniPunchesInProgress[i].forwardingPort);
             miniPunchesInProgress.RemoveAtIndexFast(i);
          } else {
             i++;
@@ -1182,9 +1131,8 @@ void Router2::OnMiniPunchReply(Packet *packet) {
 
       rakPeerInterface->GetSystemAddressFromGuid(routerGuid).ToString(true, buff2);
 
-      debugInterface->ShowDiagnostic(
-          FormatStringTS(buff, "Sending ID_ROUTER_2_MINI_PUNCH_REPLY_BOUNCE (%s) at %s:%i\n", buff2,
-                         __FILE__, __LINE__));
+      debugInterface->ShowDiagnostic(FormatStringTS(buff, "Sending ID_ROUTER_2_MINI_PUNCH_REPLY_BOUNCE (%s) at %s:%i\n",
+                                                    buff2, __FILE__, __LINE__));
    }
 }
 
@@ -1219,11 +1167,11 @@ void Router2::OnRerouted(Packet *packet) {
 
       if (debugInterface) {
          char buff[512];
-         debugInterface->ShowDiagnostic(FormatStringTS(
-             buff,
-             "FIX: Got ID_ROUTER_2_REROUTE, returning ID_ROUTER_2_REROUTED,"
-             " Calling RakPeer::ChangeSystemAddress(%lld, %s) at %s:%i\n",
-             endpointGuid.g, intermediaryAddress.ToString(true), __FILE__, __LINE__));
+         debugInterface->ShowDiagnostic(FormatStringTS(buff,
+                                                       "FIX: Got ID_ROUTER_2_REROUTE, returning ID_ROUTER_2_REROUTED,"
+                                                       " Calling RakPeer::ChangeSystemAddress(%lld, %s) at %s:%i\n",
+                                                       endpointGuid.g, intermediaryAddress.ToString(true), __FILE__,
+                                                       __LINE__));
       }
    } else {
       ForwardedConnection fc;
@@ -1279,11 +1227,11 @@ bool Router2::OnForwardingSuccess(Packet *packet) {
 
       if (debugInterface) {
          char buff[512];
-         debugInterface->ShowDiagnostic(FormatStringTS(
-             buff,
-             "Got ID_ROUTER_2_FORWARDING_ESTABLISHED, returning ID_ROUTER_2_REROUTED, "
-             "Calling RakPeer::ChangeSystemAddress at %s:%i\n",
-             _FILE_AND_LINE_));
+         debugInterface->ShowDiagnostic(
+             FormatStringTS(buff,
+                            "Got ID_ROUTER_2_FORWARDING_ESTABLISHED, returning ID_ROUTER_2_REROUTED, "
+                            "Calling RakPeer::ChangeSystemAddress at %s:%i\n",
+                            _FILE_AND_LINE_));
       }
 
       packet->data[0] = ID_ROUTER_2_REROUTED;
@@ -1297,8 +1245,7 @@ bool Router2::OnForwardingSuccess(Packet *packet) {
       ForwardedConnection fc;
       connectionRequestsMutex.Lock();
       unsigned int connectionRequestIndex = GetConnectionRequestIndex(endpointGuid);
-      fc.returnConnectionLostOnFailure =
-          connectionRequests[connectionRequestIndex]->returnConnectionLostOnFailure;
+      fc.returnConnectionLostOnFailure = connectionRequests[connectionRequestIndex]->returnConnectionLostOnFailure;
       connectionRequests.RemoveAtIndexFast(connectionRequestIndex);
       connectionRequestsMutex.Unlock();
       fc.endpointGuid = endpointGuid;
@@ -1315,8 +1262,7 @@ bool Router2::OnForwardingSuccess(Packet *packet) {
       if (debugInterface) {
          char buff[512];
          debugInterface->ShowDiagnostic(FormatStringTS(
-             buff, "Got and returning to user ID_ROUTER_2_FORWARDING_ESTABLISHED at %s:%i\n",
-             _FILE_AND_LINE_));
+             buff, "Got and returning to user ID_ROUTER_2_FORWARDING_ESTABLISHED at %s:%i\n", _FILE_AND_LINE_));
       }
    }
    return true;  // Return packet to user
@@ -1354,8 +1300,8 @@ unsigned int Router2::ConnnectRequest::GetGuidIndex(RakNetGUID guid) {
    return (unsigned int)-1;
 }
 
-void Router2::ReturnToUser(MessageID messageId, RakNetGUID endpointGuid,
-                           const SystemAddress &systemAddress, bool wasGeneratedLocally) {
+void Router2::ReturnToUser(MessageID messageId, RakNetGUID endpointGuid, const SystemAddress &systemAddress,
+                           bool wasGeneratedLocally) {
    Packet *p = AllocatePacketUnified(sizeof(MessageID) + sizeof(unsigned char));
    p->data[0] = messageId;
    p->systemAddress = systemAddress;
@@ -1377,9 +1323,7 @@ void Router2::ClearAll(void) {
    ClearForwardedConnections();
 }
 
-void Router2::SetDebugInterface(Router2DebugInterface *_debugInterface) {
-   debugInterface = _debugInterface;
-}
+void Router2::SetDebugInterface(Router2DebugInterface *_debugInterface) { debugInterface = _debugInterface; }
 
 Router2DebugInterface *Router2::GetDebugInterface(void) const { return debugInterface; }
 

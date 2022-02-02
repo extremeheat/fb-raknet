@@ -102,10 +102,10 @@ class CCRakNetUDT {
    /// Update over time
    void Update(CCTimeType curTime, bool hasDataToSendOrResend);
 
-   int GetRetransmissionBandwidth(CCTimeType curTime, CCTimeType timeSinceLastTick,
-                                  uint32_t unacknowledgedBytes, bool isContinuousSend);
-   int GetTransmissionBandwidth(CCTimeType curTime, CCTimeType timeSinceLastTick,
-                                uint32_t unacknowledgedBytes, bool isContinuousSend);
+   int GetRetransmissionBandwidth(CCTimeType curTime, CCTimeType timeSinceLastTick, uint32_t unacknowledgedBytes,
+                                  bool isContinuousSend);
+   int GetTransmissionBandwidth(CCTimeType curTime, CCTimeType timeSinceLastTick, uint32_t unacknowledgedBytes,
+                                bool isContinuousSend);
 
    /// Acks do not have to be sent immediately. Instead, they can be buffered up such that groups of
    /// acks are sent at a time This reduces overall bandwidth usage How long they can be buffered
@@ -126,14 +126,13 @@ class CCRakNetUDT {
    void OnSendBytes(CCTimeType curTime, uint32_t numBytes);
 
    /// Call this when you get a packet pair
-   void OnGotPacketPair(DatagramSequenceNumberType datagramSequenceNumber, uint32_t sizeInBytes,
-                        CCTimeType curTime);
+   void OnGotPacketPair(DatagramSequenceNumberType datagramSequenceNumber, uint32_t sizeInBytes, CCTimeType curTime);
 
    /// Call this when you get a packet (including packet pairs)
    /// If the DatagramSequenceNumberType is out of order, skippedMessageCount will be non-zero
    /// In that case, send a NAK for every sequence number up to that count
-   bool OnGotPacket(DatagramSequenceNumberType datagramSequenceNumber, bool isContinuousSend,
-                    CCTimeType curTime, uint32_t sizeInBytes, uint32_t *skippedMessageCount);
+   bool OnGotPacket(DatagramSequenceNumberType datagramSequenceNumber, bool isContinuousSend, CCTimeType curTime,
+                    uint32_t sizeInBytes, uint32_t *skippedMessageCount);
 
    /// Call when you get a NAK, with the sequence number of the lost message
    /// Affects the congestion control
@@ -144,15 +143,13 @@ class CCRakNetUDT {
    /// hasBAndAS are possibly written with the ack, see OnSendAck()
    /// B and AS are used in the calculations in UpdateWindowSizeAndAckOnAckPerSyn
    /// B and AS are updated at most once per SYN
-   void OnAck(CCTimeType curTime, CCTimeType rtt, bool hasBAndAS, BytesPerMicrosecond _B,
-              BytesPerMicrosecond _AS, double totalUserDataBytesAcked, bool isContinuousSend,
-              DatagramSequenceNumberType sequenceNumber);
+   void OnAck(CCTimeType curTime, CCTimeType rtt, bool hasBAndAS, BytesPerMicrosecond _B, BytesPerMicrosecond _AS,
+              double totalUserDataBytesAcked, bool isContinuousSend, DatagramSequenceNumberType sequenceNumber);
    void OnDuplicateAck(CCTimeType curTime, DatagramSequenceNumberType sequenceNumber) {}
 
    /// Call when you send an ack, to see if the ack should have the B and AS parameters transmitted
    /// Call before calling OnSendAck()
-   void OnSendAckGetBAndAS(CCTimeType curTime, bool *hasBAndAS, BytesPerMicrosecond *_B,
-                           BytesPerMicrosecond *_AS);
+   void OnSendAckGetBAndAS(CCTimeType curTime, bool *hasBAndAS, BytesPerMicrosecond *_B, BytesPerMicrosecond *_AS);
 
    /// Call when we send an ack, to write B and AS if needed
    /// B and AS are only written once per SYN, to prevent slow calculations
@@ -186,9 +183,7 @@ class CCRakNetUDT {
    BytesPerMicrosecond GetLocalReceiveRate(CCTimeType currentTime) const;
    BytesPerMicrosecond GetRemoveReceiveRate(void) const { return AS; }
    // BytesPerMicrosecond GetEstimatedBandwidth(void) const {return B;}
-   BytesPerMicrosecond GetEstimatedBandwidth(void) const {
-      return GetLinkCapacityBytesPerSecond() * 1000000.0;
-   }
+   BytesPerMicrosecond GetEstimatedBandwidth(void) const { return GetLinkCapacityBytesPerSecond() * 1000000.0; }
    double GetLinkCapacityBytesPerSecond(void) const { return estimatedLinkCapacityBytesPerSecond; };
 
    /// Query for statistics
@@ -373,8 +368,8 @@ class CCRakNetUDT {
 
    /// Calculates the median an array of BytesPerMicrosecond
    static BytesPerMicrosecond CalculateListMedianRecursive(
-       const BytesPerMicrosecond inputList[CC_RAKNET_UDT_PACKET_HISTORY_LENGTH],
-       int inputListLength, int lessThanSum, int greaterThanSum);
+       const BytesPerMicrosecond inputList[CC_RAKNET_UDT_PACKET_HISTORY_LENGTH], int inputListLength, int lessThanSum,
+       int greaterThanSum);
    //	static uint32_t CalculateListMedianRecursive(const uint32_t inputList[RTT_HISTORY_LENGTH],
    // int inputListLength, int lessThanSum, int greaterThanSum);
 

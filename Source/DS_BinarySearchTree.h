@@ -129,8 +129,7 @@ class RAK_DLL_EXPORT BinarySearchTree {
    unsigned int BinarySearchTree_size;
    node *&Find(const BinarySearchTreeType &element, node **parent);
    node *&FindParent(const BinarySearchTreeType &element);
-   void DisplayPostorderRecursive(node *current, BinarySearchTreeType *return_array,
-                                  unsigned int &index);
+   void DisplayPostorderRecursive(node *current, BinarySearchTreeType *return_array, unsigned int &index);
    void FixTree(node *current);
 };
 
@@ -142,14 +141,12 @@ class RAK_DLL_EXPORT AVLBalancedBinarySearchTree : public BinarySearchTree<Binar
    virtual ~AVLBalancedBinarySearchTree();
    void Add(const BinarySearchTreeType &input);
    void Del(const BinarySearchTreeType &input);
-   BinarySearchTree<BinarySearchTreeType> &operator=(
-       BinarySearchTree<BinarySearchTreeType> &original_copy) {
+   BinarySearchTree<BinarySearchTreeType> &operator=(BinarySearchTree<BinarySearchTreeType> &original_copy) {
       return BinarySearchTree<BinarySearchTreeType>::operator=(original_copy);
    }
 
   private:
-   void BalanceTree(typename BinarySearchTree<BinarySearchTreeType>::node *current,
-                    bool rotateOnce);
+   void BalanceTree(typename BinarySearchTree<BinarySearchTreeType>::node *current, bool rotateOnce);
    void RotateRight(typename BinarySearchTree<BinarySearchTreeType>::node *C);
    void RotateLeft(typename BinarySearchTree<BinarySearchTreeType>::node *C);
    void DoubleRotateRight(typename BinarySearchTree<BinarySearchTreeType>::node *A);
@@ -367,8 +364,7 @@ unsigned int BinarySearchTree<BinarySearchTreeType>::Size(void) {
 }
 
 template <class BinarySearchTreeType>
-unsigned int BinarySearchTree<BinarySearchTreeType>::Height(
-    typename BinarySearchTree::node *starting_node) {
+unsigned int BinarySearchTree<BinarySearchTreeType>::Height(typename BinarySearchTree::node *starting_node) {
    if (BinarySearchTree_size == 0 || starting_node == 0)
       return 0;
    else
@@ -377,8 +373,7 @@ unsigned int BinarySearchTree<BinarySearchTreeType>::Height(
 
 // Recursively return the height of a binary tree
 template <class BinarySearchTreeType>
-unsigned int BinarySearchTree<BinarySearchTreeType>::HeightRecursive(
-    typename BinarySearchTree::node *current) {
+unsigned int BinarySearchTree<BinarySearchTreeType>::HeightRecursive(typename BinarySearchTree::node *current) {
    unsigned int left_height = 0, right_height = 0;
 
    if ((current->left == 0) && (current->right == 0)) return 1;  // Leaf
@@ -405,8 +400,7 @@ BinarySearchTree<BinarySearchTreeType>::~BinarySearchTree() {
 }
 
 template <class BinarySearchTreeType>
-BinarySearchTreeType *&BinarySearchTree<BinarySearchTreeType>::GetPointerToNode(
-    const BinarySearchTreeType &element) {
+BinarySearchTreeType *&BinarySearchTree<BinarySearchTreeType>::GetPointerToNode(const BinarySearchTreeType &element) {
    static typename BinarySearchTree::node *tempnode;
    static BinarySearchTreeType *dummyptr = 0;
    tempnode = Find(element, &tempnode);
@@ -417,10 +411,8 @@ BinarySearchTreeType *&BinarySearchTree<BinarySearchTreeType>::GetPointerToNode(
 }
 
 template <class BinarySearchTreeType>
-typename BinarySearchTree<BinarySearchTreeType>::node *&
-BinarySearchTree<BinarySearchTreeType>::Find(
-    const BinarySearchTreeType &element,
-    typename BinarySearchTree<BinarySearchTreeType>::node **parent) {
+typename BinarySearchTree<BinarySearchTreeType>::node *&BinarySearchTree<BinarySearchTreeType>::Find(
+    const BinarySearchTreeType &element, typename BinarySearchTree<BinarySearchTreeType>::node **parent) {
    static typename BinarySearchTree::node *current;
 
    current = this->root;
@@ -469,8 +461,8 @@ BinarySearchTree<BinarySearchTreeType>::Find(
 }
 
 template <class BinarySearchTreeType>
-typename BinarySearchTree<BinarySearchTreeType>::node *&
-BinarySearchTree<BinarySearchTreeType>::FindParent(const BinarySearchTreeType &element) {
+typename BinarySearchTree<BinarySearchTreeType>::node *&BinarySearchTree<BinarySearchTreeType>::FindParent(
+    const BinarySearchTreeType &element) {
    static typename BinarySearchTree::node *parent;
    Find(element, &parent);
    return parent;
@@ -535,9 +527,8 @@ typename BinarySearchTree<BinarySearchTreeType>::node *BinarySearchTree<BinarySe
       RakNet::OP_DELETE(node_to_delete, file, line);
       BinarySearchTree_size--;
       return parent;
-   } else if ((current->right) != 0 &&
-              (current->left) == 0)  // Node has only one child, delete it and cause the parent to
-                                     // point to that child
+   } else if ((current->right) != 0 && (current->left) == 0)  // Node has only one child, delete it and cause the parent
+                                                              // to point to that child
    {
       if (parent) {
          if (direction == RIGHT)
@@ -556,9 +547,8 @@ typename BinarySearchTree<BinarySearchTreeType>::node *BinarySearchTree<BinarySe
       BinarySearchTree_size--;
 
       return parent;
-   } else if ((current->right) == 0 &&
-              (current->left) != 0)  // Node has only one child, delete it and cause the parent to
-                                     // point to that child
+   } else if ((current->right) == 0 && (current->left) != 0)  // Node has only one child, delete it and cause the parent
+                                                              // to point to that child
    {
       if (parent) {
          if (direction == RIGHT)
@@ -823,8 +813,7 @@ void BinarySearchTree<BinarySearchTreeType>::DisplayPreorder(BinarySearchTreeTyp
 }
 
 template <class BinarySearchTreeType>
-inline void BinarySearchTree<BinarySearchTreeType>::DisplayPostorder(
-    BinarySearchTreeType *return_array) {
+inline void BinarySearchTree<BinarySearchTreeType>::DisplayPostorder(BinarySearchTreeType *return_array) {
    unsigned int index = 0;
 
    if (BinarySearchTree_size == 0)
@@ -840,9 +829,9 @@ inline void BinarySearchTree<BinarySearchTreeType>::DisplayPostorder(
 
 // Recursively do a postorder traversal
 template <class BinarySearchTreeType>
-void BinarySearchTree<BinarySearchTreeType>::DisplayPostorderRecursive(
-    typename BinarySearchTree::node *current, BinarySearchTreeType *return_array,
-    unsigned int &index) {
+void BinarySearchTree<BinarySearchTreeType>::DisplayPostorderRecursive(typename BinarySearchTree::node *current,
+                                                                       BinarySearchTreeType *return_array,
+                                                                       unsigned int &index) {
    if (current->left != 0) DisplayPostorderRecursive(current->left, return_array, index);
 
    if (current->right != 0) DisplayPostorderRecursive(current->right, return_array, index);
@@ -851,8 +840,7 @@ void BinarySearchTree<BinarySearchTreeType>::DisplayPostorderRecursive(
 }
 
 template <class BinarySearchTreeType>
-void BinarySearchTree<BinarySearchTreeType>::DisplayBreadthFirstSearch(
-    BinarySearchTreeType *return_array) {
+void BinarySearchTree<BinarySearchTreeType>::DisplayBreadthFirstSearch(BinarySearchTreeType *return_array) {
    typename BinarySearchTree::node *current;
    unsigned int index = 0;
 

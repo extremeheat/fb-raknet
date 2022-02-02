@@ -65,9 +65,8 @@ struct UDPProxyClientResultHandler {
    /// targetGuid parameter originally passed to UDPProxyClient::RequestForwarding \param[out]
    /// proxyClient The plugin that is calling this callback
    virtual void OnForwardingNotification(const char *proxyIPAddress, unsigned short proxyPort,
-                                         SystemAddress proxyCoordinator,
-                                         SystemAddress sourceAddress, SystemAddress targetAddress,
-                                         RakNetGUID targetGuid,
+                                         SystemAddress proxyCoordinator, SystemAddress sourceAddress,
+                                         SystemAddress targetAddress, RakNetGUID targetGuid,
                                          RakNet::UDPProxyClient *proxyClientPlugin) = 0;
 
    /// Called when our forwarding request failed, because no UDPProxyServers are connected to
@@ -168,16 +167,14 @@ class RAK_DLL_EXPORT UDPProxyClient : public PluginInterface2 {
    /// send data to UDPProxyCoordinator::GetBestServer(), write it here \return true if the request
    /// was sent, false if we are not connected to proxyCoordinator
    bool RequestForwarding(SystemAddress proxyCoordinator, SystemAddress sourceAddress,
-                          SystemAddress targetAddressAsSeenFromCoordinator,
-                          RakNet::TimeMS timeoutOnNoDataMS,
+                          SystemAddress targetAddressAsSeenFromCoordinator, RakNet::TimeMS timeoutOnNoDataMS,
                           RakNet::BitStream *serverSelectionBitstream = 0);
 
    /// Same as above, but specify the target with a GUID, in case you don't know what its address is
    /// to the coordinator If requesting forwarding to a RakNet enabled system, then it is easier to
    /// use targetGuid instead of targetAddressAsSeenFromCoordinator
-   bool RequestForwarding(SystemAddress proxyCoordinator, SystemAddress sourceAddress,
-                          RakNetGUID targetGuid, RakNet::TimeMS timeoutOnNoDataMS,
-                          RakNet::BitStream *serverSelectionBitstream = 0);
+   bool RequestForwarding(SystemAddress proxyCoordinator, SystemAddress sourceAddress, RakNetGUID targetGuid,
+                          RakNet::TimeMS timeoutOnNoDataMS, RakNet::BitStream *serverSelectionBitstream = 0);
 
    /// \internal
    virtual void Update(void);

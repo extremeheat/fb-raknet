@@ -24,18 +24,16 @@ RNS2BindResult RNS2_NativeClient::Bind(NativeClientBindParameters *bindParameter
    memcpy(&binding, bindParameters, sizeof(NativeClientBindParameters));
 
    if (Module::Get()->GetBrowserInterface(PPB_UDPSOCKET_PRIVATE_INTERFACE_0_4)) {
-      rns2Socket = ((PPB_UDPSocket_Private_0_4 *)Module::Get()->GetBrowserInterface(
-                        PPB_UDPSOCKET_PRIVATE_INTERFACE_0_4))
-                       ->Create(bindParameters->nativeClientInstance);
-      RAKNET_DEBUG_PRINTF(
-          "CreateChromeSocket(%d,%s,0x%08x,%d) ==> 0x%08x\n", bindParameters->port,
-          bindParameters->forceHostAddress ? bindParameters->forceHostAddress : "(null)",
-          bindParameters->nativeClientInstance, bindParameters->is_ipv6, rns2Socket);
+      rns2Socket =
+          ((PPB_UDPSocket_Private_0_4 *)Module::Get()->GetBrowserInterface(PPB_UDPSOCKET_PRIVATE_INTERFACE_0_4))
+              ->Create(bindParameters->nativeClientInstance);
+      RAKNET_DEBUG_PRINTF("CreateChromeSocket(%d,%s,0x%08x,%d) ==> 0x%08x\n", bindParameters->port,
+                          bindParameters->forceHostAddress ? bindParameters->forceHostAddress : "(null)",
+                          bindParameters->nativeClientInstance, bindParameters->is_ipv6, rns2Socket);
 
       // Enable the broadcast feature on the socket (must happen before the
       // bind call)
-      ((PPB_UDPSocket_Private_0_4 *)pp::Module::Get()->GetBrowserInterface(
-           PPB_UDPSOCKET_PRIVATE_INTERFACE_0_4))
+      ((PPB_UDPSocket_Private_0_4 *)pp::Module::Get()->GetBrowserInterface(PPB_UDPSOCKET_PRIVATE_INTERFACE_0_4))
           ->SetSocketFeature(rns2Socket, PP_UDPSOCKETFEATURE_BROADCAST, PP_MakeBool(PP_TRUE));
 
       PP_NetAddress_Private client_addr;
@@ -64,11 +62,9 @@ RNS2BindResult RNS2_NativeClient::Bind(NativeClientBindParameters *bindParameter
 
       bindState = BS_IN_PROGRESS;
 
-      RAKNET_DEBUG_PRINTF("attempting to bind to %s\n",
-                          NetAddressPrivate::Describe(client_addr, true).c_str());
+      RAKNET_DEBUG_PRINTF("attempting to bind to %s\n", NetAddressPrivate::Describe(client_addr, true).c_str());
       PP_CompletionCallback cc = PP_MakeCompletionCallback(RNS2_NativeClient::onSocketBound, this);
-      ((PPB_UDPSocket_Private_0_4 *)Module::Get()->GetBrowserInterface(
-           PPB_UDPSOCKET_PRIVATE_INTERFACE_0_4))
+      ((PPB_UDPSocket_Private_0_4 *)Module::Get()->GetBrowserInterface(PPB_UDPSOCKET_PRIVATE_INTERFACE_0_4))
           ->Bind(rns2Socket, &client_addr, cc);
       return BR_SUCCESS;
    }
@@ -82,15 +78,13 @@ void RNS2_NativeClient::SendImmediate(RNS2_SendParameters_NativeClient *sp) {
    NetAddressPrivate::CreateFromIPv6Address(sp->systemAddress.address.addr6.sin6_addr.u.Byte, 0,
                                             sp->systemAddress.GetPort(), &client_addr);
 #else
-   NetAddressPrivate::CreateFromIPv4Address(
-       (const uint8_t *)&sp->systemAddress.address.addr4.sin_addr, sp->systemAddress.GetPort(),
-       &client_addr);
+   NetAddressPrivate::CreateFromIPv4Address((const uint8_t *)&sp->systemAddress.address.addr4.sin_addr,
+                                            sp->systemAddress.GetPort(), &client_addr);
 #endif
 
    // sp remains in memory until the callback completes
    PP_CompletionCallback cc = PP_MakeCompletionCallback(onSendTo, sp);
-   ((PPB_UDPSocket_Private_0_4 *)Module::Get()->GetBrowserInterface(
-        PPB_UDPSOCKET_PRIVATE_INTERFACE_0_4))
+   ((PPB_UDPSocket_Private_0_4 *)Module::Get()->GetBrowserInterface(PPB_UDPSOCKET_PRIVATE_INTERFACE_0_4))
        ->SendTo(sp->socket2->rns2Socket, sp->data, sp->length, &client_addr, cc);
 }
 
@@ -126,18 +120,15 @@ void RNS2_NativeClient::onRecvFrom(void *pData, int32_t dataSize) {
 
    PP_NetAddress_Private addr;
    bool ok = false;
-   if (((PPB_UDPSocket_Private_0_4 *)Module::Get()->GetBrowserInterface(
-            PPB_UDPSOCKET_PRIVATE_INTERFACE_0_4))
+   if (((PPB_UDPSocket_Private_0_4 *)Module::Get()->GetBrowserInterface(PPB_UDPSOCKET_PRIVATE_INTERFACE_0_4))
            ->GetRecvFromAddress(socket2->rns2Socket, &addr) == PP_TRUE) {
       PP_NetAddressFamily_Private family = NetAddressPrivate::GetFamily(addr);
       if (family == PP_NETADDRESSFAMILY_IPV4) {
-         ok = NetAddressPrivate::GetAddress(addr, &recvStruct->systemAddress.address.addr4.sin_addr,
-                                            sizeof(in_addr));
+         ok = NetAddressPrivate::GetAddress(addr, &recvStruct->systemAddress.address.addr4.sin_addr, sizeof(in_addr));
       }
 #if RAKNET_SUPPORT_IPV6 == 1
       else {
-         ok = NetAddressPrivate::GetAddress(
-             addr, &recvStruct->systemAddress.address.addr6.sin6_addr, sizeof(in6_addr));
+         ok = NetAddressPrivate::GetAddress(addr, &recvStruct->systemAddress.address.addr6.sin6_addr, sizeof(in6_addr));
       }
 #endif
    }
@@ -157,8 +148,7 @@ void RNS2_NativeClient::IssueReceiveCall(void) {
    if (recvFromStruct != NULL) {
       recvFromStruct->socket = this;
       PP_CompletionCallback cc = PP_MakeCompletionCallback(onRecvFrom, recvFromStruct);
-      ((PPB_UDPSocket_Private_0_4 *)Module::Get()->GetBrowserInterface(
-           PPB_UDPSOCKET_PRIVATE_INTERFACE_0_4))
+      ((PPB_UDPSocket_Private_0_4 *)Module::Get()->GetBrowserInterface(PPB_UDPSOCKET_PRIVATE_INTERFACE_0_4))
           ->RecvFrom(rns2Socket, recvFromStruct->data, MAXIMUM_MTU_SIZE, cc);
    }
 }

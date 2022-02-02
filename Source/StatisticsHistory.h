@@ -111,16 +111,12 @@ class RAK_DLL_EXPORT StatisticsHistory {
    unsigned int GetObjectCount(void) const;
    StatisticsHistory::TrackedObjectData *GetObjectAtIndex(unsigned int index) const;
    unsigned int GetObjectIndex(uint64_t objectId) const;
-   bool AddValueByObjectID(uint64_t objectId, RakString key, SHValueType val, Time curTime,
-                           bool combineEqualTimes);
-   void AddValueByIndex(unsigned int index, RakString key, SHValueType val, Time curTime,
-                        bool combineEqualTimes);
-   SHErrorCode GetHistoryForKey(uint64_t objectId, RakString key, TimeAndValueQueue **values,
-                                Time curTime) const;
+   bool AddValueByObjectID(uint64_t objectId, RakString key, SHValueType val, Time curTime, bool combineEqualTimes);
+   void AddValueByIndex(unsigned int index, RakString key, SHValueType val, Time curTime, bool combineEqualTimes);
+   SHErrorCode GetHistoryForKey(uint64_t objectId, RakString key, TimeAndValueQueue **values, Time curTime) const;
    bool GetHistorySorted(uint64_t objectId, SHSortOperation sortType,
                          DataStructures::List<TimeAndValueQueue *> &values) const;
-   void MergeAllObjectsOnKey(RakString key, TimeAndValueQueue *tavqOutput,
-                             SHDataCategory dataCategory) const;
+   void MergeAllObjectsOnKey(RakString key, TimeAndValueQueue *tavqOutput, SHDataCategory dataCategory) const;
    void GetUniqueKeyList(DataStructures::List<RakString> &keys);
 
    struct TimeAndValue {
@@ -160,16 +156,14 @@ class RAK_DLL_EXPORT StatisticsHistory {
       Time GetTimeRange(void) const;
 
       // Merge two sets to output
-      static void MergeSets(const TimeAndValueQueue *lhs, SHDataCategory lhsDataCategory,
-                            const TimeAndValueQueue *rhs, SHDataCategory rhsDataCategory,
-                            TimeAndValueQueue *output);
+      static void MergeSets(const TimeAndValueQueue *lhs, SHDataCategory lhsDataCategory, const TimeAndValueQueue *rhs,
+                            SHDataCategory rhsDataCategory, TimeAndValueQueue *output);
 
       // Shrink or expand a sample set to the approximate number given
       // DC_DISCRETE will produce a histogram (sum) while DC_CONTINUOUS will produce an average
       void ResizeSampleSet(int approximateSamples,
                            DataStructures::Queue<StatisticsHistory::TimeAndValue> &blendedSamples,
-                           SHDataCategory dataCategory, Time timeClipStart = 0,
-                           Time timeClipEnd = 0);
+                           SHDataCategory dataCategory, Time timeClipStart = 0, Time timeClipEnd = 0);
 
       // Clear out all values
       void Clear(void);
@@ -195,8 +189,7 @@ class RAK_DLL_EXPORT StatisticsHistory {
       TrackedObject();
       ~TrackedObject();
       TrackedObjectData trackedObjectData;
-      DataStructures::Hash<RakNet::RakString, TimeAndValueQueue *, 32, RakNet::RakString::ToInteger>
-          dataQueues;
+      DataStructures::Hash<RakNet::RakString, TimeAndValueQueue *, 32, RakNet::RakString::ToInteger> dataQueues;
    };
 
    DataStructures::OrderedList<uint64_t, TrackedObject *, TrackedObjectComp> objects;
@@ -215,15 +208,13 @@ class RAK_DLL_EXPORT StatisticsHistoryPlugin : public PluginInterface2 {
 
    StatisticsHistoryPlugin();
    virtual ~StatisticsHistoryPlugin();
-   void SetTrackConnections(bool _addNewConnections, int newConnectionsObjectType,
-                            bool _removeLostConnections);
+   void SetTrackConnections(bool _addNewConnections, int newConnectionsObjectType, bool _removeLostConnections);
 
   protected:
    virtual void Update(void);
    virtual void OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                    PI2_LostConnectionReason lostConnectionReason);
-   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
-                                bool isIncoming);
+   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID, bool isIncoming);
 
    // Too slow
    // 	virtual bool UsesReliabilityLayer(void) const {return true;}

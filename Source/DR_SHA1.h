@@ -259,8 +259,7 @@ class RAK_DLL_EXPORT CSHA1 {
 #endif
 
 #ifdef SHA1_STL_FUNCTIONS
-   bool ReportHashStl(std::basic_string<TCHAR> &strOut,
-                      REPORT_TYPE rtReportType = REPORT_HEX) const;
+   bool ReportHashStl(std::basic_string<TCHAR> &strOut, REPORT_TYPE rtReportType = REPORT_HEX) const;
 #endif
 
    // Get the raw message digest (20 bytes)
@@ -268,8 +267,8 @@ class RAK_DLL_EXPORT CSHA1 {
 
    unsigned char *GetHash(void) const;
    // KevinJ: http://cseweb.ucsd.edu/~mihir/papers/hmac-cb.pdf
-   static void HMAC(unsigned char *sharedKey, int sharedKeyLength, unsigned char *data,
-                    int dataLength, unsigned char output[SHA1_LENGTH]);
+   static void HMAC(unsigned char *sharedKey, int sharedKeyLength, unsigned char *data, int dataLength,
+                    unsigned char output[SHA1_LENGTH]);
 
   private:
    // Private SHA-1 transformation

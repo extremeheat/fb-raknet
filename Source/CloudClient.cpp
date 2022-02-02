@@ -112,8 +112,7 @@ void CloudClient::Unsubscribe(DataStructures::List<CloudKey> &keys, RakNetGUID s
    SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, systemIdentifier, false);
 }
 
-void CloudClient::Unsubscribe(DataStructures::List<CloudKey> &keys,
-                              DataStructures::List<RakNetGUID> &specificSystems,
+void CloudClient::Unsubscribe(DataStructures::List<CloudKey> &keys, DataStructures::List<RakNetGUID> &specificSystems,
                               RakNetGUID systemIdentifier) {
    RakNet::BitStream bsOut;
    bsOut.Write((MessageID)ID_CLOUD_UNSUBSCRIBE_REQUEST);
@@ -131,8 +130,7 @@ void CloudClient::Unsubscribe(DataStructures::List<CloudKey> &keys,
 }
 
 void CloudClient::Unsubscribe(DataStructures::List<CloudKey> &keys,
-                              DataStructures::List<CloudQueryRow *> &specificSystems,
-                              RakNetGUID systemIdentifier) {
+                              DataStructures::List<CloudQueryRow *> &specificSystems, RakNetGUID systemIdentifier) {
    RakNet::BitStream bsOut;
    bsOut.Write((MessageID)ID_CLOUD_UNSUBSCRIBE_REQUEST);
    RakAssert(keys.Size() < (uint16_t)-1);
@@ -160,8 +158,7 @@ PluginReceiveResult CloudClient::OnReceive(Packet *packet) {
    return RR_CONTINUE_PROCESSING;
 }
 
-void CloudClient::OnGetReponse(Packet *packet, CloudClientCallback *_callback,
-                               CloudAllocator *_allocator) {
+void CloudClient::OnGetReponse(Packet *packet, CloudClientCallback *_callback, CloudAllocator *_allocator) {
    if (_callback == 0) _callback = callback;
    if (_allocator == 0) _allocator = allocator;
 
@@ -181,8 +178,7 @@ void CloudClient::OnGetReponse(Packet *packet, CloudClientCallback *_callback,
    }
 }
 
-void CloudClient::OnGetReponse(CloudQueryResult *cloudQueryResult, Packet *packet,
-                               CloudAllocator *_allocator) {
+void CloudClient::OnGetReponse(CloudQueryResult *cloudQueryResult, Packet *packet, CloudAllocator *_allocator) {
    if (_allocator == 0) _allocator = allocator;
 
    RakNet::BitStream bsIn(packet->data, packet->length, false);
@@ -233,7 +229,5 @@ void CloudClient::DeallocateWithDefaultAllocator(CloudQueryResult *cloudQueryRes
    cloudQueryResult->cloudQuery.keys.Clear(false, _FILE_AND_LINE_);
 }
 
-void CloudClient::DeallocateWithDefaultAllocator(CloudQueryRow *row) {
-   allocator->DeallocateRowData(row->data);
-}
+void CloudClient::DeallocateWithDefaultAllocator(CloudQueryRow *row) { allocator->DeallocateRowData(row->data); }
 #endif

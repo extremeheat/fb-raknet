@@ -37,8 +37,7 @@ class RAK_DLL_EXPORT HuffmanEncodingTree {
    void EncodeArray(unsigned char *input, size_t sizeInBytes, RakNet::BitStream *output);
 
    // \brief Decodes an array encoded by EncodeArray().
-   unsigned DecodeArray(RakNet::BitStream *input, BitSize_t sizeInBits, size_t maxCharsToWrite,
-                        unsigned char *output);
+   unsigned DecodeArray(RakNet::BitStream *input, BitSize_t sizeInBits, size_t maxCharsToWrite, unsigned char *output);
    void DecodeArray(unsigned char *input, BitSize_t sizeInBits, RakNet::BitStream *output);
 
    /// \brief Given a frequency table of 256 elements, all with a frequency of 1 or more, generate

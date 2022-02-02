@@ -148,8 +148,7 @@ SingleProducerConsumerType *SingleProducerConsumer<SingleProducerConsumerType>::
 }
 
 template <class SingleProducerConsumerType>
-void SingleProducerConsumer<SingleProducerConsumerType>::CancelWriteLock(
-    SingleProducerConsumerType *cancelToLocation) {
+void SingleProducerConsumer<SingleProducerConsumerType>::CancelWriteLock(SingleProducerConsumerType *cancelToLocation) {
    writeAheadPointer = (DataPlusPtr *)cancelToLocation;
 }
 
@@ -181,8 +180,7 @@ SingleProducerConsumerType *SingleProducerConsumer<SingleProducerConsumerType>::
 }
 
 template <class SingleProducerConsumerType>
-void SingleProducerConsumer<SingleProducerConsumerType>::CancelReadLock(
-    SingleProducerConsumerType *cancelToLocation) {
+void SingleProducerConsumer<SingleProducerConsumerType>::CancelReadLock(SingleProducerConsumerType *cancelToLocation) {
 #ifdef _DEBUG
    RakAssert(readPointer != writePointer);
 #endif
@@ -193,7 +191,7 @@ template <class SingleProducerConsumerType>
 void SingleProducerConsumer<SingleProducerConsumerType>::ReadUnlock(void) {
 #ifdef _DEBUG
    RakAssert(readAheadPointer != readPointer);  // If hits, then called ReadUnlock before ReadLock
-   RakAssert(readPointer != writePointer);  // If hits, then called ReadUnlock when Read returns 0
+   RakAssert(readPointer != writePointer);      // If hits, then called ReadUnlock when Read returns 0
 #endif
    readCount++;
 

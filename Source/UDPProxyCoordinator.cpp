@@ -22,8 +22,7 @@
 
 // Larger than the client version
 static const int DEFAULT_CLIENT_UNRESPONSIVE_PING_TIME = 2000;
-static const int DEFAULT_UNRESPONSIVE_PING_TIME_COORDINATOR =
-    DEFAULT_CLIENT_UNRESPONSIVE_PING_TIME + 1000;
+static const int DEFAULT_UNRESPONSIVE_PING_TIME_COORDINATOR = DEFAULT_CLIENT_UNRESPONSIVE_PING_TIME + 1000;
 
 using namespace RakNet;
 
@@ -41,8 +40,7 @@ int UDPProxyCoordinator::ServerWithPingComp(const unsigned short &key,
    return 0;
 }
 
-int UDPProxyCoordinator::ForwardingRequestComp(const SenderAndTargetAddress &key,
-                                               ForwardingRequest *const &data) {
+int UDPProxyCoordinator::ForwardingRequestComp(const SenderAndTargetAddress &key, ForwardingRequest *const &data) {
    if (key.senderClientAddress < data->sata.senderClientAddress) return -1;
    if (key.senderClientAddress > data->sata.senderClientAddress) return 1;
    if (key.targetClientAddress < data->sata.targetClientAddress) return -1;
@@ -77,9 +75,7 @@ UDPProxyCoordinator::UDPProxyCoordinator() {}
 
 UDPProxyCoordinator::~UDPProxyCoordinator() { Clear(); }
 
-void UDPProxyCoordinator::SetRemoteLoginPassword(RakNet::RakString password) {
-   remoteLoginPassword = password;
-}
+void UDPProxyCoordinator::SetRemoteLoginPassword(RakNet::RakString password) { remoteLoginPassword = password; }
 
 void UDPProxyCoordinator::Update(void) {
    unsigned int idx;
@@ -124,8 +120,7 @@ PluginReceiveResult UDPProxyCoordinator::OnReceive(Packet *packet) {
    return RR_CONTINUE_PROCESSING;
 }
 
-void UDPProxyCoordinator::OnClosedConnection(const SystemAddress &systemAddress,
-                                             RakNetGUID rakNetGUID,
+void UDPProxyCoordinator::OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                              PI2_LostConnectionReason lostConnectionReason) {
    (void)lostConnectionReason;
    (void)rakNetGUID;
@@ -211,8 +206,7 @@ void UDPProxyCoordinator::OnForwardingRequestFromClientToCoordinator(Packet *pac
       RakString serverPublicIp;
       outgoingBs.Write(serverPublicIp);
       outgoingBs.Write(forwardingPort);
-      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0,
-                             packet->systemAddress, false);
+      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, packet->systemAddress, false);
       RakNet::OP_DELETE(fw, _FILE_AND_LINE_);
       return;
    }
@@ -223,21 +217,18 @@ void UDPProxyCoordinator::OnForwardingRequestFromClientToCoordinator(Packet *pac
       outgoingBs.Write(sata.senderClientAddress);
       outgoingBs.Write(targetAddress);
       outgoingBs.Write(targetGuid);
-      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0,
-                             packet->systemAddress, false);
+      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, packet->systemAddress, false);
       RakNet::OP_DELETE(fw, _FILE_AND_LINE_);
       return;
    }
 
-   if (rakPeerInterface->GetConnectionState(targetAddress) != IS_CONNECTED &&
-       usesAddress == false) {
+   if (rakPeerInterface->GetConnectionState(targetAddress) != IS_CONNECTED && usesAddress == false) {
       outgoingBs.Write((MessageID)ID_UDP_PROXY_GENERAL);
       outgoingBs.Write((MessageID)ID_UDP_PROXY_RECIPIENT_GUID_NOT_CONNECTED_TO_COORDINATOR);
       outgoingBs.Write(sata.senderClientAddress);
       outgoingBs.Write(targetAddress);
       outgoingBs.Write(targetGuid);
-      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0,
-                             packet->systemAddress, false);
+      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, packet->systemAddress, false);
       RakNet::OP_DELETE(fw, _FILE_AND_LINE_);
       return;
    }
@@ -255,10 +246,8 @@ void UDPProxyCoordinator::OnForwardingRequestFromClientToCoordinator(Packet *pac
       outgoingBs.Write(serverListSize);
       unsigned int idx;
       for (idx = 0; idx < serverList.Size(); idx++) outgoingBs.Write(serverList[idx]);
-      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, sourceAddress,
-                             false);
-      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, targetAddress,
-                             false);
+      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, sourceAddress, false);
+      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, targetAddress, false);
       fw->timeRequestedPings = RakNet::GetTimeMS();
       unsigned int copyIndex;
       for (copyIndex = 0; copyIndex < serverList.Size(); copyIndex++)
@@ -268,15 +257,12 @@ void UDPProxyCoordinator::OnForwardingRequestFromClientToCoordinator(Packet *pac
       fw->timeRequestedPings = 0;
       fw->currentlyAttemptedServerAddress = serverList[0];
       forwardingRequestList.InsertAtIndex(fw, insertionIndex, _FILE_AND_LINE_);
-      SendForwardingRequest(sourceAddress, targetAddress, fw->currentlyAttemptedServerAddress,
-                            fw->timeoutOnNoDataMS);
+      SendForwardingRequest(sourceAddress, targetAddress, fw->currentlyAttemptedServerAddress, fw->timeoutOnNoDataMS);
    }
 }
 
-void UDPProxyCoordinator::SendForwardingRequest(SystemAddress sourceAddress,
-                                                SystemAddress targetAddress,
-                                                SystemAddress serverAddress,
-                                                RakNet::TimeMS timeoutOnNoDataMS) {
+void UDPProxyCoordinator::SendForwardingRequest(SystemAddress sourceAddress, SystemAddress targetAddress,
+                                                SystemAddress serverAddress, RakNet::TimeMS timeoutOnNoDataMS) {
    RakNet::BitStream outgoingBs;
    // Send request to desired server
    outgoingBs.Write((MessageID)ID_UDP_PROXY_GENERAL);
@@ -298,8 +284,7 @@ void UDPProxyCoordinator::OnLoginRequestFromServerToCoordinator(Packet *packet) 
       outgoingBs.Write((MessageID)ID_UDP_PROXY_GENERAL);
       outgoingBs.Write((MessageID)ID_UDP_PROXY_NO_PASSWORD_SET_FROM_COORDINATOR_TO_SERVER);
       outgoingBs.Write(password);
-      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0,
-                             packet->systemAddress, false);
+      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, packet->systemAddress, false);
       return;
    }
 
@@ -307,8 +292,7 @@ void UDPProxyCoordinator::OnLoginRequestFromServerToCoordinator(Packet *packet) 
       outgoingBs.Write((MessageID)ID_UDP_PROXY_GENERAL);
       outgoingBs.Write((MessageID)ID_UDP_PROXY_WRONG_PASSWORD_FROM_COORDINATOR_TO_SERVER);
       outgoingBs.Write(password);
-      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0,
-                             packet->systemAddress, false);
+      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, packet->systemAddress, false);
       return;
    }
 
@@ -318,16 +302,14 @@ void UDPProxyCoordinator::OnLoginRequestFromServerToCoordinator(Packet *packet) 
       outgoingBs.Write((MessageID)ID_UDP_PROXY_GENERAL);
       outgoingBs.Write((MessageID)ID_UDP_PROXY_ALREADY_LOGGED_IN_FROM_COORDINATOR_TO_SERVER);
       outgoingBs.Write(password);
-      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0,
-                             packet->systemAddress, false);
+      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, packet->systemAddress, false);
       return;
    }
    serverList.Push(packet->systemAddress, _FILE_AND_LINE_);
    outgoingBs.Write((MessageID)ID_UDP_PROXY_GENERAL);
    outgoingBs.Write((MessageID)ID_UDP_PROXY_LOGIN_SUCCESS_FROM_COORDINATOR_TO_SERVER);
    outgoingBs.Write(password);
-   rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, packet->systemAddress,
-                          false);
+   rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, packet->systemAddress, false);
 }
 
 void UDPProxyCoordinator::OnForwardingReplyFromServerToCoordinator(Packet *packet) {
@@ -372,8 +354,7 @@ void UDPProxyCoordinator::OnForwardingReplyFromServerToCoordinator(Packet *packe
       outgoingBs.Write(sata.targetClientGuid);
       outgoingBs.Write(serverPublicIp);
       outgoingBs.Write(forwardingPort);
-      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0,
-                             fw->requestingAddress, false);
+      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, fw->requestingAddress, false);
 
       outgoingBs.Reset();
       outgoingBs.Write((MessageID)ID_UDP_PROXY_GENERAL);
@@ -383,8 +364,7 @@ void UDPProxyCoordinator::OnForwardingReplyFromServerToCoordinator(Packet *packe
       outgoingBs.Write(sata.targetClientGuid);
       outgoingBs.Write(serverPublicIp);
       outgoingBs.Write(forwardingPort);
-      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0,
-                             sata.targetClientAddress, false);
+      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, sata.targetClientAddress, false);
 
       // 05/18/09 Keep the entry around for some time after success, so duplicates are reported if
       // attempting forwarding from the target system before notification of success
@@ -407,8 +387,7 @@ void UDPProxyCoordinator::OnForwardingReplyFromServerToCoordinator(Packet *packe
       outgoingBs.Write(sata.targetClientGuid);
       outgoingBs.Write(serverPublicIp);
       outgoingBs.Write(forwardingPort);
-      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0,
-                             fw->requestingAddress, false);
+      rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, fw->requestingAddress, false);
       forwardingRequestList.RemoveAtIndex(index);
       RakNet::OP_DELETE(fw, _FILE_AND_LINE_);
    }
@@ -473,29 +452,25 @@ void UDPProxyCoordinator::TryNextServer(SenderAndTargetAddress sata, ForwardingR
    }
 
    if (pickedGoodServer == false) {
-      SendAllBusy(sata.senderClientAddress, sata.targetClientAddress, sata.targetClientGuid,
-                  fw->requestingAddress);
+      SendAllBusy(sata.senderClientAddress, sata.targetClientAddress, sata.targetClientGuid, fw->requestingAddress);
       forwardingRequestList.Remove(sata);
       RakNet::OP_DELETE(fw, _FILE_AND_LINE_);
       return;
    }
 
-   SendForwardingRequest(sata.senderClientAddress, sata.targetClientAddress,
-                         fw->currentlyAttemptedServerAddress, fw->timeoutOnNoDataMS);
+   SendForwardingRequest(sata.senderClientAddress, sata.targetClientAddress, fw->currentlyAttemptedServerAddress,
+                         fw->timeoutOnNoDataMS);
 }
 
-void UDPProxyCoordinator::SendAllBusy(SystemAddress senderClientAddress,
-                                      SystemAddress targetClientAddress,
-                                      RakNetGUID targetClientGuid,
-                                      SystemAddress requestingAddress) {
+void UDPProxyCoordinator::SendAllBusy(SystemAddress senderClientAddress, SystemAddress targetClientAddress,
+                                      RakNetGUID targetClientGuid, SystemAddress requestingAddress) {
    RakNet::BitStream outgoingBs;
    outgoingBs.Write((MessageID)ID_UDP_PROXY_GENERAL);
    outgoingBs.Write((MessageID)ID_UDP_PROXY_ALL_SERVERS_BUSY);
    outgoingBs.Write(senderClientAddress);
    outgoingBs.Write(targetClientAddress);
    outgoingBs.Write(targetClientGuid);
-   rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, requestingAddress,
-                          false);
+   rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, requestingAddress, false);
 }
 
 void UDPProxyCoordinator::Clear(void) {
@@ -509,9 +484,7 @@ void UDPProxyCoordinator::Clear(void) {
 void UDPProxyCoordinator::ForwardingRequest::OrderRemainingServersToTry(void) {
    // DataStructures::Multilist<ML_ORDERED_LIST,UDPProxyCoordinator::ServerWithPing,unsigned short>
    // swpList;
-   DataStructures::OrderedList<unsigned short, UDPProxyCoordinator::ServerWithPing,
-                               ServerWithPingComp>
-       swpList;
+   DataStructures::OrderedList<unsigned short, UDPProxyCoordinator::ServerWithPing, ServerWithPingComp> swpList;
    // swpList.SetSortOrder(true);
 
    if (sourceServerPings.Size() == 0 && targetServerPings.Size() == 0) return;

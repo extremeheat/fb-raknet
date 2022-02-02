@@ -52,8 +52,8 @@ class RAK_DLL_EXPORT ConnectionGraph2 : public PluginInterface2 {
    /// to reflect the number of elements actually written \return True if \a remoteSystemGuid was
    /// found. Otherwise false, and \a saOut, \a guidOut remain unchanged. \a outLength will be set
    /// to 0.
-   bool GetConnectionListForRemoteSystem(RakNetGUID remoteSystemGuid, SystemAddress *saOut,
-                                         RakNetGUID *guidOut, unsigned int *outLength);
+   bool GetConnectionListForRemoteSystem(RakNetGUID remoteSystemGuid, SystemAddress *saOut, RakNetGUID *guidOut,
+                                         unsigned int *outLength);
 
    /// Returns if g1 is connected to g2
    bool ConnectionExists(RakNetGUID g1, RakNetGUID g2);
@@ -97,8 +97,7 @@ class RAK_DLL_EXPORT ConnectionGraph2 : public PluginInterface2 {
       uint16_t sendersPingToThatSystem;
    };
    /// \internal
-   static int SystemAddressAndGuidComp(const SystemAddressAndGuid &key,
-                                       const SystemAddressAndGuid &data);
+   static int SystemAddressAndGuidComp(const SystemAddressAndGuid &key, const SystemAddressAndGuid &data);
 
    /// \internal
    struct RemoteSystem {
@@ -115,14 +114,12 @@ class RAK_DLL_EXPORT ConnectionGraph2 : public PluginInterface2 {
    virtual void OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                    PI2_LostConnectionReason lostConnectionReason);
    /// \internal
-   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
-                                bool isIncoming);
+   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID, bool isIncoming);
    /// \internal
    virtual PluginReceiveResult OnReceive(Packet *packet);
 
    // List of systems I am connected to, which in turn stores which systems they are connected to
-   DataStructures::OrderedList<RakNetGUID, RemoteSystem *, ConnectionGraph2::RemoteSystemComp>
-       remoteSystems;
+   DataStructures::OrderedList<RakNetGUID, RemoteSystem *, ConnectionGraph2::RemoteSystemComp> remoteSystems;
 
    bool autoProcessNewConnections;
 };

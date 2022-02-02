@@ -30,9 +30,8 @@ using namespace RakNet;
 STATIC_FACTORY_DEFINITIONS(RakNetCommandParser, RakNetCommandParser);
 
 RakNetCommandParser::RakNetCommandParser() {
-   RegisterCommand(
-       4, "Startup",
-       "( unsigned int maxConnections, unsigned short localPort, const char *forceHostAddress );");
+   RegisterCommand(4, "Startup",
+                   "( unsigned int maxConnections, unsigned short localPort, const char *forceHostAddress );");
    RegisterCommand(0, "InitializeSecurity", "();");
    RegisterCommand(0, "DisableSecurity", "( void );");
    RegisterCommand(1, "AddToSecurityExceptionList", "( const char *ip );");
@@ -43,14 +42,12 @@ RakNetCommandParser::RakNetCommandParser() {
    RegisterCommand(4, "Connect",
                    "( const char* host, unsigned short remotePort, const char *passwordData, int "
                    "passwordDataLength );");
-   RegisterCommand(2, "Disconnect",
-                   "( unsigned int blockDuration, unsigned char orderingChannel=0 );");
+   RegisterCommand(2, "Disconnect", "( unsigned int blockDuration, unsigned char orderingChannel=0 );");
    RegisterCommand(0, "IsActive", "( void ) const;");
    RegisterCommand(0, "GetConnectionList", "() const;");
-   RegisterCommand(
-       3, "CloseConnection",
-       "( const SystemAddress target, bool sendDisconnectionNotification, unsigned char "
-       "orderingChannel=0 );");
+   RegisterCommand(3, "CloseConnection",
+                   "( const SystemAddress target, bool sendDisconnectionNotification, unsigned char "
+                   "orderingChannel=0 );");
    RegisterCommand(2, "IsConnected", "( );");
    RegisterCommand(1, "GetIndexFromSystemAddress", "( const SystemAddress systemAddress );");
    RegisterCommand(1, "GetSystemAddressFromIndex", "( unsigned int index );");
@@ -59,9 +56,8 @@ RakNetCommandParser::RakNetCommandParser() {
    RegisterCommand(0, "ClearBanList", "( void );");
    RegisterCommand(1, "IsBanned", "( const char *IP );");
    RegisterCommand(1, "Ping1", "( const SystemAddress target );");
-   RegisterCommand(
-       3, "Ping2",
-       "( const char* host, unsigned short remotePort, bool onlyReplyOnAcceptingConnections );");
+   RegisterCommand(3, "Ping2",
+                   "( const char* host, unsigned short remotePort, bool onlyReplyOnAcceptingConnections );");
    RegisterCommand(1, "GetAveragePing", "( const SystemAddress systemAddress );");
    RegisterCommand(1, "GetLastPing", "( const SystemAddress systemAddress ) const;");
    RegisterCommand(1, "GetLowestPing", "( const SystemAddress systemAddress ) const;");
@@ -75,11 +71,9 @@ RakNetCommandParser::RakNetCommandParser() {
    RegisterCommand(0, "GetNumberOfAddresses", "( void );");
    RegisterCommand(1, "GetLocalIP", "( unsigned int index );");
    RegisterCommand(1, "AllowConnectionResponseIPMigration", "( bool allow );");
-   RegisterCommand(
-       4, "AdvertiseSystem",
-       "( const char *host, unsigned short remotePort, const char *data, int dataLength );");
-   RegisterCommand(2, "SetIncomingPassword",
-                   "( const char* passwordData, int passwordDataLength );");
+   RegisterCommand(4, "AdvertiseSystem",
+                   "( const char *host, unsigned short remotePort, const char *data, int dataLength );");
+   RegisterCommand(2, "SetIncomingPassword", "( const char* passwordData, int passwordDataLength );");
    RegisterCommand(0, "GetIncomingPassword", "( void );");
    RegisterCommand(0, "IsNetworkSimulatorActive", "( void );");
 }
@@ -88,9 +82,8 @@ RakNetCommandParser::~RakNetCommandParser() {}
 
 void RakNetCommandParser::SetRakPeerInterface(RakNet::RakPeerInterface *rakPeer) { peer = rakPeer; }
 
-bool RakNetCommandParser::OnCommand(const char *command, unsigned numParameters,
-                                    char **parameterList, TransportInterface *transport,
-                                    const SystemAddress &systemAddress,
+bool RakNetCommandParser::OnCommand(const char *command, unsigned numParameters, char **parameterList,
+                                    TransportInterface *transport, const SystemAddress &systemAddress,
                                     const char *originalString) {
    (void)originalString;
    (void)numParameters;
@@ -98,13 +91,11 @@ bool RakNetCommandParser::OnCommand(const char *command, unsigned numParameters,
    if (peer == 0) return false;
 
    if (strcmp(command, "Startup") == 0) {
-      RakNet::SocketDescriptor socketDescriptor((unsigned short)atoi(parameterList[1]),
-                                                parameterList[2]);
-      ReturnResult(peer->Startup((unsigned short)atoi(parameterList[0]), &socketDescriptor, 1),
-                   command, transport, systemAddress);
-   } else if (strcmp(command, "InitializeSecurity") == 0) {
-      ReturnResult(peer->InitializeSecurity(parameterList[0], parameterList[1]), command, transport,
+      RakNet::SocketDescriptor socketDescriptor((unsigned short)atoi(parameterList[1]), parameterList[2]);
+      ReturnResult(peer->Startup((unsigned short)atoi(parameterList[0]), &socketDescriptor, 1), command, transport,
                    systemAddress);
+   } else if (strcmp(command, "InitializeSecurity") == 0) {
+      ReturnResult(peer->InitializeSecurity(parameterList[0], parameterList[1]), command, transport, systemAddress);
    } else if (strcmp(command, "DisableSecurity") == 0) {
       peer->DisableSecurity();
       ReturnResult(command, transport, systemAddress);
@@ -115,18 +106,16 @@ bool RakNetCommandParser::OnCommand(const char *command, unsigned numParameters,
       peer->RemoveFromSecurityExceptionList(parameterList[1]);
       ReturnResult(command, transport, systemAddress);
    } else if (strcmp(command, "IsInSecurityExceptionList") == 0) {
-      ReturnResult(peer->IsInSecurityExceptionList(parameterList[1]), command, transport,
-                   systemAddress);
+      ReturnResult(peer->IsInSecurityExceptionList(parameterList[1]), command, transport, systemAddress);
    } else if (strcmp(command, "SetMaximumIncomingConnections") == 0) {
       peer->SetMaximumIncomingConnections((unsigned short)atoi(parameterList[0]));
       ReturnResult(command, transport, systemAddress);
    } else if (strcmp(command, "GetMaximumIncomingConnections") == 0) {
       ReturnResult((int)peer->GetMaximumIncomingConnections(), command, transport, systemAddress);
    } else if (strcmp(command, "Connect") == 0) {
-      ReturnResult(
-          peer->Connect(parameterList[0], (unsigned short)atoi(parameterList[1]), parameterList[2],
-                        atoi(parameterList[3])) == RakNet::CONNECTION_ATTEMPT_STARTED,
-          command, transport, systemAddress);
+      ReturnResult(peer->Connect(parameterList[0], (unsigned short)atoi(parameterList[1]), parameterList[2],
+                                 atoi(parameterList[3])) == RakNet::CONNECTION_ATTEMPT_STARTED,
+                   command, transport, systemAddress);
    } else if (strcmp(command, "Disconnect") == 0) {
       peer->Shutdown(atoi(parameterList[0]), (unsigned char)atoi(parameterList[1]));
       ReturnResult(command, transport, systemAddress);
@@ -138,8 +127,7 @@ bool RakNetCommandParser::OnCommand(const char *command, unsigned numParameters,
       unsigned i;
       if (peer->GetConnectionList(remoteSystems, &count)) {
          if (count == 0) {
-            transport->Send(systemAddress,
-                            "GetConnectionList() returned no systems connected.\r\n");
+            transport->Send(systemAddress, "GetConnectionList() returned no systems connected.\r\n");
          } else {
             transport->Send(systemAddress, "GetConnectionList() returned:\r\n");
             for (i = 0; i < count; i++) {
@@ -155,14 +143,11 @@ bool RakNetCommandParser::OnCommand(const char *command, unsigned numParameters,
                             (unsigned char)atoi(parameterList[2]));
       ReturnResult(command, transport, systemAddress);
    } else if (strcmp(command, "GetConnectionState") == 0) {
-      ReturnResult((int)peer->GetConnectionState(SystemAddress(parameterList[0])), command,
-                   transport, systemAddress);
+      ReturnResult((int)peer->GetConnectionState(SystemAddress(parameterList[0])), command, transport, systemAddress);
    } else if (strcmp(command, "GetIndexFromSystemAddress") == 0) {
-      ReturnResult(peer->GetIndexFromSystemAddress(SystemAddress(parameterList[0])), command,
-                   transport, systemAddress);
+      ReturnResult(peer->GetIndexFromSystemAddress(SystemAddress(parameterList[0])), command, transport, systemAddress);
    } else if (strcmp(command, "GetSystemAddressFromIndex") == 0) {
-      ReturnResult(peer->GetSystemAddressFromIndex(atoi(parameterList[0])), command, transport,
-                   systemAddress);
+      ReturnResult(peer->GetSystemAddressFromIndex(atoi(parameterList[0])), command, transport, systemAddress);
    } else if (strcmp(command, "AddToBanList") == 0) {
       peer->AddToBanList(parameterList[0], atoi(parameterList[1]));
       ReturnResult(command, transport, systemAddress);
@@ -178,18 +163,14 @@ bool RakNetCommandParser::OnCommand(const char *command, unsigned numParameters,
       peer->Ping(SystemAddress(parameterList[0]));
       ReturnResult(command, transport, systemAddress);
    } else if (strcmp(command, "Ping2") == 0) {
-      peer->Ping(parameterList[0], (unsigned short)atoi(parameterList[1]),
-                 atoi(parameterList[2]) != 0);
+      peer->Ping(parameterList[0], (unsigned short)atoi(parameterList[1]), atoi(parameterList[2]) != 0);
       ReturnResult(command, transport, systemAddress);
    } else if (strcmp(command, "GetAveragePing") == 0) {
-      ReturnResult(peer->GetAveragePing(SystemAddress(parameterList[0])), command, transport,
-                   systemAddress);
+      ReturnResult(peer->GetAveragePing(SystemAddress(parameterList[0])), command, transport, systemAddress);
    } else if (strcmp(command, "GetLastPing") == 0) {
-      ReturnResult(peer->GetLastPing(SystemAddress(parameterList[0])), command, transport,
-                   systemAddress);
+      ReturnResult(peer->GetLastPing(SystemAddress(parameterList[0])), command, transport, systemAddress);
    } else if (strcmp(command, "GetLowestPing") == 0) {
-      ReturnResult(peer->GetLowestPing(SystemAddress(parameterList[0])), command, transport,
-                   systemAddress);
+      ReturnResult(peer->GetLowestPing(SystemAddress(parameterList[0])), command, transport, systemAddress);
    } else if (strcmp(command, "SetOccasionalPing") == 0) {
       peer->SetOccasionalPing(atoi(parameterList[0]) != 0);
       ReturnResult(command, transport, systemAddress);
@@ -199,8 +180,7 @@ bool RakNetCommandParser::OnCommand(const char *command, unsigned numParameters,
    } else if (strcmp(command, "GetInternalID") == 0) {
       ReturnResult(peer->GetInternalID(), command, transport, systemAddress);
    } else if (strcmp(command, "GetExternalID") == 0) {
-      ReturnResult(peer->GetExternalID(SystemAddress(parameterList[0])), command, transport,
-                   systemAddress);
+      ReturnResult(peer->GetExternalID(SystemAddress(parameterList[0])), command, transport, systemAddress);
    } else if (strcmp(command, "SetTimeoutTime") == 0) {
       peer->SetTimeoutTime(atoi(parameterList[0]), SystemAddress(parameterList[1]));
       ReturnResult(command, transport, systemAddress);
@@ -217,14 +197,13 @@ bool RakNetCommandParser::OnCommand(const char *command, unsigned numParameters,
    } else if (strcmp(command, "GetNumberOfAddresses") == 0) {
       ReturnResult((int)peer->GetNumberOfAddresses(), command, transport, systemAddress);
    } else if (strcmp(command, "GetLocalIP") == 0) {
-      ReturnResult((char *)peer->GetLocalIP(atoi(parameterList[0])), command, transport,
-                   systemAddress);
+      ReturnResult((char *)peer->GetLocalIP(atoi(parameterList[0])), command, transport, systemAddress);
    } else if (strcmp(command, "AllowConnectionResponseIPMigration") == 0) {
       peer->AllowConnectionResponseIPMigration(atoi(parameterList[0]) != 0);
       ReturnResult(command, transport, systemAddress);
    } else if (strcmp(command, "AdvertiseSystem") == 0) {
-      peer->AdvertiseSystem(parameterList[0], (unsigned short)atoi(parameterList[1]),
-                            parameterList[2], atoi(parameterList[3]));
+      peer->AdvertiseSystem(parameterList[0], (unsigned short)atoi(parameterList[1]), parameterList[2],
+                            atoi(parameterList[3]));
       ReturnResult(command, transport, systemAddress);
    } else if (strcmp(command, "SetIncomingPassword") == 0) {
       peer->SetIncomingPassword(parameterList[0], atoi(parameterList[1]));
@@ -244,12 +223,10 @@ bool RakNetCommandParser::OnCommand(const char *command, unsigned numParameters,
 
 const char *RakNetCommandParser::GetName(void) const { return "RakNet"; }
 
-void RakNetCommandParser::SendHelp(TransportInterface *transport,
-                                   const SystemAddress &systemAddress) {
+void RakNetCommandParser::SendHelp(TransportInterface *transport, const SystemAddress &systemAddress) {
    if (peer) {
       transport->Send(systemAddress, "The RakNet parser provides mirror functions to RakPeer\r\n");
-      transport->Send(systemAddress,
-                      "SystemAddresss take two parameters: send <BinaryAddress> <Port>.\r\n");
+      transport->Send(systemAddress, "SystemAddresss take two parameters: send <BinaryAddress> <Port>.\r\n");
       transport->Send(systemAddress, "For bool, send 1 or 0.\r\n");
    } else {
       transport->Send(systemAddress, "Parser not active.  Call SetRakPeerInterface.\r\n");

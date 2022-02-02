@@ -27,18 +27,15 @@ RelayPlugin::~RelayPlugin() {
    DataStructures::List<RakString> keyList;
    strToGuidHash.GetAsList(itemList, keyList, _FILE_AND_LINE_);
    guidToStrHash.Clear(_FILE_AND_LINE_);
-   for (unsigned int i = 0; i < itemList.Size(); i++)
-      RakNet::OP_DELETE(itemList[i], _FILE_AND_LINE_);
-   for (unsigned int i = 0; i < chatRooms.Size(); i++)
-      RakNet::OP_DELETE(chatRooms[i], _FILE_AND_LINE_);
+   for (unsigned int i = 0; i < itemList.Size(); i++) RakNet::OP_DELETE(itemList[i], _FILE_AND_LINE_);
+   for (unsigned int i = 0; i < chatRooms.Size(); i++) RakNet::OP_DELETE(chatRooms[i], _FILE_AND_LINE_);
 }
 
 RelayPluginEnums RelayPlugin::AddParticipantOnServer(const RakString &key, const RakNetGUID &guid) {
    ConnectionState cs = rakPeerInterface->GetConnectionState(guid);
    if (cs != IS_CONNECTED) return RPE_ADD_CLIENT_TARGET_NOT_CONNECTED;
 
-   if (strToGuidHash.HasData(key) == true)
-      return RPE_ADD_CLIENT_NAME_ALREADY_IN_USE;  // Name already in use
+   if (strToGuidHash.HasData(key) == true) return RPE_ADD_CLIENT_NAME_ALREADY_IN_USE;  // Name already in use
 
    // If GUID is already in use, remove existing
    StrAndGuidAndRoom *strAndGuidExisting;
@@ -66,12 +63,9 @@ void RelayPlugin::RemoveParticipantOnServer(const RakNetGUID &guid) {
    }
 }
 
-void RelayPlugin::SetAcceptAddParticipantRequests(bool accept) {
-   acceptAddParticipantRequests = accept;
-}
+void RelayPlugin::SetAcceptAddParticipantRequests(bool accept) { acceptAddParticipantRequests = accept; }
 
-void RelayPlugin::AddParticipantRequestFromClient(const RakString &key,
-                                                  const RakNetGUID &relayPluginServerGuid) {
+void RelayPlugin::AddParticipantRequestFromClient(const RakString &key, const RakNetGUID &relayPluginServerGuid) {
    BitStream bsOut;
    bsOut.WriteCasted<MessageID>(ID_RELAY_PLUGIN);
    bsOut.WriteCasted<MessageID>(RPE_ADD_CLIENT_REQUEST_FROM_CLIENT);
@@ -87,9 +81,8 @@ void RelayPlugin::RemoveParticipantRequestFromClient(const RakNetGUID &relayPlug
 }
 // Send a message to a server running RelayPlugin, to forward a message to the system identified by
 // \a key
-void RelayPlugin::SendToParticipant(const RakNetGUID &relayPluginServerGuid, const RakString &key,
-                                    BitStream *bitStream, PacketPriority priority,
-                                    PacketReliability reliability, char orderingChannel) {
+void RelayPlugin::SendToParticipant(const RakNetGUID &relayPluginServerGuid, const RakString &key, BitStream *bitStream,
+                                    PacketPriority priority, PacketReliability reliability, char orderingChannel) {
    BitStream bsOut;
    bsOut.WriteCasted<MessageID>(ID_RELAY_PLUGIN);
    bsOut.WriteCasted<MessageID>(RPE_MESSAGE_TO_SERVER_FROM_CLIENT);
@@ -102,8 +95,7 @@ void RelayPlugin::SendToParticipant(const RakNetGUID &relayPluginServerGuid, con
 }
 
 void RelayPlugin::SendGroupMessage(const RakNetGUID &relayPluginServerGuid, BitStream *bitStream,
-                                   PacketPriority priority, PacketReliability reliability,
-                                   char orderingChannel) {
+                                   PacketPriority priority, PacketReliability reliability, char orderingChannel) {
    BitStream bsOut;
    bsOut.WriteCasted<MessageID>(ID_RELAY_PLUGIN);
    bsOut.WriteCasted<MessageID>(RPE_GROUP_MESSAGE_FROM_CLIENT);
@@ -156,8 +148,7 @@ PluginReceiveResult RelayPlugin::OnReceive(Packet *packet) {
                bsOut.WriteCompressed((*strAndGuidSender)->str);
                bsOut.AlignWriteToByteBoundary();
                bsOut.Write(bsData);
-               SendUnified(&bsOut, priority, reliability, orderingChannel, (*strAndGuid)->guid,
-                           false);
+               SendUnified(&bsOut, priority, reliability, orderingChannel, (*strAndGuid)->guid, false);
             }
 
             return RR_STOP_PROCESSING_AND_DEALLOCATE;
@@ -213,8 +204,7 @@ void RelayPlugin::OnClosedConnection(const SystemAddress &systemAddress, RakNetG
    RemoveParticipantOnServer(rakNetGUID);
 }
 
-RelayPlugin::RP_Group *RelayPlugin::JoinGroup(RP_Group *room,
-                                              StrAndGuidAndRoom **strAndGuidSender) {
+RelayPlugin::RP_Group *RelayPlugin::JoinGroup(RP_Group *room, StrAndGuidAndRoom **strAndGuidSender) {
    if (strAndGuidSender == 0) return 0;
 
    NotifyUsersInRoom(room, RPE_USER_ENTERED_ROOM, (*strAndGuidSender)->str);
@@ -319,8 +309,7 @@ void RelayPlugin::SendMessageToRoom(StrAndGuidAndRoom **strAndGuidSender, BitStr
          RP_Group *room = chatRooms[i];
          for (unsigned int i = 0; i < room->usersInRoom.Size(); i++) {
             if (room->usersInRoom[i].guid != (*strAndGuidSender)->guid)
-               SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, room->usersInRoom[i].guid,
-                           false);
+               SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, room->usersInRoom[i].guid, false);
          }
 
          break;

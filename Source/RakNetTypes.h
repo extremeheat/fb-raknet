@@ -500,18 +500,10 @@ struct RAK_DLL_EXPORT uint24_t {
    inline bool operator!=(const uint24_t &right) const { return val != right.val; }
    inline bool operator>(const uint24_t &right) const { return val > right.val; }
    inline bool operator<(const uint24_t &right) const { return val < right.val; }
-   inline const uint24_t operator+(const uint24_t &other) const {
-      return uint24_t(val + other.val);
-   }
-   inline const uint24_t operator-(const uint24_t &other) const {
-      return uint24_t(val - other.val);
-   }
-   inline const uint24_t operator/(const uint24_t &other) const {
-      return uint24_t(val / other.val);
-   }
-   inline const uint24_t operator*(const uint24_t &other) const {
-      return uint24_t(val * other.val);
-   }
+   inline const uint24_t operator+(const uint24_t &other) const { return uint24_t(val + other.val); }
+   inline const uint24_t operator-(const uint24_t &other) const { return uint24_t(val - other.val); }
+   inline const uint24_t operator/(const uint24_t &other) const { return uint24_t(val / other.val); }
+   inline const uint24_t operator*(const uint24_t &other) const { return uint24_t(val * other.val); }
 
    inline uint24_t(const uint32_t &a) {
       val = a;

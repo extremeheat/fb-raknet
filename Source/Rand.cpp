@@ -72,8 +72,7 @@ using namespace RakNet;
 void seedMT(unsigned int seed, unsigned int *state, unsigned int *&next, int &left);
 unsigned int reloadMT(unsigned int *state, unsigned int *&next, int &left);
 unsigned int randomMT(unsigned int *state, unsigned int *&next, int &left);
-void fillBufferMT(void *buffer, unsigned int bytes, unsigned int *state, unsigned int *&next,
-                  int &left);
+void fillBufferMT(void *buffer, unsigned int bytes, unsigned int *state, unsigned int *&next, int &left);
 float frandomMT(unsigned int *state, unsigned int *&next, int &left);
 
 // Uses global vars
@@ -85,9 +84,7 @@ unsigned int randomMT(void) { return randomMT(_state, _next, _left); }
 
 float frandomMT(void) { return frandomMT(_state, _next, _left); }
 
-void fillBufferMT(void *buffer, unsigned int bytes) {
-   fillBufferMT(buffer, bytes, _state, _next, _left);
-}
+void fillBufferMT(void *buffer, unsigned int bytes) { fillBufferMT(buffer, bytes, _state, _next, _left); }
 
 void seedMT(unsigned int seed, unsigned int *state, unsigned int *&next,
             int &left)  // Defined in cokus_c.c
@@ -159,8 +156,7 @@ unsigned int reloadMT(unsigned int *state, unsigned int *&next, int &left) {
    for (s0 = state[0], s1 = state[1], j = N - M + 1; --j; s0 = s1, s1 = *p2++)
       *p0++ = *pM++ ^ (mixBits(s0, s1) >> 1) ^ (loBit(s1) ? K : 0U);
 
-   for (pM = state, j = M; --j; s0 = s1, s1 = *p2++)
-      *p0++ = *pM++ ^ (mixBits(s0, s1) >> 1) ^ (loBit(s1) ? K : 0U);
+   for (pM = state, j = M; --j; s0 = s1, s1 = *p2++) *p0++ = *pM++ ^ (mixBits(s0, s1) >> 1) ^ (loBit(s1) ? K : 0U);
 
    s1 = state[0], *p0 = *pM ^ (mixBits(s0, s1) >> 1) ^ (loBit(s1) ? K : 0U);
 
@@ -192,8 +188,7 @@ unsigned int randomMT(unsigned int *state, unsigned int *&next, int &left) {
    // return(y ^ (y >> 18)) % 32767;
 }
 
-void fillBufferMT(void *buffer, unsigned int bytes, unsigned int *state, unsigned int *&next,
-                  int &left) {
+void fillBufferMT(void *buffer, unsigned int bytes, unsigned int *state, unsigned int *&next, int &left) {
    unsigned int offset = 0;
    unsigned int r;
    while (bytes - offset >= sizeof(r)) {
@@ -225,9 +220,7 @@ unsigned int RakNetRandom::RandomMT(void) { return randomMT(state, next, left); 
 
 float RakNetRandom::FrandomMT(void) { return frandomMT(state, next, left); }
 
-void RakNetRandom::FillBufferMT(void *buffer, unsigned int bytes) {
-   fillBufferMT(buffer, bytes, state, next, left);
-}
+void RakNetRandom::FillBufferMT(void *buffer, unsigned int bytes) { fillBufferMT(buffer, bytes, state, next, left); }
 
 /*
 int main(void)

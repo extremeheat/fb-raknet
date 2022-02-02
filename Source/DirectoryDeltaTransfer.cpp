@@ -55,8 +55,7 @@ class DDTCallback : public FileListTransferCBInterface {
    virtual void OnFileProgress(FileProgressStruct *fps) {
       char fullPathToDir[1024];
 
-      if (/* JE: Always true fps->onFileStruct->fileName && */ subdirLen <
-          strlen(fps->onFileStruct->fileName)) {
+      if (/* JE: Always true fps->onFileStruct->fileName && */ subdirLen < strlen(fps->onFileStruct->fileName)) {
          strcpy(fullPathToDir, outputSubdir);
          strcat(fullPathToDir, fps->onFileStruct->fileName + subdirLen);
       } else
@@ -64,9 +63,7 @@ class DDTCallback : public FileListTransferCBInterface {
 
       onFileCallback->OnFileProgress(fps);
    }
-   virtual bool OnDownloadComplete(DownloadCompleteStruct *dcs) {
-      return onFileCallback->OnDownloadComplete(dcs);
-   }
+   virtual bool OnDownloadComplete(DownloadCompleteStruct *dcs) { return onFileCallback->OnDownloadComplete(dcs); }
 };
 
 STATIC_FACTORY_DEFINITIONS(DirectoryDeltaTransfer, DirectoryDeltaTransfer);
@@ -80,17 +77,14 @@ DirectoryDeltaTransfer::DirectoryDeltaTransfer() {
    incrementalReadInterface = 0;
 }
 
-DirectoryDeltaTransfer::~DirectoryDeltaTransfer() {
-   RakNet::OP_DELETE(availableUploads, _FILE_AND_LINE_);
-}
+DirectoryDeltaTransfer::~DirectoryDeltaTransfer() { RakNet::OP_DELETE(availableUploads, _FILE_AND_LINE_); }
 
 void DirectoryDeltaTransfer::SetFileListTransferPlugin(FileListTransfer *flt) {
    if (fileListTransfer) {
       DataStructures::List<FileListProgress *> fileListProgressList;
       fileListTransfer->GetCallbacks(fileListProgressList);
       unsigned int i;
-      for (i = 0; i < fileListProgressList.Size(); i++)
-         availableUploads->RemoveCallback(fileListProgressList[i]);
+      for (i = 0; i < fileListProgressList.Size(); i++) availableUploads->RemoveCallback(fileListProgressList[i]);
    }
 
    fileListTransfer = flt;
@@ -99,8 +93,7 @@ void DirectoryDeltaTransfer::SetFileListTransferPlugin(FileListTransfer *flt) {
       DataStructures::List<FileListProgress *> fileListProgressList;
       flt->GetCallbacks(fileListProgressList);
       unsigned int i;
-      for (i = 0; i < fileListProgressList.Size(); i++)
-         availableUploads->AddCallback(fileListProgressList[i]);
+      for (i = 0; i < fileListProgressList.Size(); i++) availableUploads->AddCallback(fileListProgressList[i]);
    } else {
       availableUploads->ClearCallbacks();
    }
@@ -118,8 +111,7 @@ void DirectoryDeltaTransfer::SetApplicationDirectory(const char *pathToApplicati
    }
 }
 
-void DirectoryDeltaTransfer::SetUploadSendParameters(PacketPriority _priority,
-                                                     char _orderingChannel) {
+void DirectoryDeltaTransfer::SetUploadSendParameters(PacketPriority _priority, char _orderingChannel) {
    priority = _priority;
    orderingChannel = _orderingChannel;
 }
@@ -129,11 +121,12 @@ void DirectoryDeltaTransfer::AddUploadsFromSubdirectory(const char *subdir) {
                                            FileListNodeContext(0, 0, 0, 0));
 }
 
-unsigned short DirectoryDeltaTransfer::DownloadFromSubdirectory(
-    FileList &localFiles, const char *subdir, const char *outputSubdir,
-    bool prependAppDirToOutputSubdir, SystemAddress host,
-    FileListTransferCBInterface *onFileCallback, PacketPriority _priority, char _orderingChannel,
-    FileListProgress *cb) {
+unsigned short DirectoryDeltaTransfer::DownloadFromSubdirectory(FileList &localFiles, const char *subdir,
+                                                                const char *outputSubdir,
+                                                                bool prependAppDirToOutputSubdir, SystemAddress host,
+                                                                FileListTransferCBInterface *onFileCallback,
+                                                                PacketPriority _priority, char _orderingChannel,
+                                                                FileListProgress *cb) {
    RakAssert(host != UNASSIGNED_SYSTEM_ADDRESS);
 
    DDTCallback *transferCallback;
@@ -144,8 +137,7 @@ unsigned short DirectoryDeltaTransfer::DownloadFromSubdirectory(
    transferCallback = RakNet::OP_NEW<DDTCallback>(_FILE_AND_LINE_);
    if (subdir && subdir[0]) {
       transferCallback->subdirLen = (unsigned int)strlen(subdir);
-      if (subdir[transferCallback->subdirLen - 1] != '/' &&
-          subdir[transferCallback->subdirLen - 1] != '\\')
+      if (subdir[transferCallback->subdirLen - 1] != '/' && subdir[transferCallback->subdirLen - 1] != '\\')
          transferCallback->subdirLen++;
    } else
       transferCallback->subdirLen = 0;
@@ -174,24 +166,23 @@ unsigned short DirectoryDeltaTransfer::DownloadFromSubdirectory(
    return setId;
 }
 
-unsigned short DirectoryDeltaTransfer::DownloadFromSubdirectory(
-    const char *subdir, const char *outputSubdir, bool prependAppDirToOutputSubdir,
-    SystemAddress host, FileListTransferCBInterface *onFileCallback, PacketPriority _priority,
-    char _orderingChannel, FileListProgress *cb) {
+unsigned short DirectoryDeltaTransfer::DownloadFromSubdirectory(const char *subdir, const char *outputSubdir,
+                                                                bool prependAppDirToOutputSubdir, SystemAddress host,
+                                                                FileListTransferCBInterface *onFileCallback,
+                                                                PacketPriority _priority, char _orderingChannel,
+                                                                FileListProgress *cb) {
    FileList localFiles;
    // Get a hash of all the files that we already have (if any)
-   localFiles.AddFilesFromDirectory(prependAppDirToOutputSubdir ? applicationDirectory : 0,
-                                    outputSubdir, true, false, true,
-                                    FileListNodeContext(0, 0, 0, 0));
-   return DownloadFromSubdirectory(localFiles, subdir, outputSubdir, prependAppDirToOutputSubdir,
-                                   host, onFileCallback, _priority, _orderingChannel, cb);
+   localFiles.AddFilesFromDirectory(prependAppDirToOutputSubdir ? applicationDirectory : 0, outputSubdir, true, false,
+                                    true, FileListNodeContext(0, 0, 0, 0));
+   return DownloadFromSubdirectory(localFiles, subdir, outputSubdir, prependAppDirToOutputSubdir, host, onFileCallback,
+                                   _priority, _orderingChannel, cb);
 }
 
 void DirectoryDeltaTransfer::GenerateHashes(FileList &localFiles, const char *outputSubdir,
                                             bool prependAppDirToOutputSubdir) {
-   localFiles.AddFilesFromDirectory(prependAppDirToOutputSubdir ? applicationDirectory : 0,
-                                    outputSubdir, true, false, true,
-                                    FileListNodeContext(0, 0, 0, 0));
+   localFiles.AddFilesFromDirectory(prependAppDirToOutputSubdir ? applicationDirectory : 0, outputSubdir, true, false,
+                                    true, FileListNodeContext(0, 0, 0, 0));
 }
 
 void DirectoryDeltaTransfer::ClearUploads(void) { availableUploads->Clear(); }
@@ -222,8 +213,8 @@ void DirectoryDeltaTransfer::OnDownloadRequest(Packet *packet) {
 
    // This will call the ddtCallback interface that was passed to FileListTransfer::SetupReceive on
    // the remote system
-   fileListTransfer->Send(&delta, rakPeerInterface, packet->systemAddress, setId, priority,
-                          orderingChannel, incrementalReadInterface, chunkSize);
+   fileListTransfer->Send(&delta, rakPeerInterface, packet->systemAddress, setId, priority, orderingChannel,
+                          incrementalReadInterface, chunkSize);
 }
 
 PluginReceiveResult DirectoryDeltaTransfer::OnReceive(Packet *packet) {
@@ -236,9 +227,7 @@ PluginReceiveResult DirectoryDeltaTransfer::OnReceive(Packet *packet) {
    return RR_CONTINUE_PROCESSING;
 }
 
-unsigned DirectoryDeltaTransfer::GetNumberOfFilesForUpload(void) const {
-   return availableUploads->fileList.Size();
-}
+unsigned DirectoryDeltaTransfer::GetNumberOfFilesForUpload(void) const { return availableUploads->fileList.Size(); }
 
 void DirectoryDeltaTransfer::SetDownloadRequestIncrementalReadInterface(
     IncrementalReadInterface *_incrementalReadInterface, unsigned int _chunkSize) {

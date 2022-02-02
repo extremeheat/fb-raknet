@@ -42,12 +42,9 @@ MessageFilter::MessageFilter() { whenLastTimeoutCheck = RakNet::GetTime(); }
 
 MessageFilter::~MessageFilter() { Clear(); }
 
-void MessageFilter::SetAutoAddNewConnectionsToFilter(int filterSetID) {
-   autoAddNewConnectionsToFilter = filterSetID;
-}
+void MessageFilter::SetAutoAddNewConnectionsToFilter(int filterSetID) { autoAddNewConnectionsToFilter = filterSetID; }
 
-void MessageFilter::SetAllowMessageID(bool allow, int messageIDStart, int messageIDEnd,
-                                      int filterSetID) {
+void MessageFilter::SetAllowMessageID(bool allow, int messageIDStart, int messageIDEnd, int filterSetID) {
    RakAssert(messageIDStart <= messageIDEnd);
    FilterSet *filterSet = GetFilterSetByID(filterSetID);
    int i;
@@ -73,18 +70,19 @@ void MessageFilter::SetAllowRPC4(bool allow, const char *uniqueID, int filterSet
    }
 }
 
-void MessageFilter::SetActionOnDisallowedMessage(bool kickOnDisallowed, bool banOnDisallowed,
-                                                 RakNet::TimeMS banTimeMS, int filterSetID) {
+void MessageFilter::SetActionOnDisallowedMessage(bool kickOnDisallowed, bool banOnDisallowed, RakNet::TimeMS banTimeMS,
+                                                 int filterSetID) {
    FilterSet *filterSet = GetFilterSetByID(filterSetID);
    filterSet->kickOnDisallowedMessage = kickOnDisallowed;
    filterSet->disallowedMessageBanTimeMS = banTimeMS;
    filterSet->banOnDisallowedMessage = banOnDisallowed;
 }
 
-void MessageFilter::SetDisallowedMessageCallback(
-    int filterSetID, void *userData,
-    void (*invalidMessageCallback)(RakPeerInterface *peer, AddressOrGUID systemAddress,
-                                   int filterSetID, void *userData, unsigned char messageID)) {
+void MessageFilter::SetDisallowedMessageCallback(int filterSetID, void *userData,
+                                                 void (*invalidMessageCallback)(RakPeerInterface *peer,
+                                                                                AddressOrGUID systemAddress,
+                                                                                int filterSetID, void *userData,
+                                                                                unsigned char messageID)) {
    FilterSet *filterSet = GetFilterSetByID(filterSetID);
    filterSet->invalidMessageCallback = invalidMessageCallback;
    filterSet->disallowedCallbackUserData = userData;
@@ -92,16 +90,14 @@ void MessageFilter::SetDisallowedMessageCallback(
 
 void MessageFilter::SetTimeoutCallback(int filterSetID, void *userData,
                                        void (*invalidMessageCallback)(RakPeerInterface *peer,
-                                                                      AddressOrGUID systemAddress,
-                                                                      int filterSetID,
+                                                                      AddressOrGUID systemAddress, int filterSetID,
                                                                       void *userData)) {
    FilterSet *filterSet = GetFilterSetByID(filterSetID);
    filterSet->timeoutCallback = invalidMessageCallback;
    filterSet->timeoutUserData = userData;
 }
 
-void MessageFilter::SetFilterMaxTime(int allowedTimeMS, bool banOnExceed, RakNet::TimeMS banTimeMS,
-                                     int filterSetID) {
+void MessageFilter::SetFilterMaxTime(int allowedTimeMS, bool banOnExceed, RakNet::TimeMS banTimeMS, int filterSetID) {
    FilterSet *filterSet = GetFilterSetByID(filterSetID);
    filterSet->maxMemberTimeMS = allowedTimeMS;
    filterSet->banOnFilterTimeExceed = banOnExceed;
@@ -209,9 +205,7 @@ void MessageFilter::Clear(void) {
    filterList.Clear(false, _FILE_AND_LINE_);
 }
 
-void MessageFilter::DeallocateFilterSet(FilterSet *filterSet) {
-   RakNet::OP_DELETE(filterSet, _FILE_AND_LINE_);
-}
+void MessageFilter::DeallocateFilterSet(FilterSet *filterSet) { RakNet::OP_DELETE(filterSet, _FILE_AND_LINE_); }
 
 FilterSet *MessageFilter::GetFilterSetByID(int filterSetID) {
    RakAssert(filterSetID >= 0);
@@ -238,8 +232,7 @@ FilterSet *MessageFilter::GetFilterSetByID(int filterSetID) {
    }
 }
 
-void MessageFilter::OnInvalidMessage(FilterSet *filterSet, AddressOrGUID systemAddress,
-                                     unsigned char messageID) {
+void MessageFilter::OnInvalidMessage(FilterSet *filterSet, AddressOrGUID systemAddress, unsigned char messageID) {
    if (filterSet->invalidMessageCallback)
       filterSet->invalidMessageCallback(rakPeerInterface, systemAddress, filterSet->filterSetID,
                                         filterSet->disallowedCallbackUserData, messageID);
@@ -269,8 +262,7 @@ void MessageFilter::Update(void) {
       unsigned int index;
       for (index = 0; index < itemList.Size(); index++) {
          if (itemList[index].filter && itemList[index].filter->maxMemberTimeMS > 0 &&
-             curTime - itemList[index].timeEnteredThisSet >=
-                 itemList[index].filter->maxMemberTimeMS) {
+             curTime - itemList[index].timeEnteredThisSet >= itemList[index].filter->maxMemberTimeMS) {
             if (itemList[index].filter->timeoutCallback)
                itemList[index].filter->timeoutCallback(rakPeerInterface, keyList[index],
                                                        itemList[index].filter->filterSetID,
@@ -295,8 +287,7 @@ void MessageFilter::Update(void) {
    }
 }
 
-void MessageFilter::OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
-                                    bool isIncoming) {
+void MessageFilter::OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID, bool isIncoming) {
    (void)systemAddress;
    (void)rakNetGUID;
    (void)isIncoming;

@@ -39,15 +39,14 @@ class VariableListDeltaTracker {
       RakNet::BitStream temp;
       temp.Write(varData);
       if (nextWriteIndex >= variableList.Size()) {
-         variableList.Push(VariableLastValueNode(temp.GetData(), temp.GetNumberOfBytesUsed()),
-                           _FILE_AND_LINE_);
+         variableList.Push(VariableLastValueNode(temp.GetData(), temp.GetNumberOfBytesUsed()), _FILE_AND_LINE_);
          nextWriteIndex++;
          return true;  // Different because it's new
       }
 
       if (temp.GetNumberOfBytesUsed() != variableList[nextWriteIndex].byteLength) {
-         variableList[nextWriteIndex].lastData = (char *)rakRealloc_Ex(
-             variableList[nextWriteIndex].lastData, temp.GetNumberOfBytesUsed(), _FILE_AND_LINE_);
+         variableList[nextWriteIndex].lastData =
+             (char *)rakRealloc_Ex(variableList[nextWriteIndex].lastData, temp.GetNumberOfBytesUsed(), _FILE_AND_LINE_);
          variableList[nextWriteIndex].byteLength = temp.GetNumberOfBytesUsed();
          memcpy(variableList[nextWriteIndex].lastData, temp.GetData(), temp.GetNumberOfBytesUsed());
          nextWriteIndex++;
@@ -55,8 +54,7 @@ class VariableListDeltaTracker {
          return true;  // Different because the serialized size is different
       }
       if (variableList[nextWriteIndex].isDirty == false &&
-          memcmp(temp.GetData(), variableList[nextWriteIndex].lastData,
-                 variableList[nextWriteIndex].byteLength) == 0) {
+          memcmp(temp.GetData(), variableList[nextWriteIndex].lastData, variableList[nextWriteIndex].byteLength) == 0) {
          nextWriteIndex++;
          return false;  // Same because not dirty and memcmp is the same
       }
@@ -81,8 +79,8 @@ class VariableListDeltaTracker {
    /// Calls WriteVarToBitstream(). Additionally, adds the boolean result of WriteVar() to boolean
    /// bit array
    template <class VarType>
-   bool WriteVarToBitstream(const VarType &varData, RakNet::BitStream *bitStream,
-                            unsigned char *bArray, unsigned short writeOffset) {
+   bool WriteVarToBitstream(const VarType &varData, RakNet::BitStream *bitStream, unsigned char *bArray,
+                            unsigned short writeOffset) {
       if (WriteVarToBitstream(varData, bitStream) == true) {
          BitSize_t numberOfBitsMod8 = writeOffset & 7;
 

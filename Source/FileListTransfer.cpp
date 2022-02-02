@@ -68,16 +68,14 @@ FileListReceiver::FileListReceiver() {
 
 FileListReceiver::~FileListReceiver() {
    unsigned int i = 0;
-   for (i = 0; i < pushedFiles.Size(); i++)
-      rakFree_Ex(pushedFiles[i].flrMemoryBlock, _FILE_AND_LINE_);
+   for (i = 0; i < pushedFiles.Size(); i++) rakFree_Ex(pushedFiles[i].flrMemoryBlock, _FILE_AND_LINE_);
 }
 
 STATIC_FACTORY_DEFINITIONS(FileListTransfer, FileListTransfer)
 
 void FileListTransfer::FileToPushRecipient::DeleteThis(void) {
    ////	filesToPushMutex.Lock();
-   for (unsigned int j = 0; j < filesToPush.Size(); j++)
-      RakNet::OP_DELETE(filesToPush[j], _FILE_AND_LINE_);
+   for (unsigned int j = 0; j < filesToPush.Size(); j++) RakNet::OP_DELETE(filesToPush[j], _FILE_AND_LINE_);
    ////	filesToPushMutex.Unlock();
    RakNet::OP_DELETE(this, _FILE_AND_LINE_);
 }
@@ -115,8 +113,8 @@ void FileListTransfer::StartIncrementalReadThreads(int numThreads, int threadPri
    threadPool.StartThreads(numThreads, 0);
 }
 
-unsigned short FileListTransfer::SetupReceive(FileListTransferCBInterface *handler,
-                                              bool deleteHandler, SystemAddress allowedSender) {
+unsigned short FileListTransfer::SetupReceive(FileListTransferCBInterface *handler, bool deleteHandler,
+                                              SystemAddress allowedSender) {
    if (rakPeerInterface && rakPeerInterface->GetConnectionState(allowedSender) != IS_CONNECTED)
       return (unsigned short)-1;
    FileListReceiver *receiver;
@@ -124,8 +122,7 @@ unsigned short FileListTransfer::SetupReceive(FileListTransferCBInterface *handl
    if (fileListReceivers.Has(setId)) {
       receiver = fileListReceivers.Get(setId);
       receiver->downloadHandler->OnDereference();
-      if (receiver->deleteDownloadHandler)
-         RakNet::OP_DELETE(receiver->downloadHandler, _FILE_AND_LINE_);
+      if (receiver->deleteDownloadHandler) RakNet::OP_DELETE(receiver->downloadHandler, _FILE_AND_LINE_);
       RakNet::OP_DELETE(receiver, _FILE_AND_LINE_);
       fileListReceivers.Delete(setId);
    }
@@ -144,11 +141,9 @@ unsigned short FileListTransfer::SetupReceive(FileListTransferCBInterface *handl
    return oldId;
 }
 
-void FileListTransfer::Send(FileList *fileList, RakNet::RakPeerInterface *rakPeer,
-                            SystemAddress recipient, unsigned short setID, PacketPriority priority,
-                            char orderingChannel,
-                            IncrementalReadInterface *_incrementalReadInterface,
-                            unsigned int _chunkSize) {
+void FileListTransfer::Send(FileList *fileList, RakNet::RakPeerInterface *rakPeer, SystemAddress recipient,
+                            unsigned short setID, PacketPriority priority, char orderingChannel,
+                            IncrementalReadInterface *_incrementalReadInterface, unsigned int _chunkSize) {
    for (unsigned int flpcIndex = 0; flpcIndex < fileListProgressCallbacks.Size(); flpcIndex++)
       fileList->AddCallback(fileListProgressCallbacks[flpcIndex]);
 
@@ -175,8 +170,7 @@ void FileListTransfer::Send(FileList *fileList, RakNet::RakPeerInterface *rakPee
       outBitstream.WriteCompressed(totalLength);
 
       if (rakPeer)
-         rakPeer->Send(&outBitstream, priority, RELIABLE_ORDERED, orderingChannel, recipient,
-                       false);
+         rakPeer->Send(&outBitstream, priority, RELIABLE_ORDERED, orderingChannel, recipient, false);
       else
          SendUnified(&outBitstream, priority, RELIABLE_ORDERED, orderingChannel, recipient, false);
 
@@ -206,12 +200,10 @@ void FileListTransfer::Send(FileList *fileList, RakNet::RakPeerInterface *rakPee
             outBitstream << fileList->fileList[i].context;
             // outBitstream.Write(fileList->fileList[i].context);
             outBitstream.Write(setID);
-            StringCompressor::Instance()->EncodeString(fileList->fileList[i].filename, 512,
-                                                       &outBitstream);
+            StringCompressor::Instance()->EncodeString(fileList->fileList[i].filename, 512, &outBitstream);
 
             outBitstream.WriteCompressed(i);
-            outBitstream.WriteCompressed(
-                fileList->fileList[i].dataLengthBytes);  // Original length in bytes
+            outBitstream.WriteCompressed(fileList->fileList[i].dataLengthBytes);  // Original length in bytes
 
             outBitstream.AlignWriteToByteBoundary();
 
@@ -219,8 +211,7 @@ void FileListTransfer::Send(FileList *fileList, RakNet::RakPeerInterface *rakPee
             lengths[0] = outBitstream.GetNumberOfBytesUsed();
             dataBlocks[1] = fileList->fileList[i].data;
             lengths[1] = fileList->fileList[i].dataLengthBytes;
-            SendListUnified(dataBlocks, lengths, 2, priority, RELIABLE_ORDERED, orderingChannel,
-                            recipient, false);
+            SendListUnified(dataBlocks, lengths, 2, priority, RELIABLE_ORDERED, orderingChannel, recipient, false);
          }
       }
 
@@ -229,8 +220,7 @@ void FileListTransfer::Send(FileList *fileList, RakNet::RakPeerInterface *rakPee
 
          fileToPushRecipientListMutex.Lock();
          for (unsigned int i = 0; i < fileToPushRecipientList.Size(); i++) {
-            if (fileToPushRecipientList[i]->systemAddress == recipient &&
-                fileToPushRecipientList[i]->setId == setId) {
+            if (fileToPushRecipientList[i]->systemAddress == recipient && fileToPushRecipientList[i]->setId == setId) {
                // 					ftpr=fileToPushRecipientList[i];
                // 					ftpr->AddRef();
                // 					break;
@@ -265,8 +255,7 @@ void FileListTransfer::Send(FileList *fileList, RakNet::RakPeerInterface *rakPee
          fileListProgressCallbacks[flpcIndex]->OnFilePushesComplete(recipient, setID);
 
       if (rakPeer)
-         rakPeer->Send(&outBitstream, priority, RELIABLE_ORDERED, orderingChannel, recipient,
-                       false);
+         rakPeer->Send(&outBitstream, priority, RELIABLE_ORDERED, orderingChannel, recipient, false);
       else
          SendUnified(&outBitstream, priority, RELIABLE_ORDERED, orderingChannel, recipient, false);
    }
@@ -303,8 +292,7 @@ bool FileListTransfer::DecodeSetHeader(Packet *packet) {
    if (anythingToWrite) {
       inBitStream.ReadCompressed(fileListReceiver->setCount);
       if (inBitStream.ReadCompressed(fileListReceiver->setTotalFinalLength)) {
-         fileListReceiver->setTotalCompressedTransmissionLength =
-             fileListReceiver->setTotalFinalLength;
+         fileListReceiver->setTotalCompressedTransmissionLength = fileListReceiver->setTotalFinalLength;
          fileListReceiver->gotSetHeader = true;
          return true;
       }
@@ -371,8 +359,7 @@ bool FileListTransfer::DecodeFile(Packet *packet, bool isTheFullFile) {
    RakAssert(fileListReceiver->gotSetHeader == true);
 #endif
 
-   if (StringCompressor::Instance()->DecodeString(onFileStruct.fileName, 512, &inBitStream) ==
-       false) {
+   if (StringCompressor::Instance()->DecodeString(onFileStruct.fileName, 512, &inBitStream) == false) {
 #ifdef _DEBUG
       RakAssert(0);
 #endif
@@ -398,8 +385,7 @@ bool FileListTransfer::DecodeFile(Packet *packet, bool isTheFullFile) {
    // User callback for this file.
    if (isTheFullFile) {
       inBitStream.AlignReadToByteBoundary();
-      onFileStruct.fileData =
-          (char *)rakMalloc_Ex((size_t)onFileStruct.byteLengthOfThisFile, _FILE_AND_LINE_);
+      onFileStruct.fileData = (char *)rakMalloc_Ex((size_t)onFileStruct.byteLengthOfThisFile, _FILE_AND_LINE_);
       inBitStream.Read((char *)onFileStruct.fileData, onFileStruct.byteLengthOfThisFile);
 
       FileListTransferCBInterface::FileProgressStruct fps;
@@ -418,8 +404,7 @@ bool FileListTransfer::DecodeFile(Packet *packet, bool isTheFullFile) {
       // Got a complete file
       // Either we are using IncrementalReadInterface and it was a small file or
       // We are not using IncrementalReadInterface
-      if (fileListReceiver->downloadHandler->OnFile(&onFileStruct))
-         rakFree_Ex(onFileStruct.fileData, _FILE_AND_LINE_);
+      if (fileListReceiver->downloadHandler->OnFile(&onFileStruct)) rakFree_Ex(onFileStruct.fileData, _FILE_AND_LINE_);
 
       fileListReceiver->filesReceived++;
 
@@ -485,13 +470,11 @@ PluginReceiveResult FileListTransfer::OnReceive(Packet *packet) {
          return RR_STOP_PROCESSING_AND_DEALLOCATE;
       case ID_DOWNLOAD_PROGRESS:
          if (packet->length > sizeof(MessageID) + sizeof(unsigned int) * 3) {
-            if (packet->data[sizeof(MessageID) + sizeof(unsigned int) * 3] ==
-                ID_FILE_LIST_TRANSFER_FILE) {
+            if (packet->data[sizeof(MessageID) + sizeof(unsigned int) * 3] == ID_FILE_LIST_TRANSFER_FILE) {
                DecodeFile(packet, false);
                return RR_STOP_PROCESSING_AND_DEALLOCATE;
             }
-            if (packet->data[sizeof(MessageID) + sizeof(unsigned int) * 3] ==
-                ID_FILE_LIST_REFERENCE_PUSH) {
+            if (packet->data[sizeof(MessageID) + sizeof(unsigned int) * 3] == ID_FILE_LIST_REFERENCE_PUSH) {
                OnReferencePush(packet, false);
                return RR_STOP_PROCESSING_AND_DEALLOCATE;
             }
@@ -547,8 +530,7 @@ void FileListTransfer::CancelReceive(unsigned short setId) {
    }
    FileListReceiver *fileListReceiver = fileListReceivers.Get(setId);
    fileListReceiver->downloadHandler->OnDereference();
-   if (fileListReceiver->deleteDownloadHandler)
-      RakNet::OP_DELETE(fileListReceiver->downloadHandler, _FILE_AND_LINE_);
+   if (fileListReceiver->deleteDownloadHandler) RakNet::OP_DELETE(fileListReceiver->downloadHandler, _FILE_AND_LINE_);
    RakNet::OP_DELETE(fileListReceiver, _FILE_AND_LINE_);
    fileListReceivers.Delete(setId);
 }
@@ -597,9 +579,7 @@ void FileListTransfer::RemoveReceiver(SystemAddress systemAddress) {
    fileToPushRecipientListMutex.Unlock();
 }
 
-bool FileListTransfer::IsHandlerActive(unsigned short setId) {
-   return fileListReceivers.Has(setId);
-}
+bool FileListTransfer::IsHandlerActive(unsigned short setId) { return fileListReceivers.Has(setId); }
 
 void FileListTransfer::AddCallback(FileListProgress *cb) {
    if (cb == 0) return;
@@ -613,9 +593,7 @@ void FileListTransfer::RemoveCallback(FileListProgress *cb) {
    if (idx != (unsigned int)-1) fileListProgressCallbacks.RemoveAtIndex(idx);
 }
 
-void FileListTransfer::ClearCallbacks(void) {
-   fileListProgressCallbacks.Clear(true, _FILE_AND_LINE_);
-}
+void FileListTransfer::ClearCallbacks(void) { fileListProgressCallbacks.Clear(true, _FILE_AND_LINE_); }
 
 void FileListTransfer::GetCallbacks(DataStructures::List<FileListProgress *> &callbacks) {
    callbacks = fileListProgressCallbacks;
@@ -691,8 +669,7 @@ void FileListTransfer::OnReferencePush(Packet *packet, bool isTheFullFile) {
    RakAssert(fileListReceiver->gotSetHeader == true);
 #endif
 
-   if (StringCompressor::Instance()->DecodeString(onFileStruct.fileName, 512, &inBitStream) ==
-       false) {
+   if (StringCompressor::Instance()->DecodeString(onFileStruct.fileName, 512, &inBitStream) == false) {
 #ifdef _DEBUG
       RakAssert(0);
 #endif
@@ -736,15 +713,14 @@ void FileListTransfer::OnReferencePush(Packet *packet, bool isTheFullFile) {
       if (mb.flrMemoryBlock) {
          // Either the very first block, or a subsequent block and allocateIrIDataChunkAutomatically
          // was true for the first block
-         memcpy(mb.flrMemoryBlock + offset,
-                inBitStream.GetData() + BITS_TO_BYTES(inBitStream.GetReadOffset()), amountToRead);
+         memcpy(mb.flrMemoryBlock + offset, inBitStream.GetData() + BITS_TO_BYTES(inBitStream.GetReadOffset()),
+                amountToRead);
          fps.iriDataChunk = mb.flrMemoryBlock + offset;
       } else {
          // In here mb.flrMemoryBlock is null
          // This means the first block explicitly deallocated the memory, and no blocks will be
          // permanently held by RakNet
-         fps.iriDataChunk =
-             (char *)inBitStream.GetData() + BITS_TO_BYTES(inBitStream.GetReadOffset());
+         fps.iriDataChunk = (char *)inBitStream.GetData() + BITS_TO_BYTES(inBitStream.GetReadOffset());
       }
 
       onFileStruct.bytesDownloadedForThisFile = offset + chunkLength;
@@ -752,8 +728,7 @@ void FileListTransfer::OnReferencePush(Packet *packet, bool isTheFullFile) {
       onFileStruct.bytesDownloadedForThisSet = fileListReceiver->setTotalDownloadedLength;
    } else {
       onFileStruct.bytesDownloadedForThisFile = offset + partLength * partCount;
-      onFileStruct.bytesDownloadedForThisSet =
-          fileListReceiver->setTotalDownloadedLength + partCount * partLength;
+      onFileStruct.bytesDownloadedForThisSet = fileListReceiver->setTotalDownloadedLength + partCount * partLength;
       fps.iriDataChunk = (char *)inBitStream.GetData() + BITS_TO_BYTES(inBitStream.GetReadOffset());
    }
 
@@ -796,8 +771,7 @@ void FileListTransfer::OnReferencePush(Packet *packet, bool isTheFullFile) {
 
       // Incremental read interface sent us a file chunk
       // This is the last file chunk we were waiting for to consider the file done
-      if (fileListReceiver->downloadHandler->OnFile(&onFileStruct))
-         rakFree_Ex(oldFileData, _FILE_AND_LINE_);
+      if (fileListReceiver->downloadHandler->OnFile(&onFileStruct)) rakFree_Ex(oldFileData, _FILE_AND_LINE_);
       fileListReceiver->pushedFiles.Delete(onFileStruct.fileIndex);
 
       fileListReceiver->filesReceived++;
@@ -825,8 +799,7 @@ void FileListTransfer::OnReferencePush(Packet *packet, bool isTheFullFile) {
          fileListReceiver->downloadHandler->OnFileProgress(&fps);
 
          if (fps.allocateIrIDataChunkAutomatically == false) {
-            rakFree_Ex(fileListReceiver->pushedFiles.Get(onFileStruct.fileIndex).flrMemoryBlock,
-                       _FILE_AND_LINE_);
+            rakFree_Ex(fileListReceiver->pushedFiles.Get(onFileStruct.fileIndex).flrMemoryBlock, _FILE_AND_LINE_);
             fileListReceiver->pushedFiles.Get(onFileStruct.fileIndex).flrMemoryBlock = 0;
          }
       } else {
@@ -839,8 +812,8 @@ void FileListTransfer::OnReferencePush(Packet *packet, bool isTheFullFile) {
                 (offset + partCount * fileListReceiver->partLength) / fileListReceiver->partLength;
          else
             currentNotificationIndex = (offset + chunkLength) / fileListReceiver->partLength;
-         unreadBytes = onFileStruct.byteLengthOfThisFile -
-                       ((currentNotificationIndex + 1) * fileListReceiver->partLength);
+         unreadBytes =
+             onFileStruct.byteLengthOfThisFile - ((currentNotificationIndex + 1) * fileListReceiver->partLength);
          fps.partCount = currentNotificationIndex;
          fps.partTotal = totalNotifications;
 
@@ -878,8 +851,7 @@ Got ID_FILE_LIST_REFERENCE_PUSH_ACK. Calls OnReferencePushAck, calls SendIRIToAd
 SendIRIToAddressCB
 */
 
-int SendIRIToAddressCB(FileListTransfer::ThreadData threadData, bool *returnOutput,
-                       void *perThreadData) {
+int SendIRIToAddressCB(FileListTransfer::ThreadData threadData, bool *returnOutput, void *perThreadData) {
    (void)perThreadData;
 
    FileListTransfer *fileListTransfer = threadData.fileListTransfer;
@@ -898,8 +870,7 @@ int SendIRIToAddressCB(FileListTransfer::ThreadData threadData, bool *returnOutp
 
    fileListTransfer->fileToPushRecipientListMutex.Lock();
    for (ftpIndex = 0; ftpIndex < fileListTransfer->fileToPushRecipientList.Size(); ftpIndex++) {
-      FileListTransfer::FileToPushRecipient *ftpr =
-          fileListTransfer->fileToPushRecipientList[ftpIndex];
+      FileListTransfer::FileToPushRecipient *ftpr = fileListTransfer->fileToPushRecipientList[ftpIndex];
       // Referenced by both ftpr and list
       ftpr->AddRef();
 
@@ -924,9 +895,8 @@ int SendIRIToAddressCB(FileListTransfer::ThreadData threadData, bool *returnOutp
          }
 
          // Read the next file chunk
-         bytesRead = ftp->incrementalReadInterface->GetFilePart(ftp->fileListNode.fullPathToFile,
-                                                                ftp->currentOffset, ftp->chunkSize,
-                                                                buff, ftp->fileListNode.context);
+         bytesRead = ftp->incrementalReadInterface->GetFilePart(ftp->fileListNode.fullPathToFile, ftp->currentOffset,
+                                                                ftp->chunkSize, buff, ftp->fileListNode.context);
 
          bool done = ftp->fileListNode.dataLengthBytes == ftp->currentOffset + bytesRead;
          while (done && ftp->currentOffset == 0 && smallFileTotalSize < ftp->chunkSize) {
@@ -947,20 +917,17 @@ int SendIRIToAddressCB(FileListTransfer::ThreadData threadData, bool *returnOutp
             // outBitstream.Write(ftp->fileListNode.context);
             outBitstream << ftp->fileListNode.context;
             outBitstream.Write(setId);
-            StringCompressor::Instance()->EncodeString(ftp->fileListNode.filename, 512,
-                                                       &outBitstream);
+            StringCompressor::Instance()->EncodeString(ftp->fileListNode.filename, 512, &outBitstream);
             outBitstream.WriteCompressed(ftp->setIndex);
-            outBitstream.WriteCompressed(
-                ftp->fileListNode.dataLengthBytes);  // Original length in bytes
+            outBitstream.WriteCompressed(ftp->fileListNode.dataLengthBytes);  // Original length in bytes
             outBitstream.AlignWriteToByteBoundary();
             dataBlocks[0] = (char *)outBitstream.GetData();
             lengths[0] = outBitstream.GetNumberOfBytesUsed();
             dataBlocks[1] = (const char *)buff;
             lengths[1] = bytesRead;
 
-            fileListTransfer->SendListUnified(dataBlocks, lengths, 2, ftp->packetPriority,
-                                              RELIABLE_ORDERED, ftp->orderingChannel, systemAddress,
-                                              false);
+            fileListTransfer->SendListUnified(dataBlocks, lengths, 2, ftp->packetPriority, RELIABLE_ORDERED,
+                                              ftp->orderingChannel, systemAddress, false);
 
             // LWS : fixed freed pointer reference
             //				unsigned int chunkSize = ftp->chunkSize;
@@ -971,9 +938,8 @@ int SendIRIToAddressCB(FileListTransfer::ThreadData threadData, bool *returnOutp
             ftp = ftpr->filesToPush.Pop();
             ////ftpr->filesToPushMutex.Unlock();
 
-            bytesRead = ftp->incrementalReadInterface->GetFilePart(
-                ftp->fileListNode.fullPathToFile, ftp->currentOffset, ftp->chunkSize, buff,
-                ftp->fileListNode.context);
+            bytesRead = ftp->incrementalReadInterface->GetFilePart(ftp->fileListNode.fullPathToFile, ftp->currentOffset,
+                                                                   ftp->chunkSize, buff, ftp->fileListNode.context);
             done = ftp->fileListNode.dataLengthBytes == ftp->currentOffset + bytesRead;
          }
 
@@ -984,18 +950,16 @@ int SendIRIToAddressCB(FileListTransfer::ThreadData threadData, bool *returnOutp
          outBitstream.Write(setId);
          StringCompressor::Instance()->EncodeString(ftp->fileListNode.filename, 512, &outBitstream);
          outBitstream.WriteCompressed(ftp->setIndex);
-         outBitstream.WriteCompressed(
-             ftp->fileListNode.dataLengthBytes);  // Original length in bytes
+         outBitstream.WriteCompressed(ftp->fileListNode.dataLengthBytes);  // Original length in bytes
          outBitstream.WriteCompressed(ftp->currentOffset);
          ftp->currentOffset += bytesRead;
          outBitstream.WriteCompressed(bytesRead);
          outBitstream.Write(done);
 
-         for (unsigned int flpcIndex = 0;
-              flpcIndex < fileListTransfer->fileListProgressCallbacks.Size(); flpcIndex++)
+         for (unsigned int flpcIndex = 0; flpcIndex < fileListTransfer->fileListProgressCallbacks.Size(); flpcIndex++)
             fileListTransfer->fileListProgressCallbacks[flpcIndex]->OnFilePush(
-                ftp->fileListNode.filename, ftp->fileListNode.fileLengthBytes,
-                ftp->currentOffset - bytesRead, bytesRead, done, systemAddress, setId);
+                ftp->fileListNode.filename, ftp->fileListNode.fileLengthBytes, ftp->currentOffset - bytesRead,
+                bytesRead, done, systemAddress, setId);
 
          dataBlocks[0] = (char *)outBitstream.GetData();
          lengths[0] = outBitstream.GetNumberOfBytesUsed();
@@ -1017,10 +981,9 @@ int SendIRIToAddressCB(FileListTransfer::ThreadData threadData, bool *returnOutp
             if (ftpr->filesToPush.Size() == 0) {
                ////ftpr->filesToPushMutex.Unlock();
 
-               for (unsigned int flpcIndex = 0;
-                    flpcIndex < fileListTransfer->fileListProgressCallbacks.Size(); flpcIndex++)
-                  fileListTransfer->fileListProgressCallbacks[flpcIndex]->OnFilePushesComplete(
-                      systemAddress, setId);
+               for (unsigned int flpcIndex = 0; flpcIndex < fileListTransfer->fileListProgressCallbacks.Size();
+                    flpcIndex++)
+                  fileListTransfer->fileListProgressCallbacks[flpcIndex]->OnFilePushesComplete(systemAddress, setId);
 
                // Remove ftpr from fileToPushRecipientList
                fileListTransfer->RemoveFromList(ftpr);
@@ -1037,8 +1000,8 @@ int SendIRIToAddressCB(FileListTransfer::ThreadData threadData, bool *returnOutp
 
          // 2/12/2012 Moved this line at after the if (done) block above.
          // See http://www.jenkinssoftware.com/forum/index.php?topic=4768.msg19738#msg19738
-         fileListTransfer->SendListUnified(dataBlocks, lengths, 2, packetPriority, RELIABLE_ORDERED,
-                                           orderingChannel, systemAddress, false);
+         fileListTransfer->SendListUnified(dataBlocks, lengths, 2, packetPriority, RELIABLE_ORDERED, orderingChannel,
+                                           systemAddress, false);
 
          rakFree_Ex(buff, _FILE_AND_LINE_);
          return 0;

@@ -34,15 +34,13 @@ template <class channel_key_type, class heap_data_type,
 class RAK_DLL_EXPORT OrderedChannelHeap {
   public:
    static void IMPLEMENT_DEFAULT_COMPARISON(void) {
-      DataStructures::defaultMapKeyComparison<channel_key_type>(channel_key_type(),
-                                                                channel_key_type());
+      DataStructures::defaultMapKeyComparison<channel_key_type>(channel_key_type(), channel_key_type());
    }
 
    OrderedChannelHeap();
    ~OrderedChannelHeap();
    void Push(const channel_key_type &channelID, const heap_data_type &data);
-   void PushAtHead(const unsigned index, const channel_key_type &channelID,
-                   const heap_data_type &data);
+   void PushAtHead(const unsigned index, const channel_key_type &channelID, const heap_data_type &data);
    heap_data_type Pop(const unsigned startingIndex = 0);
    heap_data_type Peek(const unsigned startingIndex) const;
    void AddChannel(const channel_key_type &channelID, const double weight);
@@ -74,13 +72,11 @@ class RAK_DLL_EXPORT OrderedChannelHeap {
 
 template <class channel_key_type, class heap_data_type,
           int (*channel_key_comparison_func)(const channel_key_type &, const channel_key_type &)>
-OrderedChannelHeap<channel_key_type, heap_data_type,
-                   channel_key_comparison_func>::OrderedChannelHeap() {}
+OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison_func>::OrderedChannelHeap() {}
 
 template <class channel_key_type, class heap_data_type,
           int (*channel_key_comparison_func)(const channel_key_type &, const channel_key_type &)>
-OrderedChannelHeap<channel_key_type, heap_data_type,
-                   channel_key_comparison_func>::~OrderedChannelHeap() {
+OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison_func>::~OrderedChannelHeap() {
    Clear();
 }
 
@@ -93,8 +89,7 @@ void OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison
 
 template <class channel_key_type, class heap_data_type,
           int (*channel_key_comparison_func)(const channel_key_type &, const channel_key_type &)>
-void OrderedChannelHeap<channel_key_type, heap_data_type,
-                        channel_key_comparison_func>::GreatestRandResult(void) {
+void OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison_func>::GreatestRandResult(void) {
    double greatest;
    unsigned i;
    greatest = 0.0;
@@ -122,16 +117,14 @@ void OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison
       if (maxRange == 0.0) maxRange = 1.0;
       minRange = 0.0;
    } else if (index >= queueAndWeight->randResultQueue.Size()) {
-      maxRange =
-          queueAndWeight->randResultQueue[queueAndWeight->randResultQueue.Size() - 1] * .99999999;
+      maxRange = queueAndWeight->randResultQueue[queueAndWeight->randResultQueue.Size() - 1] * .99999999;
       minRange = 0.0;
    } else {
       if (index == 0) {
          maxRange = GreatestRandResult();
          if (maxRange == queueAndWeight->randResultQueue[0]) maxRange = 1.0;
       } else if (index >= queueAndWeight->randResultQueue.Size())
-         maxRange = queueAndWeight->randResultQueue[queueAndWeight->randResultQueue.Size() - 1] *
-                    .99999999;
+         maxRange = queueAndWeight->randResultQueue[queueAndWeight->randResultQueue.Size() - 1] * .99999999;
       else
          maxRange = queueAndWeight->randResultQueue[index - 1] * .99999999;
 
@@ -154,8 +147,8 @@ void OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison
 
 template <class channel_key_type, class heap_data_type,
           int (*channel_key_comparison_func)(const channel_key_type &, const channel_key_type &)>
-heap_data_type OrderedChannelHeap<channel_key_type, heap_data_type,
-                                  channel_key_comparison_func>::Pop(const unsigned startingIndex) {
+heap_data_type OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison_func>::Pop(
+    const unsigned startingIndex) {
    RakAssert(startingIndex < heap.Size());
 
    QueueAndWeight *queueAndWeight = map.Get(heap[startingIndex].channel);
@@ -165,8 +158,7 @@ heap_data_type OrderedChannelHeap<channel_key_type, heap_data_type,
       unsigned indiceCount = 0;
       unsigned i;
       for (i = 0; i < startingIndex; i++)
-         if (channel_key_comparison_func(heap[i].channel, heap[startingIndex].channel) == 0)
-            indiceCount++;
+         if (channel_key_comparison_func(heap[i].channel, heap[startingIndex].channel) == 0) indiceCount++;
       queueAndWeight->randResultQueue.RemoveAtIndex(indiceCount);
    } else {
       // TODO - ordered channel heap uses progressively lower values as items are inserted.  But
@@ -183,8 +175,7 @@ heap_data_type OrderedChannelHeap<channel_key_type, heap_data_type,
 
 template <class channel_key_type, class heap_data_type,
           int (*channel_key_comparison_func)(const channel_key_type &, const channel_key_type &)>
-heap_data_type
-OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison_func>::Peek(
+heap_data_type OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison_func>::Peek(
     const unsigned startingIndex) const {
    HeapChannelAndData heapChannelAndData = heap.Peek(startingIndex);
    return heapChannelAndData.data;
@@ -202,8 +193,8 @@ void OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison
 
 template <class channel_key_type, class heap_data_type,
           int (*channel_key_comparison_func)(const channel_key_type &, const channel_key_type &)>
-void OrderedChannelHeap<channel_key_type, heap_data_type,
-                        channel_key_comparison_func>::RemoveChannel(channel_key_type channelID) {
+void OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison_func>::RemoveChannel(
+    channel_key_type channelID) {
    if (map.Has(channelID)) {
       unsigned i;
       i = map.GetIndexAtKey(channelID);
@@ -220,23 +211,20 @@ void OrderedChannelHeap<channel_key_type, heap_data_type,
 
 template <class channel_key_type, class heap_data_type,
           int (*channel_key_comparison_func)(const channel_key_type &, const channel_key_type &)>
-unsigned OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison_func>::Size(
-    void) const {
+unsigned OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison_func>::Size(void) const {
    return heap.Size();
 }
 
 template <class channel_key_type, class heap_data_type,
           int (*channel_key_comparison_func)(const channel_key_type &, const channel_key_type &)>
-heap_data_type &
-OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison_func>::operator[](
+heap_data_type &OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison_func>::operator[](
     const unsigned int position) const {
    return heap[position].data;
 }
 
 template <class channel_key_type, class heap_data_type,
           int (*channel_key_comparison_func)(const channel_key_type &, const channel_key_type &)>
-unsigned
-OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison_func>::ChannelSize(
+unsigned OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison_func>::ChannelSize(
     const channel_key_type &channelID) {
    QueueAndWeight *queueAndWeight = map.Get(channelID);
    return queueAndWeight->randResultQueue.Size();
@@ -244,8 +232,7 @@ OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison_func
 
 template <class channel_key_type, class heap_data_type,
           int (*channel_key_comparison_func)(const channel_key_type &, const channel_key_type &)>
-void OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison_func>::Clear(
-    void) {
+void OrderedChannelHeap<channel_key_type, heap_data_type, channel_key_comparison_func>::Clear(void) {
    unsigned i;
    for (i = 0; i < map.Size(); i++) RakNet::OP_DELETE(map[i], _FILE_AND_LINE_);
    map.Clear(_FILE_AND_LINE_);

@@ -88,17 +88,15 @@ class MLKeyRef {
 /// will implement the comparison operators under the following conditions
 /// 1. _DataType is a pointer to a class or structure
 /// 2. The key is a member variable of _DataType
-#define DEFINE_MULTILIST_PTR_TO_MEMBER_COMPARISONS(_CLASS_NAME_, _KEY_TYPE_,                       \
-                                                   _MEMBER_VARIABLE_NAME_)                         \
-   bool operator<(const DataStructures::MLKeyRef<_KEY_TYPE_> &inputKey, const _CLASS_NAME_ *cls) { \
-      return inputKey.Get() < cls->_MEMBER_VARIABLE_NAME_;                                         \
-   }                                                                                               \
-   bool operator>(const DataStructures::MLKeyRef<_KEY_TYPE_> &inputKey, const _CLASS_NAME_ *cls) { \
-      return inputKey.Get() > cls->_MEMBER_VARIABLE_NAME_;                                         \
-   }                                                                                               \
-   bool operator==(const DataStructures::MLKeyRef<_KEY_TYPE_> &inputKey,                           \
-                   const _CLASS_NAME_ *cls) {                                                      \
-      return inputKey.Get() == cls->_MEMBER_VARIABLE_NAME_;                                        \
+#define DEFINE_MULTILIST_PTR_TO_MEMBER_COMPARISONS(_CLASS_NAME_, _KEY_TYPE_, _MEMBER_VARIABLE_NAME_) \
+   bool operator<(const DataStructures::MLKeyRef<_KEY_TYPE_> &inputKey, const _CLASS_NAME_ *cls) {   \
+      return inputKey.Get() < cls->_MEMBER_VARIABLE_NAME_;                                           \
+   }                                                                                                 \
+   bool operator>(const DataStructures::MLKeyRef<_KEY_TYPE_> &inputKey, const _CLASS_NAME_ *cls) {   \
+      return inputKey.Get() > cls->_MEMBER_VARIABLE_NAME_;                                           \
+   }                                                                                                 \
+   bool operator==(const DataStructures::MLKeyRef<_KEY_TYPE_> &inputKey, const _CLASS_NAME_ *cls) {  \
+      return inputKey.Get() == cls->_MEMBER_VARIABLE_NAME_;                                          \
    }
 
 typedef uint32_t DefaultIndexType;
@@ -122,8 +120,7 @@ class RAK_DLL_EXPORT Multilist {
    /// QUEUE is FIFO
    /// Ordered list is inserted in order
    void Push(const _DataType &d, const char *file = __FILE__, unsigned int line = __LINE__);
-   void Push(const _DataType &d, const _KeyType &key, const char *file = __FILE__,
-             unsigned int line = __LINE__);
+   void Push(const _DataType &d, const _KeyType &key, const char *file = __FILE__, unsigned int line = __LINE__);
 
    /// \brief Gets or removes and gets an element from the list, according to the same rules as
    /// Push(). Ordered list is LIFO for the purposes of Pop and Peek.
@@ -142,19 +139,16 @@ class RAK_DLL_EXPORT Multilist {
 
    /// \brief Stack,Queue: Inserts at index indicated, elements are shifted.
    /// Ordered list: Inserts, position is ignored
-   void InsertAtIndex(const _DataType &d, _IndexType index, const char *file = __FILE__,
-                      unsigned int line = __LINE__);
+   void InsertAtIndex(const _DataType &d, _IndexType index, const char *file = __FILE__, unsigned int line = __LINE__);
 
    /// \brief Unordered list, removes at index indicated, swaps last element with that element.
    /// Otherwise, array is shifted left to overwrite removed element
    /// \details Index[0] returns the same as Pop() for a queue.
    /// Same as PopOpposite() for the list and ordered list
-   void RemoveAtIndex(_IndexType position, const char *file = __FILE__,
-                      unsigned int line = __LINE__);
+   void RemoveAtIndex(_IndexType position, const char *file = __FILE__, unsigned int line = __LINE__);
 
    /// \brief Find the index of \a key, and remove at that index.
-   bool RemoveAtKey(_KeyType key, bool assertIfDoesNotExist, const char *file = __FILE__,
-                    unsigned int line = __LINE__);
+   bool RemoveAtKey(_KeyType key, bool assertIfDoesNotExist, const char *file = __FILE__, unsigned int line = __LINE__);
 
    /// \brief Finds the index of \a key. Return -1 if the key is not found.
    _IndexType GetIndexOf(_KeyType key) const;
@@ -168,8 +162,8 @@ class RAK_DLL_EXPORT Multilist {
    _DataType GetPtr(_KeyType key) const;
 
    /// \brief Iterate over the list, calling the function pointer on each element.
-   void ForEach(void (*func)(_DataType &item, const char *file, unsigned int line),
-                const char *file, unsigned int line);
+   void ForEach(void (*func)(_DataType &item, const char *file, unsigned int line), const char *file,
+                unsigned int line);
    void ForEach(void (*func)(_DataType &item));
 
    /// \brief Returns if the list is empty.
@@ -180,13 +174,11 @@ class RAK_DLL_EXPORT Multilist {
 
    /// \brief Empties the list. The list is not deallocated if it is small,
    /// unless \a deallocateSmallBlocks is true
-   void Clear(bool deallocateSmallBlocks = true, const char *file = __FILE__,
-              unsigned int line = __LINE__);
+   void Clear(bool deallocateSmallBlocks = true, const char *file = __FILE__, unsigned int line = __LINE__);
 
    /// \brief Empties the list, first calling RakNet::OP_Delete on all items.
    /// \details The list is not deallocated if it is small, unless \a deallocateSmallBlocks is true
-   void ClearPointers(bool deallocateSmallBlocks = true, const char *file = __FILE__,
-                      unsigned int line = __LINE__);
+   void ClearPointers(bool deallocateSmallBlocks = true, const char *file = __FILE__, unsigned int line = __LINE__);
 
    /// \brief Empty one item from the list, first calling RakNet::OP_Delete on that item.
    void ClearPointer(_KeyType key, const char *file = __FILE__, unsigned int line = __LINE__);
@@ -305,16 +297,15 @@ Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::Multilist(const Mult
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-Multilist<_MultilistType, _DataType, _KeyType, _IndexType> &
-Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::operator=(const Multilist &source) {
+Multilist<_MultilistType, _DataType, _KeyType, _IndexType>
+    &Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::operator=(const Multilist &source) {
    Clear(true);
    CopySource(source);
    return *this;
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::CopySource(
-    const Multilist &source) {
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::CopySource(const Multilist &source) {
    dataSize = source.GetSize();
    ascendingSort = source.ascendingSort;
    sortState = source.sortState;
@@ -334,8 +325,7 @@ void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::CopySource(
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-_DataType &Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::operator[](
-    const _IndexType position) const {
+_DataType &Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::operator[](const _IndexType position) const {
    RakAssert(position < GetSize());
 
    if (GetMultilistType() == ML_QUEUE) {
@@ -349,17 +339,14 @@ _DataType &Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::operator[
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::Push(const _DataType &d,
-                                                                      const char *file,
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::Push(const _DataType &d, const char *file,
                                                                       unsigned int line) {
    Push(d, d, file, line);
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::Push(const _DataType &d,
-                                                                      const _KeyType &key,
-                                                                      const char *file,
-                                                                      unsigned int line) {
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::Push(const _DataType &d, const _KeyType &key,
+                                                                      const char *file, unsigned int line) {
    ReallocateIfNeeded(file, line);
 
    if (GetMultilistType() == ML_UNORDERED_LIST || GetMultilistType() == ML_STACK) {
@@ -375,8 +362,7 @@ void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::Push(const _Dat
       InsertInOrderedList(d, key);
    }
 
-   if (GetMultilistType() == ML_UNORDERED_LIST || GetMultilistType() == ML_STACK ||
-       GetMultilistType() == ML_QUEUE) {
+   if (GetMultilistType() == ML_UNORDERED_LIST || GetMultilistType() == ML_STACK || GetMultilistType() == ML_QUEUE) {
       // Break sort if no longer sorted
       if (sortState != ML_UNSORTED && dataSize > 1) {
          if (ascendingSort) {
@@ -391,8 +377,7 @@ void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::Push(const _Dat
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-_DataType &Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::Pop(const char *file,
-                                                                           unsigned int line) {
+_DataType &Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::Pop(const char *file, unsigned int line) {
    RakAssert(IsEmpty() == false);
    DeallocateIfNeeded(file, line);
    if (GetMultilistType() == ML_UNORDERED_LIST || GetMultilistType() == ML_STACK ||
@@ -424,17 +409,14 @@ _DataType &Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::Peek(void
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::PushOpposite(const _DataType &d,
-                                                                              const char *file,
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::PushOpposite(const _DataType &d, const char *file,
                                                                               unsigned int line) {
    PushOpposite(d, d, file, line);
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::PushOpposite(const _DataType &d,
-                                                                              const _KeyType &key,
-                                                                              const char *file,
-                                                                              unsigned int line) {
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::PushOpposite(const _DataType &d, const _KeyType &key,
+                                                                              const char *file, unsigned int line) {
    ReallocateIfNeeded(file, line);
 
    // Unordered list Push at back
@@ -452,8 +434,7 @@ void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::PushOpposite(co
       InsertInOrderedList(d, key);
    }
 
-   if (GetMultilistType() == ML_UNORDERED_LIST || GetMultilistType() == ML_STACK ||
-       GetMultilistType() == ML_QUEUE) {
+   if (GetMultilistType() == ML_UNORDERED_LIST || GetMultilistType() == ML_STACK || GetMultilistType() == ML_QUEUE) {
       // Break sort if no longer sorted
       if (sortState != ML_UNSORTED && dataSize > 1) {
          if (ascendingSort) {
@@ -466,8 +447,8 @@ void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::PushOpposite(co
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-_DataType &Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::PopOpposite(
-    const char *file, unsigned int line) {
+_DataType &Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::PopOpposite(const char *file,
+                                                                                   unsigned int line) {
    RakAssert(IsEmpty() == false);
    if (GetMultilistType() == ML_UNORDERED_LIST || GetMultilistType() == ML_STACK ||
        GetMultilistType() == ML_ORDERED_LIST) {
@@ -514,10 +495,8 @@ _DataType &Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::PeekOppos
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::InsertAtIndex(const _DataType &d,
-                                                                               _IndexType index,
-                                                                               const char *file,
-                                                                               unsigned int line) {
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::InsertAtIndex(const _DataType &d, _IndexType index,
+                                                                               const char *file, unsigned int line) {
    ReallocateIfNeeded(file, line);
 
    if (GetMultilistType() == ML_UNORDERED_LIST || GetMultilistType() == ML_STACK ||
@@ -573,8 +552,7 @@ void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::InsertAtIndex(c
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::RemoveAtIndex(_IndexType position,
-                                                                               const char *file,
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::RemoveAtIndex(_IndexType position, const char *file,
                                                                                unsigned int line) {
    RakAssert(position < dataSize);
    RakAssert(IsEmpty() == false);
@@ -619,8 +597,8 @@ void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::RemoveAtIndex(_
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-bool Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::RemoveAtKey(
-    _KeyType key, bool assertIfDoesNotExist, const char *file, unsigned int line) {
+bool Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::RemoveAtKey(_KeyType key, bool assertIfDoesNotExist,
+                                                                             const char *file, unsigned int line) {
    _IndexType index = GetIndexOf(key);
    if (index == (_IndexType)-1) {
       RakAssert(assertIfDoesNotExist == false && "RemoveAtKey element not found");
@@ -631,8 +609,7 @@ bool Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::RemoveAtKey(
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-_IndexType Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::GetIndexOf(
-    _KeyType key) const {
+_IndexType Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::GetIndexOf(_KeyType key) const {
    _IndexType i;
    if (IsSorted()) {
       bool objectExists;
@@ -655,8 +632,7 @@ _IndexType Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::GetIndexO
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-_IndexType Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::GetInsertionIndex(
-    _KeyType key) const {
+_IndexType Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::GetInsertionIndex(_KeyType key) const {
    _IndexType i;
    if (IsSorted()) {
       bool objectExists;
@@ -686,16 +662,15 @@ _DataType Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::GetPtr(_Ke
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::ForEach(
-    void (*func)(_DataType &item, const char *file, unsigned int line), const char *file,
-    unsigned int line) {
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::ForEach(void (*func)(_DataType &item, const char *file,
+                                                                                      unsigned int line),
+                                                                         const char *file, unsigned int line) {
    _IndexType i;
    for (i = 0; i < dataSize; i++) func(operator[](i), file, line);
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::ForEach(
-    void (*func)(_DataType &item)) {
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::ForEach(void (*func)(_DataType &item)) {
    _IndexType i;
    for (i = 0; i < dataSize; i++) func(operator[](i));
 }
@@ -711,8 +686,7 @@ _IndexType Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::GetSize(v
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::Clear(bool deallocateSmallBlocks,
-                                                                       const char *file,
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::Clear(bool deallocateSmallBlocks, const char *file,
                                                                        unsigned int line) {
    dataSize = 0;
    if (GetMultilistType() == ML_ORDERED_LIST)
@@ -733,16 +707,15 @@ void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::Clear(bool deal
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::ClearPointers(
-    bool deallocateSmallBlocks, const char *file, unsigned int line) {
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::ClearPointers(bool deallocateSmallBlocks,
+                                                                               const char *file, unsigned int line) {
    _IndexType i;
    for (i = 0; i < dataSize; i++) RakNet::OP_DELETE(operator[](i), file, line);
    Clear(deallocateSmallBlocks, file, line);
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::ClearPointer(_KeyType key,
-                                                                              const char *file,
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::ClearPointer(_KeyType key, const char *file,
                                                                               unsigned int line) {
    _IndexType i;
    i = GetIndexOf(key);
@@ -760,8 +733,7 @@ void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::ReverseList(voi
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::Reallocate(_IndexType size,
-                                                                            const char *file,
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::Reallocate(_IndexType size, const char *file,
                                                                             unsigned int line) {
    _IndexType newAllocationSize;
    if (size < dataSize)
@@ -795,8 +767,8 @@ void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::TagSorted(void)
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::QSortAscending(
-    _IndexType leftEdge, _IndexType rightEdge) {
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::QSortAscending(_IndexType leftEdge,
+                                                                                _IndexType rightEdge) {
    _DataType temp;
    _IndexType left = leftEdge;
    _IndexType right = rightEdge;
@@ -834,8 +806,8 @@ void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::QSortAscending(
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::QSortDescending(
-    _IndexType leftEdge, _IndexType rightEdge) {
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::QSortDescending(_IndexType leftEdge,
+                                                                                 _IndexType rightEdge) {
    _DataType temp;
    _IndexType left = leftEdge;
    _IndexType right = rightEdge;
@@ -893,15 +865,13 @@ bool Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::IsSorted(void) 
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-MultilistType Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::GetMultilistType(
-    void) const {
+MultilistType Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::GetMultilistType(void) const {
    if (_MultilistType == ML_VARIABLE_DURING_RUNTIME) return variableMultilistType;
    return _MultilistType;
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::SetMultilistType(
-    MultilistType newType) {
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::SetMultilistType(MultilistType newType) {
    RakAssert(_MultilistType == ML_VARIABLE_DURING_RUNTIME);
    switch (variableMultilistType) {
       case ML_UNORDERED_LIST:
@@ -985,9 +955,11 @@ void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::SetMultilistTyp
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::FindIntersection(
-    Multilist &source1, Multilist &source2, Multilist &intersection, Multilist &uniqueToSource1,
-    Multilist &uniqueToSource2) {
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::FindIntersection(Multilist &source1,
+                                                                                  Multilist &source2,
+                                                                                  Multilist &intersection,
+                                                                                  Multilist &uniqueToSource1,
+                                                                                  Multilist &uniqueToSource2) {
    _IndexType index1 = 0, index2 = 0;
    source1.SetSortOrder(true);
    source2.SetSortOrder(true);
@@ -1021,8 +993,8 @@ void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::FindIntersectio
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::ReallocateIfNeeded(
-    const char *file, unsigned int line) {
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::ReallocateIfNeeded(const char *file,
+                                                                                    unsigned int line) {
    if (dataSize < allocationSize) return;
 
    _IndexType newAllocationSize;
@@ -1040,8 +1012,8 @@ void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::ReallocateIfNee
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::DeallocateIfNeeded(
-    const char *file, unsigned int line) {
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::DeallocateIfNeeded(const char *file,
+                                                                                    unsigned int line) {
    if (allocationSize < 512) return;
    if (dataSize >= allocationSize / 3) return;
    if (dataSize <= preallocationSize) return;
@@ -1052,8 +1024,8 @@ void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::DeallocateIfNee
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::ReallocToSize(
-    _IndexType newAllocationSize, const char *file, unsigned int line) {
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::ReallocToSize(_IndexType newAllocationSize,
+                                                                               const char *file, unsigned int line) {
    _DataType *newData = RakNet::OP_NEW_ARRAY<_DataType>(newAllocationSize, file, line);
    _IndexType i;
    for (i = 0; i < dataSize; i++) newData[i] = operator[](i);
@@ -1080,8 +1052,8 @@ void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::ReverseListInte
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::InsertInOrderedList(
-    const _DataType &d, const _KeyType &key) {
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::InsertInOrderedList(const _DataType &d,
+                                                                                     const _KeyType &key) {
    RakAssert(GetMultilistType() == ML_ORDERED_LIST);
 
    bool objectExists;
@@ -1150,8 +1122,8 @@ _IndexType Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::GetIndexF
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::InsertShiftArrayRight(
-    const _DataType &d, _IndexType index) {
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::InsertShiftArrayRight(const _DataType &d,
+                                                                                       _IndexType index) {
    RakAssert(_MultilistType != ML_QUEUE);
 
    // Move the elements in the list to make room
@@ -1165,8 +1137,7 @@ void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::InsertShiftArra
 }
 
 template <const MultilistType _MultilistType, class _DataType, class _KeyType, class _IndexType>
-void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::DeleteShiftArrayLeft(
-    _IndexType index) {
+void Multilist<_MultilistType, _DataType, _KeyType, _IndexType>::DeleteShiftArrayLeft(_IndexType index) {
    RakAssert(index < dataSize);
    RakAssert(_MultilistType != ML_QUEUE);
 

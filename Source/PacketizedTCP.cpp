@@ -34,14 +34,12 @@ void PacketizedTCP::Stop(void) {
    ClearAllConnections();
 }
 
-void PacketizedTCP::Send(const char *data, unsigned length, const SystemAddress &systemAddress,
-                         bool broadcast) {
+void PacketizedTCP::Send(const char *data, unsigned length, const SystemAddress &systemAddress, bool broadcast) {
    PTCPHeader dataLength;
    dataLength = length;
 #ifndef __BITSTREAM_NATIVE_END
    if (RakNet::BitStream::DoEndianSwap())
-      RakNet::BitStream::ReverseBytes((unsigned char *)&length, (unsigned char *)&dataLength,
-                                      sizeof(dataLength));
+      RakNet::BitStream::ReverseBytes((unsigned char *)&length, (unsigned char *)&dataLength, sizeof(dataLength));
 #else
    dataLength = length;
 #endif
@@ -55,9 +53,8 @@ void PacketizedTCP::Send(const char *data, unsigned length, const SystemAddress 
    TCPInterface::SendList(dataArray, lengthsArray, 2, systemAddress, broadcast);
 }
 
-bool PacketizedTCP::SendList(const char **data, const unsigned int *lengths,
-                             const int numParameters, const SystemAddress &systemAddress,
-                             bool broadcast) {
+bool PacketizedTCP::SendList(const char **data, const unsigned int *lengths, const int numParameters,
+                             const SystemAddress &systemAddress, bool broadcast) {
    if (isStarted.GetValue() == 0) return false;
    if (data == 0) return false;
    if (systemAddress == UNASSIGNED_SYSTEM_ADDRESS && broadcast == false) return false;
@@ -71,8 +68,8 @@ bool PacketizedTCP::SendList(const char **data, const unsigned int *lengths,
    PTCPHeader dataLength;
 #ifndef __BITSTREAM_NATIVE_END
    if (RakNet::BitStream::DoEndianSwap())
-      RakNet::BitStream::ReverseBytes((unsigned char *)&totalLengthOfUserData,
-                                      (unsigned char *)&dataLength, sizeof(dataLength));
+      RakNet::BitStream::ReverseBytes((unsigned char *)&totalLengthOfUserData, (unsigned char *)&dataLength,
+                                      sizeof(dataLength));
 #else
    dataLength = totalLengthOfUserData;
 #endif
@@ -85,8 +82,7 @@ bool PacketizedTCP::SendList(const char **data, const unsigned int *lengths,
       dataArray[i + 1] = data[i];
       lengthsArray[i + 1] = lengths[i];
    }
-   return TCPInterface::SendList(dataArray, lengthsArray, numParameters + 1, systemAddress,
-                                 broadcast);
+   return TCPInterface::SendList(dataArray, lengthsArray, numParameters + 1, systemAddress, broadcast);
 }
 
 void PacketizedTCP::PushNotificationsToQueues(void) {
@@ -145,16 +141,14 @@ Packet *PacketizedTCP::Receive(void) {
          if (index < connections.Size()) {
             DataStructures::ByteQueue *bq = connections[index];
             // Buffer data
-            bq->WriteBytes((const char *)incomingPacket->data, incomingPacket->length,
-                           _FILE_AND_LINE_);
+            bq->WriteBytes((const char *)incomingPacket->data, incomingPacket->length, _FILE_AND_LINE_);
             systemAddressFromPacket = incomingPacket->systemAddress;
             PTCPHeader dataLength;
 
             // Peek the header to see if a full message is waiting
             bq->ReadBytes((char *)&dataLength, sizeof(PTCPHeader), true);
             if (RakNet::BitStream::DoEndianSwap())
-               RakNet::BitStream::ReverseBytesInPlace((unsigned char *)&dataLength,
-                                                      sizeof(dataLength));
+               RakNet::BitStream::ReverseBytesInPlace((unsigned char *)&dataLength, sizeof(dataLength));
             // Header indicates packet length. If enough data is available, read out and return one
             // packet
             if (bq->GetBytesWritten() >= dataLength + sizeof(PTCPHeader)) {
@@ -179,8 +173,7 @@ Packet *PacketizedTCP::Receive(void) {
                   // Peek the header to see if a full message is waiting
                   if (bq->ReadBytes((char *)&dataLength, sizeof(PTCPHeader), true)) {
                      if (RakNet::BitStream::DoEndianSwap())
-                        RakNet::BitStream::ReverseBytesInPlace((unsigned char *)&dataLength,
-                                                               sizeof(dataLength));
+                        RakNet::BitStream::ReverseBytesInPlace((unsigned char *)&dataLength, sizeof(dataLength));
                   } else
                      break;
                } while (bq->GetBytesWritten() >= dataLength + sizeof(PTCPHeader));
@@ -191,14 +184,12 @@ Packet *PacketizedTCP::Receive(void) {
                // Return ID_DOWNLOAD_PROGRESS
                if (newWritten / 65536 != oldWritten / 65536) {
                   outgoingPacket = RakNet::OP_NEW<Packet>(_FILE_AND_LINE_);
-                  outgoingPacket->length =
-                      sizeof(MessageID) + sizeof(unsigned int) * 2 + sizeof(unsigned int) + 65536;
+                  outgoingPacket->length = sizeof(MessageID) + sizeof(unsigned int) * 2 + sizeof(unsigned int) + 65536;
                   outgoingPacket->bitSize = BYTES_TO_BITS(incomingPacket->length);
                   outgoingPacket->guid = UNASSIGNED_RAKNET_GUID;
                   outgoingPacket->systemAddress = incomingPacket->systemAddress;
                   outgoingPacket->deleteData = false;
-                  outgoingPacket->data =
-                      (unsigned char *)rakMalloc_Ex(outgoingPacket->length, _FILE_AND_LINE_);
+                  outgoingPacket->data = (unsigned char *)rakMalloc_Ex(outgoingPacket->length, _FILE_AND_LINE_);
                   if (outgoingPacket->data == 0) {
                      notifyOutOfMemory(_FILE_AND_LINE_);
                      RakNet::OP_DELETE(outgoingPacket, _FILE_AND_LINE_);
@@ -209,16 +200,14 @@ Packet *PacketizedTCP::Receive(void) {
                   unsigned int totalParts = dataLength / 65536;
                   unsigned int partIndex = newWritten / 65536;
                   unsigned int oneChunkSize = 65536;
-                  memcpy(outgoingPacket->data + sizeof(MessageID), &partIndex,
+                  memcpy(outgoingPacket->data + sizeof(MessageID), &partIndex, sizeof(unsigned int));
+                  memcpy(outgoingPacket->data + sizeof(MessageID) + sizeof(unsigned int) * 1, &totalParts,
                          sizeof(unsigned int));
-                  memcpy(outgoingPacket->data + sizeof(MessageID) + sizeof(unsigned int) * 1,
-                         &totalParts, sizeof(unsigned int));
-                  memcpy(outgoingPacket->data + sizeof(MessageID) + sizeof(unsigned int) * 2,
-                         &oneChunkSize, sizeof(unsigned int));
+                  memcpy(outgoingPacket->data + sizeof(MessageID) + sizeof(unsigned int) * 2, &oneChunkSize,
+                         sizeof(unsigned int));
                   bq->IncrementReadOffset(sizeof(PTCPHeader));
-                  bq->ReadBytes(
-                      (char *)outgoingPacket->data + sizeof(MessageID) + sizeof(unsigned int) * 3,
-                      oneChunkSize, true);
+                  bq->ReadBytes((char *)outgoingPacket->data + sizeof(MessageID) + sizeof(unsigned int) * 3,
+                                oneChunkSize, true);
                   bq->DecrementReadOffset(sizeof(PTCPHeader));
 
                   waitingPackets.Push(outgoingPacket, _FILE_AND_LINE_);

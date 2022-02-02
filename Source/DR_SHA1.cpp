@@ -25,17 +25,14 @@
 #endif
 
 #ifdef SHA1_LITTLE_ENDIAN
-#define SHABLK0(i)  \
-   (m_block->l[i] = \
-        (ROL32(m_block->l[i], 24) & 0xFF00FF00) | (ROL32(m_block->l[i], 8) & 0x00FF00FF))
+#define SHABLK0(i) (m_block->l[i] = (ROL32(m_block->l[i], 24) & 0xFF00FF00) | (ROL32(m_block->l[i], 8) & 0x00FF00FF))
 #else
 #define SHABLK0(i) (m_block->l[i])
 #endif
 
-#define SHABLK(i)                                                                     \
-   (m_block->l[i & 15] = ROL32(m_block->l[(i + 13) & 15] ^ m_block->l[(i + 8) & 15] ^ \
-                                   m_block->l[(i + 2) & 15] ^ m_block->l[i & 15],     \
-                               1))
+#define SHABLK(i)               \
+   (m_block->l[i & 15] = ROL32( \
+        m_block->l[(i + 13) & 15] ^ m_block->l[(i + 8) & 15] ^ m_block->l[(i + 2) & 15] ^ m_block->l[i & 15], 1))
 
 // SHA-1 rounds
 #define S_R0(v, w, x, y, z, i)                                          \
@@ -248,8 +245,8 @@ void CSHA1::Final() {
 
    UINT_8 pbFinalCount[8];
    for (i = 0; i < 8; ++i)
-      pbFinalCount[i] = static_cast<UINT_8>((m_count[((i >= 4) ? 0 : 1)] >> ((3 - (i & 3)) * 8)) &
-                                            0xFF);  // Endian independent
+      pbFinalCount[i] =
+          static_cast<UINT_8>((m_count[((i >= 4) ? 0 : 1)] >> ((3 - (i & 3)) * 8)) & 0xFF);  // Endian independent
 
    Update((UINT_8 *)"\200", 1);
 
@@ -257,8 +254,7 @@ void CSHA1::Final() {
 
    Update(pbFinalCount, 8);  // Cause a Transform()
 
-   for (i = 0; i < 20; ++i)
-      m_digest[i] = static_cast<UINT_8>((m_state[i >> 2] >> ((3 - (i & 3)) * 8)) & 0xFF);
+   for (i = 0; i < 20; ++i) m_digest[i] = static_cast<UINT_8>((m_state[i >> 2] >> ((3 - (i & 3)) * 8)) & 0xFF);
 
       // Wipe variables for security reasons
 #ifdef SHA1_WIPE_VARIABLES

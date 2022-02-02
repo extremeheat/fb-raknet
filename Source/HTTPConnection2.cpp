@@ -22,9 +22,8 @@ HTTPConnection2::HTTPConnection2() {}
 
 HTTPConnection2::~HTTPConnection2() {}
 
-bool HTTPConnection2::TransmitRequest(const char *stringToTransmit, const char *host,
-                                      unsigned short port, bool useSSL, int ipVersion,
-                                      SystemAddress useAddress, void *userData) {
+bool HTTPConnection2::TransmitRequest(const char *stringToTransmit, const char *host, unsigned short port, bool useSSL,
+                                      int ipVersion, SystemAddress useAddress, void *userData) {
    Request *request = RakNet::OP_NEW<Request>(_FILE_AND_LINE_);
    request->host = host;
    request->chunked = false;
@@ -83,17 +82,14 @@ bool HTTPConnection2::TransmitRequest(const char *stringToTransmit, const char *
    return true;
 }
 
-bool HTTPConnection2::GetResponse(RakString &stringTransmitted, RakString &hostTransmitted,
-                                  RakString &responseReceived, SystemAddress &hostReceived,
-                                  int &contentOffset) {
+bool HTTPConnection2::GetResponse(RakString &stringTransmitted, RakString &hostTransmitted, RakString &responseReceived,
+                                  SystemAddress &hostReceived, int &contentOffset) {
    void *userData;
-   return GetResponse(stringTransmitted, hostTransmitted, responseReceived, hostReceived,
-                      contentOffset, &userData);
+   return GetResponse(stringTransmitted, hostTransmitted, responseReceived, hostReceived, contentOffset, &userData);
 }
 
-bool HTTPConnection2::GetResponse(RakString &stringTransmitted, RakString &hostTransmitted,
-                                  RakString &responseReceived, SystemAddress &hostReceived,
-                                  int &contentOffset, void **userData) {
+bool HTTPConnection2::GetResponse(RakString &stringTransmitted, RakString &hostTransmitted, RakString &responseReceived,
+                                  SystemAddress &hostReceived, int &contentOffset, void **userData) {
    completedRequestsMutex.Lock();
    if (completedRequests.Size() > 0) {
       Request *completedRequest = completedRequests[0];
@@ -115,9 +111,7 @@ bool HTTPConnection2::GetResponse(RakString &stringTransmitted, RakString &hostT
    return false;
 }
 
-bool HTTPConnection2::IsBusy(void) const {
-   return pendingRequests.Size() > 0 || sentRequests.Size() > 0;
-}
+bool HTTPConnection2::IsBusy(void) const { return pendingRequests.Size() > 0 || sentRequests.Size() > 0; }
 
 bool HTTPConnection2::HasResponse(void) const { return completedRequests.Size() > 0; }
 
@@ -129,8 +123,7 @@ int ReadChunkSize(char *txtStart, char **txtEnd) {
    // return atoi(lengthStr);
 }
 
-void ReadChunkBlock(size_t &currentChunkSize, size_t &bytesReadSoFar, char *txtIn,
-                    RakString &txtOut) {
+void ReadChunkBlock(size_t &currentChunkSize, size_t &bytesReadSoFar, char *txtIn, RakString &txtOut) {
    size_t bytesToRead;
    size_t sLen;
 
@@ -227,8 +220,8 @@ PluginReceiveResult HTTPConnection2::OnReceive(Packet *packet) {
                // char *offset = strstr((char*) packet->data+1, "2000");
 
                body_header += 2;
-               ReadChunkBlock(sentRequest->thisChunkSize, sentRequest->bytesReadForThisChunk,
-                              body_header, sentRequest->stringReceived);
+               ReadChunkBlock(sentRequest->thisChunkSize, sentRequest->bytesReadForThisChunk, body_header,
+                              sentRequest->stringReceived);
 
                if (sentRequest->thisChunkSize == 0) {
                   // Done
@@ -246,8 +239,8 @@ PluginReceiveResult HTTPConnection2::OnReceive(Packet *packet) {
                }
             }
          } else if (sentRequest->chunked) {
-            ReadChunkBlock(sentRequest->thisChunkSize, sentRequest->bytesReadForThisChunk,
-                           (char *)packet->data, sentRequest->stringReceived);
+            ReadChunkBlock(sentRequest->thisChunkSize, sentRequest->bytesReadForThisChunk, (char *)packet->data,
+                           sentRequest->stringReceived);
 
             if (sentRequest->thisChunkSize == 0) {
                // Done
@@ -268,20 +261,17 @@ PluginReceiveResult HTTPConnection2::OnReceive(Packet *packet) {
             sentRequest->stringReceived += packet->data;
 
             if (sentRequest->contentLength == -1) {
-               const char *length_header =
-                   strstr(sentRequest->stringReceived.C_String(), "Content-Length: ");
+               const char *length_header = strstr(sentRequest->stringReceived.C_String(), "Content-Length: ");
                if (length_header) {
                   length_header += 16;  // strlen("Content-Length: ");
 
                   unsigned int clLength;
-                  for (clLength = 0; length_header[clLength] && length_header[clLength] >= '0' &&
-                                     length_header[clLength] <= '9';
+                  for (clLength = 0;
+                       length_header[clLength] && length_header[clLength] >= '0' && length_header[clLength] <= '9';
                        clLength++)
                      ;
-                  if (clLength > 0 &&
-                      (length_header[clLength] == '\r' || length_header[clLength] == '\n')) {
-                     sentRequest->contentLength =
-                         RakString::ReadIntFromSubstring(length_header, 0, clLength);
+                  if (clLength > 0 && (length_header[clLength] == '\r' || length_header[clLength] == '\n')) {
+                     sentRequest->contentLength = RakString::ReadIntFromSubstring(length_header, 0, clLength);
                   }
                }
             }
@@ -289,15 +279,13 @@ PluginReceiveResult HTTPConnection2::OnReceive(Packet *packet) {
             // If we know the content length, find \r\n\r\n
             if (sentRequest->contentLength != -1) {
                if (sentRequest->contentLength > 0) {
-                  const char *body_header =
-                      strstr(sentRequest->stringReceived.C_String(), "\r\n\r\n");
+                  const char *body_header = strstr(sentRequest->stringReceived.C_String(), "\r\n\r\n");
                   if (body_header) {
                      body_header += 4;  // strlen("\r\n\r\n");
                      size_t slen = strlen(body_header);
                      // RakAssert(slen <= (size_t) sentRequest->contentLength);
                      if (slen >= (size_t)sentRequest->contentLength) {
-                        sentRequest->contentOffset =
-                            body_header - sentRequest->stringReceived.C_String();
+                        sentRequest->contentOffset = body_header - sentRequest->stringReceived.C_String();
                         completedRequestsMutex.Lock();
                         completedRequests.Push(sentRequest, _FILE_AND_LINE_);
                         completedRequestsMutex.Unlock();
@@ -326,8 +314,7 @@ PluginReceiveResult HTTPConnection2::OnReceive(Packet *packet) {
                   SendPendingRequestToConnectedSystem(packet->systemAddress);
                }
             } else {
-               const char *firstNewlineSet =
-                   strstr(sentRequest->stringReceived.C_String(), "\r\n\r\n");
+               const char *firstNewlineSet = strstr(sentRequest->stringReceived.C_String(), "\r\n\r\n");
                if (firstNewlineSet != 0) {
                   int offset = firstNewlineSet - sentRequest->stringReceived.C_String();
                   if (sentRequest->stringReceived.C_String()[offset + 4] == 0)
@@ -357,8 +344,7 @@ PluginReceiveResult HTTPConnection2::OnReceive(Packet *packet) {
    return RR_CONTINUE_PROCESSING;
 }
 
-void HTTPConnection2::OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
-                                      bool isIncoming) {
+void HTTPConnection2::OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID, bool isIncoming) {
    (void)rakNetGUID;
    (void)isIncoming;  // unknown
 
@@ -451,12 +437,10 @@ void HTTPConnection2::SendNextPendingRequest(void) {
       pendingRequestsMutex.Unlock();
 
       if (pendingRequest->ipVersion != 6) {
-         tcpInterface->Connect(pendingRequest->host.C_String(), pendingRequest->port, false,
-                               AF_INET);
+         tcpInterface->Connect(pendingRequest->host.C_String(), pendingRequest->port, false, AF_INET);
       } else {
 #if RAKNET_SUPPORT_IPV6
-         tcpInterface->Connect(pendingRequest->host.C_String(), pendingRequest->port, false,
-                               AF_INET6);
+         tcpInterface->Connect(pendingRequest->host.C_String(), pendingRequest->port, false, AF_INET6);
 #else
          RakAssert("HTTPConnection2::TransmitRequest needs define  RAKNET_SUPPORT_IPV6" && 0);
 #endif
@@ -466,8 +450,8 @@ void HTTPConnection2::SendNextPendingRequest(void) {
    }
 }
 
-void HTTPConnection2::OnFailedConnectionAttempt(
-    Packet *packet, PI2_FailedConnectionAttemptReason failedConnectionAttemptReason) {
+void HTTPConnection2::OnFailedConnectionAttempt(Packet *packet,
+                                                PI2_FailedConnectionAttemptReason failedConnectionAttemptReason) {
    (void)failedConnectionAttemptReason;
    if (packet->systemAddress == UNASSIGNED_SYSTEM_ADDRESS) return;
 
@@ -492,8 +476,7 @@ void HTTPConnection2::OnClosedConnection(const SystemAddress &systemAddress, Rak
          Request *sentRequest = sentRequests[i];
          if (sentRequest->chunked == false && sentRequest->stringReceived.IsEmpty() == false) {
             if (strstr(sentRequest->stringReceived.C_String(), "Content-Length: ")) {
-               char *body_header =
-                   strstr((char *)sentRequest->stringReceived.C_String(), "\r\n\r\n");
+               char *body_header = strstr((char *)sentRequest->stringReceived.C_String(), "\r\n\r\n");
                if (body_header) {
                   body_header += 4;  // strlen("\r\n\r\n");
                   sentRequest->contentOffset = body_header - sentRequest->stringReceived.C_String();
@@ -533,8 +516,7 @@ bool HTTPConnection2::IsConnected(SystemAddress sa) {
 }
 
 void HTTPConnection2::SendRequest(Request *request) {
-   tcpInterface->Send(request->stringToTransmit.C_String(),
-                      (unsigned int)request->stringToTransmit.GetLength(),
+   tcpInterface->Send(request->stringToTransmit.C_String(), (unsigned int)request->stringToTransmit.GetLength(),
                       request->hostCompletedAddress, false);
 }
 

@@ -108,8 +108,7 @@ void TeamBalancer::RequestSpecificTeam(NetworkID memberId, TeamId desiredTeam) {
    for (unsigned int i = 0; i < myTeamMembers.Size(); i++) {
       if (myTeamMembers[i].memberId == memberId) {
          foundMatch = true;
-         if (myTeamMembers[i].requestedTeam == desiredTeam &&
-             myTeamMembers[i].currentTeam == desiredTeam) {
+         if (myTeamMembers[i].requestedTeam == desiredTeam && myTeamMembers[i].currentTeam == desiredTeam) {
             return;
          } else {
             myTeamMembers[i].requestedTeam = desiredTeam;
@@ -289,9 +288,7 @@ void TeamBalancer::OnClosedConnection(const SystemAddress &systemAddress, RakNet
    RemoveByGuid(rakNetGUID);
 }
 
-void TeamBalancer::OnAttach(void) {
-   hostGuid = rakPeerInterface->GetGuidFromSystemAddress(UNASSIGNED_SYSTEM_ADDRESS);
-}
+void TeamBalancer::OnAttach(void) { hostGuid = rakPeerInterface->GetGuidFromSystemAddress(UNASSIGNED_SYSTEM_ADDRESS); }
 
 void TeamBalancer::RemoveByGuid(RakNetGUID rakNetGUID) {
    // If we are the host, and the closed connection has a team, and teams are not locked:
@@ -359,8 +356,7 @@ void TeamBalancer::OnStatusUpdateToNewHost(Packet *packet) {
                tm.currentTeam = GetNextDefaultTeam();
             } else {
                // Assign to requested team if possible. Otherwise, assign to a default team
-               if (TeamWouldBeOverpopulatedOnAddition(tm.requestedTeam, teamMembers.Size()) ==
-                   false) {
+               if (TeamWouldBeOverpopulatedOnAddition(tm.requestedTeam, teamMembers.Size()) == false) {
                   tm.currentTeam = tm.requestedTeam;
                } else {
                   tm.currentTeam = GetNextDefaultTeam();
@@ -464,8 +460,7 @@ void TeamBalancer::OnRequestSpecificTeam(Packet *packet) {
          // If someone wants to join this user's old team, and we want to join their team, they can
          // swap
          unsigned int swappableMemberIndex;
-         for (swappableMemberIndex = 0; swappableMemberIndex < teamMembers.Size();
-              swappableMemberIndex++) {
+         for (swappableMemberIndex = 0; swappableMemberIndex < teamMembers.Size(); swappableMemberIndex++) {
             if (teamMembers[swappableMemberIndex].currentTeam == tm.requestedTeam &&
                 teamMembers[swappableMemberIndex].requestedTeam == oldTeamThisUserWasOn)
                break;
@@ -508,13 +503,11 @@ unsigned int TeamBalancer::AddTeamMember(const TeamMember &tm) {
 
 void TeamBalancer::RemoveTeamMember(unsigned int index) {
    RakAssert(teamMemberCounts[teamMembers[index].currentTeam] != 0);
-   teamMemberCounts[teamMembers[index].currentTeam] =
-       teamMemberCounts[teamMembers[index].currentTeam] - 1;
+   teamMemberCounts[teamMembers[index].currentTeam] = teamMemberCounts[teamMembers[index].currentTeam] - 1;
    teamMembers.RemoveAtIndexFast(index);
 }
 
-void TeamBalancer::GetMinMaxTeamMembers(int &minMembersOnASingleTeam,
-                                        int &maxMembersOnASingleTeam) {
+void TeamBalancer::GetMinMaxTeamMembers(int &minMembersOnASingleTeam, int &maxMembersOnASingleTeam) {
    minMembersOnASingleTeam = teamMembers.Size() / teamLimits.Size();
    if ((teamMembers.Size() % teamLimits.Size()) == 0)
       maxMembersOnASingleTeam = minMembersOnASingleTeam;
@@ -535,14 +528,12 @@ void TeamBalancer::EvenTeams(void) {
    DataStructures::List<TeamId> overpopulatedTeams;
    TeamId teamMemberCountsIndex;
    unsigned int memberIndexToSwitch;
-   for (teamMemberCountsIndex = 0; teamMemberCountsIndex < teamMemberCounts.Size();
-        teamMemberCountsIndex++) {
+   for (teamMemberCountsIndex = 0; teamMemberCountsIndex < teamMemberCounts.Size(); teamMemberCountsIndex++) {
       while (teamMemberCounts[teamMemberCountsIndex] < minMembersOnASingleTeam &&
              teamMemberCounts[teamMemberCountsIndex] < teamLimits[teamMemberCountsIndex]) {
          GetOverpopulatedTeams(overpopulatedTeams, maxMembersOnASingleTeam);
          RakAssert(overpopulatedTeams.Size() > 0);
-         memberIndexToSwitch =
-             GetMemberIndexToSwitchTeams(overpopulatedTeams, teamMemberCountsIndex);
+         memberIndexToSwitch = GetMemberIndexToSwitchTeams(overpopulatedTeams, teamMemberCountsIndex);
          RakAssert(memberIndexToSwitch != (unsigned int)-1);
          SwitchMemberTeam(memberIndexToSwitch, teamMemberCountsIndex);
          // Tell this member he switched teams
@@ -551,8 +542,8 @@ void TeamBalancer::EvenTeams(void) {
    }
 }
 
-unsigned int TeamBalancer::GetMemberIndexToSwitchTeams(
-    const DataStructures::List<TeamId> &sourceTeamNumbers, TeamId targetTeamNumber) {
+unsigned int TeamBalancer::GetMemberIndexToSwitchTeams(const DataStructures::List<TeamId> &sourceTeamNumbers,
+                                                       TeamId targetTeamNumber) {
    DataStructures::List<unsigned int> preferredSwapIndices;
    DataStructures::List<unsigned int> potentialSwapIndices;
    unsigned int i, j;
@@ -586,8 +577,7 @@ void TeamBalancer::SwitchMemberTeam(unsigned int teamMemberIndex, TeamId destina
       teamMembers[teamMemberIndex].requestedTeam = UNASSIGNED_TEAM_ID;
 }
 
-void TeamBalancer::GetOverpopulatedTeams(DataStructures::List<TeamId> &overpopulatedTeams,
-                                         int maxTeamSize) {
+void TeamBalancer::GetOverpopulatedTeams(DataStructures::List<TeamId> &overpopulatedTeams, int maxTeamSize) {
    overpopulatedTeams.Clear(true, _FILE_AND_LINE_);
    for (TeamId i = 0; i < teamMemberCounts.Size(); i++) {
       if (teamMemberCounts[i] >= maxTeamSize) overpopulatedTeams.Push(i, _FILE_AND_LINE_);
@@ -602,8 +592,7 @@ void TeamBalancer::NotifyTeamAssigment(unsigned int teamMemberIndex) {
    bsOut.Write((MessageID)ID_TEAM_BALANCER_TEAM_ASSIGNED);
    bsOut.Write(teamMembers[teamMemberIndex].currentTeam);
    bsOut.Write(teamMembers[teamMemberIndex].memberId);
-   rakPeerInterface->Send(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0,
-                          teamMembers[teamMemberIndex].memberGuid, false);
+   rakPeerInterface->Send(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, teamMembers[teamMemberIndex].memberGuid, false);
 }
 
 bool TeamBalancer::WeAreHost(void) const {
@@ -625,8 +614,7 @@ PluginReceiveResult TeamBalancer::OnTeamAssigned(Packet *packet) {
    for (unsigned int i = 0; i < myTeamMembers.Size(); i++) {
       if (myTeamMembers[i].memberId == mtm.memberId) {
          foundMatch = true;
-         if (myTeamMembers[i].requestedTeam == mtm.currentTeam)
-            myTeamMembers[i].requestedTeam = UNASSIGNED_TEAM_ID;
+         if (myTeamMembers[i].requestedTeam == mtm.currentTeam) myTeamMembers[i].requestedTeam = UNASSIGNED_TEAM_ID;
          myTeamMembers[i].currentTeam = mtm.currentTeam;
          break;
       }
@@ -726,14 +714,12 @@ void TeamBalancer::MoveMemberThatWantsToJoinTeam(TeamId teamId) {
 TeamId TeamBalancer::MoveMemberThatWantsToJoinTeamInternal(TeamId teamId) {
    DataStructures::List<TeamId> membersThatWantToJoinTheTeam;
    for (TeamId i = 0; i < teamMembers.Size(); i++) {
-      if (teamMembers[i].requestedTeam == teamId)
-         membersThatWantToJoinTheTeam.Push(i, _FILE_AND_LINE_);
+      if (teamMembers[i].requestedTeam == teamId) membersThatWantToJoinTheTeam.Push(i, _FILE_AND_LINE_);
    }
 
    if (membersThatWantToJoinTheTeam.Size() > 0) {
       TeamId oldTeam;
-      unsigned int swappedMemberIndex =
-          membersThatWantToJoinTheTeam[randomMT() % membersThatWantToJoinTheTeam.Size()];
+      unsigned int swappedMemberIndex = membersThatWantToJoinTheTeam[randomMT() % membersThatWantToJoinTheTeam.Size()];
       oldTeam = teamMembers[swappedMemberIndex].currentTeam;
       SwitchMemberTeam(swappedMemberIndex, teamId);
       NotifyTeamAssigment(swappedMemberIndex);
@@ -749,8 +735,7 @@ void TeamBalancer::NotifyTeamsLocked(RakNetGUID target, TeamId requestedTeam) {
    rakPeerInterface->Send(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, target, false);
 }
 
-void TeamBalancer::NotifyTeamSwitchPending(RakNetGUID target, TeamId requestedTeam,
-                                           NetworkID memberId) {
+void TeamBalancer::NotifyTeamSwitchPending(RakNetGUID target, TeamId requestedTeam, NetworkID memberId) {
    BitStream bsOut;
    bsOut.Write((MessageID)ID_TEAM_BALANCER_REQUESTED_TEAM_FULL);
    bsOut.Write(requestedTeam);

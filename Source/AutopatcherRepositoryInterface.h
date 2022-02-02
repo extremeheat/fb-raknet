@@ -36,8 +36,7 @@ class AutopatcherRepositoryInterface : public IncrementalReadInterface {
    /// \param[in] An input date, in whatever format your repository uses \param[out] currentDate The
    /// current server date, in whatever format your repository uses \return True on success, false
    /// on failure.
-   virtual bool GetChangelistSinceDate(const char *applicationName,
-                                       FileList *addedOrModifiedFilesWithHashData,
+   virtual bool GetChangelistSinceDate(const char *applicationName, FileList *addedOrModifiedFilesWithHashData,
                                        FileList *deletedFiles, double sinceDate) = 0;
 
    /// Get patches (or files) for every file in input, assuming that input has a hash for each of
@@ -50,8 +49,8 @@ class AutopatcherRepositoryInterface : public IncrementalReadInterface {
    /// SHA1_LENGTH \param[out] currentDate The current server date, in whatever format your
    /// repository uses \return 1 on success, 0 on database failure, -1 on tried to download original
    /// unmodified file
-   virtual int GetPatches(const char *applicationName, FileList *input,
-                          bool allowDownloadOfOriginalUnmodifiedFiles, FileList *patchList) = 0;
+   virtual int GetPatches(const char *applicationName, FileList *input, bool allowDownloadOfOriginalUnmodifiedFiles,
+                          FileList *patchList) = 0;
 
    /// For the most recent update, return files that were patched, added, or deleted. For files that
    /// were patched, return both the patch in \a patchedFiles and the current version in \a
@@ -68,11 +67,9 @@ class AutopatcherRepositoryInterface : public IncrementalReadInterface {
    /// list of the current versions of filenames that were deleted in the most recent patch
    /// \param[out] whenPatched time in seconds since epoch when patched. Use time() function to get
    /// this in C \return true on success, false on failure
-   virtual bool GetMostRecentChangelistWithPatches(RakNet::RakString &applicationName,
-                                                   FileList *patchedFiles, FileList *updatedFiles,
-                                                   FileList *addedOrModifiedFileHashes,
-                                                   FileList *deletedFiles,
-                                                   double *priorRowPatchTime,
+   virtual bool GetMostRecentChangelistWithPatches(RakNet::RakString &applicationName, FileList *patchedFiles,
+                                                   FileList *updatedFiles, FileList *addedOrModifiedFileHashes,
+                                                   FileList *deletedFiles, double *priorRowPatchTime,
                                                    double *mostRecentRowPatchTime) = 0;
 
    /// \return Whatever this function returns is sent from the AutopatcherServer to the

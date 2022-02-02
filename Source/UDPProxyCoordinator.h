@@ -83,22 +83,20 @@ class RAK_DLL_EXPORT UDPProxyCoordinator : public PluginInterface2 {
    };
 
   protected:
-   static int ServerWithPingComp(const unsigned short &key,
-                                 const UDPProxyCoordinator::ServerWithPing &data);
-   static int ForwardingRequestComp(const SenderAndTargetAddress &key,
-                                    ForwardingRequest *const &data);
+   static int ServerWithPingComp(const unsigned short &key, const UDPProxyCoordinator::ServerWithPing &data);
+   static int ForwardingRequestComp(const SenderAndTargetAddress &key, ForwardingRequest *const &data);
 
    void OnForwardingRequestFromClientToCoordinator(Packet *packet);
    void OnLoginRequestFromServerToCoordinator(Packet *packet);
    void OnForwardingReplyFromServerToCoordinator(Packet *packet);
    void OnPingServersReplyFromClientToCoordinator(Packet *packet);
    void TryNextServer(SenderAndTargetAddress sata, ForwardingRequest *fw);
-   void SendAllBusy(SystemAddress senderClientAddress, SystemAddress targetClientAddress,
-                    RakNetGUID targetClientGuid, SystemAddress requestingAddress);
+   void SendAllBusy(SystemAddress senderClientAddress, SystemAddress targetClientAddress, RakNetGUID targetClientGuid,
+                    SystemAddress requestingAddress);
    void Clear(void);
 
-   void SendForwardingRequest(SystemAddress sourceAddress, SystemAddress targetAddress,
-                              SystemAddress serverAddress, RakNet::TimeMS timeoutOnNoDataMS);
+   void SendForwardingRequest(SystemAddress sourceAddress, SystemAddress targetAddress, SystemAddress serverAddress,
+                              RakNet::TimeMS timeoutOnNoDataMS);
 
    // Logged in servers
    // DataStructures::Multilist<ML_UNORDERED_LIST, SystemAddress> serverList;

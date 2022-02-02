@@ -9,8 +9,7 @@
  */
 
 #include "NativeFeatureIncludes.h"
-#if _RAKNET_SUPPORT_EmailSender == 1 && _RAKNET_SUPPORT_TCPInterface == 1 && \
-    _RAKNET_SUPPORT_FileOperations == 1
+#if _RAKNET_SUPPORT_EmailSender == 1 && _RAKNET_SUPPORT_TCPInterface == 1 && _RAKNET_SUPPORT_FileOperations == 1
 
 // Useful sites
 // http://www.faqs.org\rfcs\rfc2821.html
@@ -32,9 +31,9 @@ using namespace RakNet;
 STATIC_FACTORY_DEFINITIONS(EmailSender, EmailSender);
 
 const char *EmailSender::Send(const char *hostAddress, unsigned short hostPort, const char *sender,
-                              const char *recipient, const char *senderName,
-                              const char *recipientName, const char *subject, const char *body,
-                              FileList *attachedFiles, bool doPrintf, const char *password) {
+                              const char *recipient, const char *senderName, const char *recipientName,
+                              const char *subject, const char *body, FileList *attachedFiles, bool doPrintf,
+                              const char *password) {
    RakNet::Packet *packet;
    char query[1024];
    TCPInterface tcpInterface;
@@ -88,8 +87,8 @@ const char *EmailSender::Send(const char *hostAddress, unsigned short hostPort, 
       response = GetResponse(&tcpInterface, emailServer, doPrintf);
       if (response != 0) return response;
       if (password == 0) return "Password needed";
-      char *outputData = RakNet::OP_NEW_ARRAY<char>(
-          (const int)(strlen(sender) + strlen(password) + 2) * 3, _FILE_AND_LINE_);
+      char *outputData =
+          RakNet::OP_NEW_ARRAY<char>((const int)(strlen(sender) + strlen(password) + 2) * 3, _FILE_AND_LINE_);
       RakNet::BitStream bs;
       char zero = 0;
       bs.Write(&zero, 1);
@@ -186,8 +185,8 @@ const char *EmailSender::Send(const char *hostAddress, unsigned short hostPort, 
       // Transform \n . . \r \n into \n . . . \r \n
       // Having to process .. is a bug in the mail server - the spec says ONLY \r\n.\r\n should be
       // transformed
-      else if (i <= bodyLength - 3 && body[i - 1] == '\n' && body[i + 0] == '.' &&
-               body[i + 1] == '.' && body[i + 2] == '\r' && body[i + 3] == '\n') {
+      else if (i <= bodyLength - 3 && body[i - 1] == '\n' && body[i + 0] == '.' && body[i + 1] == '.' &&
+               body[i + 2] == '\r' && body[i + 3] == '\n') {
          newBody[j++] = '.';
          newBody[j++] = '.';
          newBody[j++] = '.';
@@ -197,8 +196,7 @@ const char *EmailSender::Send(const char *hostAddress, unsigned short hostPort, 
       }
       // Transform \n . \n into \n . . \r \n (this is a bug in the mail server - the spec says do
       // not count \n alone but it does)
-      else if (i < bodyLength - 1 && body[i - 1] == '\n' && body[i + 0] == '.' &&
-               body[i + 1] == '\n') {
+      else if (i < bodyLength - 1 && body[i - 1] == '\n' && body[i + 0] == '.' && body[i + 1] == '\n') {
          newBody[j++] = '.';
          newBody[j++] = '.';
          newBody[j++] = '\r';
@@ -208,8 +206,8 @@ const char *EmailSender::Send(const char *hostAddress, unsigned short hostPort, 
       // Transform \n . . \n into \n . . . \r \n (this is a bug in the mail server - the spec says
       // do not count \n alone but it does) In fact having to process .. is a bug too - because the
       // spec says ONLY \r\n.\r\n should be transformed
-      else if (i <= bodyLength - 2 && body[i - 1] == '\n' && body[i + 0] == '.' &&
-               body[i + 1] == '.' && body[i + 2] == '\n') {
+      else if (i <= bodyLength - 2 && body[i - 1] == '\n' && body[i + 0] == '.' && body[i + 1] == '.' &&
+               body[i + 2] == '\n') {
          newBody[j++] = '.';
          newBody[j++] = '.';
          newBody[j++] = '.';
@@ -235,17 +233,14 @@ const char *EmailSender::Send(const char *hostAddress, unsigned short hostPort, 
          sprintf(query, "\r\n--%s\r\n", boundary);
          tcpInterface.Send(query, (unsigned int)strlen(query), emailServer, false);
 
-         sprintf(
-             query,
-             "Content-Type: APPLICATION/Octet-Stream; SizeOnDisk=%i; "
-             "name=\"%s\"\r\nContent-Transfer-Encoding: BASE64\r\nContent-Description: %s\r\n\r\n",
-             attachedFiles->fileList[i].dataLengthBytes,
-             attachedFiles->fileList[i].filename.C_String(),
-             attachedFiles->fileList[i].filename.C_String());
+         sprintf(query,
+                 "Content-Type: APPLICATION/Octet-Stream; SizeOnDisk=%i; "
+                 "name=\"%s\"\r\nContent-Transfer-Encoding: BASE64\r\nContent-Description: %s\r\n\r\n",
+                 attachedFiles->fileList[i].dataLengthBytes, attachedFiles->fileList[i].filename.C_String(),
+                 attachedFiles->fileList[i].filename.C_String());
          tcpInterface.Send(query, (unsigned int)strlen(query), emailServer, false);
 
-         newBody = (char *)rakMalloc_Ex(
-             (size_t)(attachedFiles->fileList[i].dataLengthBytes * 3) / 2, _FILE_AND_LINE_);
+         newBody = (char *)rakMalloc_Ex((size_t)(attachedFiles->fileList[i].dataLengthBytes * 3) / 2, _FILE_AND_LINE_);
 
          outputOffset = Base64Encoding((const unsigned char *)attachedFiles->fileList[i].data,
                                        (int)attachedFiles->fileList[i].dataLengthBytes, newBody);
@@ -280,8 +275,7 @@ const char *EmailSender::Send(const char *hostAddress, unsigned short hostPort, 
    return 0;  // Success
 }
 
-const char *EmailSender::GetResponse(TCPInterface *tcpInterface, const SystemAddress &emailServer,
-                                     bool doPrintf) {
+const char *EmailSender::GetResponse(TCPInterface *tcpInterface, const SystemAddress &emailServer, bool doPrintf) {
    RakNet::Packet *packet;
    RakNet::TimeMS timeout;
    timeout = RakNet::GetTimeMS() + 5000;
@@ -310,8 +304,7 @@ const char *EmailSender::GetResponse(TCPInterface *tcpInterface, const SystemAdd
          if (strstr((const char *)packet->data, "354")) return 0;  // Go ahead
 #if OPEN_SSL_CLIENT_SUPPORT == 1
          if (strstr((const char *)packet->data, "250-STARTTLS")) {
-            tcpInterface->Send("STARTTLS\r\n", (unsigned int)strlen("STARTTLS\r\n"),
-                               packet->systemAddress, false);
+            tcpInterface->Send("STARTTLS\r\n", (unsigned int)strlen("STARTTLS\r\n"), packet->systemAddress, false);
             return "CONTINUE";
          }
 #endif

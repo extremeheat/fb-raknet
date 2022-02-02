@@ -88,8 +88,7 @@ void UDPForwarder::Shutdown(void) {
    while (threadRunning.GetValue() > 0) RakSleep(30);
 
    unsigned int j;
-   for (j = 0; j < forwardListNotUpdated.Size(); j++)
-      RakNet::OP_DELETE(forwardListNotUpdated[j], _FILE_AND_LINE_);
+   for (j = 0; j < forwardListNotUpdated.Size(); j++) RakNet::OP_DELETE(forwardListNotUpdated[j], _FILE_AND_LINE_);
    forwardListNotUpdated.Clear(false, _FILE_AND_LINE_);
 }
 
@@ -103,10 +102,8 @@ int UDPForwarder::GetMaxForwardEntries(void) const { return maxForwardEntries; }
 int UDPForwarder::GetUsedForwardEntries(void) const { return (int)forwardListNotUpdated.Size(); }
 
 UDPForwarderResult UDPForwarder::StartForwarding(SystemAddress source, SystemAddress destination,
-                                                 RakNet::TimeMS timeoutOnNoDataMS,
-                                                 const char *forceHostAddress,
-                                                 unsigned short socketFamily,
-                                                 unsigned short *forwardingPort,
+                                                 RakNet::TimeMS timeoutOnNoDataMS, const char *forceHostAddress,
+                                                 unsigned short socketFamily, unsigned short *forwardingPort,
                                                  __UDPSOCKET__ *forwardingSocket) {
    // Invalid parameters?
    if (timeoutOnNoDataMS == 0 || timeoutOnNoDataMS > UDP_FORWARDER_MAXIMUM_TIMEOUT ||
@@ -198,11 +195,10 @@ void UDPForwarder::RecvFrom(RakNet::TimeMS curTime, ForwardEntry *forwardEntry) 
    // unsigned short portnum=0;
 
 #if RAKNET_SUPPORT_IPV6 == 1
-   receivedDataLen =
-       recvfrom__(forwardEntry->socket, data, MAXIMUM_MTU_SIZE, flag, sockAddrPtr, socketlenPtr);
+   receivedDataLen = recvfrom__(forwardEntry->socket, data, MAXIMUM_MTU_SIZE, flag, sockAddrPtr, socketlenPtr);
 #else
-   receivedDataLen = recvfrom__(forwardEntry->socket, data, MAXIMUM_MTU_SIZE, flag,
-                                (sockaddr *)&sockAddrIn, (socklen_t *)&len2);
+   receivedDataLen =
+       recvfrom__(forwardEntry->socket, data, MAXIMUM_MTU_SIZE, flag, (sockaddr *)&sockAddrIn, (socklen_t *)&len2);
 #endif
 
    if (receivedDataLen < 0) {
@@ -212,10 +208,8 @@ void UDPForwarder::RecvFrom(RakNet::TimeMS curTime, ForwardEntry *forwardEntry) 
       if (dwIOError != WSAECONNRESET && dwIOError != WSAEINTR && dwIOError != WSAETIMEDOUT &&
           dwIOError != WSAEWOULDBLOCK) {
          LPVOID messageBuffer;
-         FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
-                           FORMAT_MESSAGE_IGNORE_INSERTS,
-                       NULL, dwIOError,
-                       MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),  // Default language
+         FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+                       NULL, dwIOError, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),  // Default language
                        (LPTSTR)&messageBuffer, 0, NULL);
          // something has gone wrong here...
          RAKNET_DEBUG_PRINTF("recvfrom failed:Error code - %d\n%s", dwIOError, messageBuffer);
@@ -261,8 +255,7 @@ void UDPForwarder::RecvFrom(RakNet::TimeMS curTime, ForwardEntry *forwardEntry) 
    bool matchUnconfirmed1 = forwardEntry->addr1Unconfirmed.EqualsExcludingPort(receivedAddr);
    bool matchUnconfirmed2 = forwardEntry->addr2Unconfirmed.EqualsExcludingPort(receivedAddr);
 
-   if (matchConfirmed1 == true ||
-       (matchConfirmed2 == false && confirmed1 == false && matchUnconfirmed1 == true)) {
+   if (matchConfirmed1 == true || (matchConfirmed2 == false && confirmed1 == false && matchUnconfirmed1 == true)) {
       // Forward to addr2
       if (forwardEntry->addr1Confirmed == UNASSIGNED_SYSTEM_ADDRESS) {
          forwardEntry->addr1Confirmed = receivedAddr;
@@ -305,8 +298,8 @@ void UDPForwarder::RecvFrom(RakNet::TimeMS curTime, ForwardEntry *forwardEntry) 
       }
 #else
       do {
-         len = sendto__(forwardEntry->socket, data, receivedDataLen, 0,
-                        (const sockaddr *)&forwardTarget.address.addr4, sizeof(sockaddr_in));
+         len = sendto__(forwardEntry->socket, data, receivedDataLen, 0, (const sockaddr *)&forwardTarget.address.addr4,
+                        sizeof(sockaddr_in));
       } while (len == 0);
 #endif
 
@@ -372,14 +365,12 @@ void UDPForwarder::UpdateUDPForwarder(void) {
             fe->socket = socket__(AF_INET, SOCK_DGRAM, 0);
             listenerSocketAddress.sin_family = AF_INET;
             if (sfis->forceHostAddress.IsEmpty() == false) {
-               listenerSocketAddress.sin_addr.s_addr =
-                   inet_addr__(sfis->forceHostAddress.C_String());
+               listenerSocketAddress.sin_addr.s_addr = inet_addr__(sfis->forceHostAddress.C_String());
 
             } else {
                listenerSocketAddress.sin_addr.s_addr = INADDR_ANY;
             }
-            int ret = bind__(fe->socket, (struct sockaddr *)&listenerSocketAddress,
-                             sizeof(listenerSocketAddress));
+            int ret = bind__(fe->socket, (struct sockaddr *)&listenerSocketAddress, sizeof(listenerSocketAddress));
             if (ret == -1) {
                RakNet::OP_DELETE(fe, _FILE_AND_LINE_);
                sfos.result = UDPFORWARDER_BIND_FAILED;
@@ -395,8 +386,7 @@ void UDPForwarder::UpdateUDPForwarder(void) {
             hints.ai_flags = AI_PASSIVE;          // fill in my IP for me
             struct addrinfo *servinfo = 0, *aip;  // will point to the results
 
-            if (sfis->forceHostAddress.IsEmpty() ||
-                sfis->forceHostAddress == "UNASSIGNED_SYSTEM_ADDRESS")
+            if (sfis->forceHostAddress.IsEmpty() || sfis->forceHostAddress == "UNASSIGNED_SYSTEM_ADDRESS")
                getaddrinfo(0, "0", &hints, &servinfo);
             else
                getaddrinfo(sfis->forceHostAddress.C_String(), "0", &hints, &servinfo);
@@ -481,10 +471,8 @@ void UDPForwarder::UpdateUDPForwarder(void) {
 
    i = 0;
    while (i < forwardListNotUpdated.Size()) {
-      if (curTime >
-              forwardListNotUpdated[i]->timeLastDatagramForwarded &&  // Account for timestamp wrap
-          curTime > forwardListNotUpdated[i]->timeLastDatagramForwarded +
-                        forwardListNotUpdated[i]->timeoutOnNoDataMS) {
+      if (curTime > forwardListNotUpdated[i]->timeLastDatagramForwarded &&  // Account for timestamp wrap
+          curTime > forwardListNotUpdated[i]->timeLastDatagramForwarded + forwardListNotUpdated[i]->timeoutOnNoDataMS) {
          RakNet::OP_DELETE(forwardListNotUpdated[i], _FILE_AND_LINE_);
          forwardListNotUpdated.RemoveAtIndex(i);
       } else

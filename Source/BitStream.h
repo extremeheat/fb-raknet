@@ -95,8 +95,7 @@ class RAK_DLL_EXPORT BitStream {
    /// writeToBitstream is false and the read was successful.  false if \a writeToBitstream is false
    /// and the read was not successful.
    template <class templateType>
-   bool SerializeDelta(bool writeToBitstream, templateType &inOutCurrentValue,
-                       const templateType &lastValue);
+   bool SerializeDelta(bool writeToBitstream, templateType &inOutCurrentValue, const templateType &lastValue);
 
    /// \brief Bidirectional version of SerializeDelta when you don't know what the last value is, or
    /// there is no last value. \param[in] writeToBitstream true to write from your data to this
@@ -134,8 +133,7 @@ class RAK_DLL_EXPORT BitStream {
    /// the read was successful.  false if \a writeToBitstream is false and the read was not
    /// successful.
    template <class templateType>
-   bool SerializeCompressedDelta(bool writeToBitstream, templateType &inOutCurrentValue,
-                                 const templateType &lastValue);
+   bool SerializeCompressedDelta(bool writeToBitstream, templateType &inOutCurrentValue, const templateType &lastValue);
 
    /// \brief Save as SerializeCompressedDelta(templateType &currentValue, const templateType
    /// &lastValue) when we have an unknown second parameter \return true on data read. False on
@@ -178,15 +176,14 @@ class RAK_DLL_EXPORT BitStream {
    /// \param[in] allowOutsideRange If true, all sends will take an extra bit, however value can
    /// deviate from outside \a minimum and \a maximum. If false, will assert if the value deviates
    template <class templateType>
-   bool SerializeBitsFromIntegerRange(bool writeToBitstream, templateType &value,
-                                      const templateType minimum, const templateType maximum,
-                                      bool allowOutsideRange = false);
+   bool SerializeBitsFromIntegerRange(bool writeToBitstream, templateType &value, const templateType minimum,
+                                      const templateType maximum, bool allowOutsideRange = false);
    /// \param[in] requiredBits Primarily for internal use, called from above function() after
    /// calculating number of bits needed to represent maximum-minimum
    template <class templateType>
-   bool SerializeBitsFromIntegerRange(bool writeToBitstream, templateType &value,
-                                      const templateType minimum, const templateType maximum,
-                                      const int requiredBits, bool allowOutsideRange = false);
+   bool SerializeBitsFromIntegerRange(bool writeToBitstream, templateType &value, const templateType minimum,
+                                      const templateType maximum, const int requiredBits,
+                                      bool allowOutsideRange = false);
 
    /// \brief Bidirectional serialize/deserialize a normalized 3D vector, using (at most) 4 bytes +
    /// 3 bits instead of 12-24 bytes. \details Will further compress y or z axis aligned vectors.
@@ -196,8 +193,7 @@ class RAK_DLL_EXPORT BitStream {
    /// \return true if \a writeToBitstream is true.  true if \a writeToBitstream is false and the
    /// read was successful.  false if \a writeToBitstream is false and the read was not successful.
    template <class templateType>  // templateType for this function must be a float or double
-   bool SerializeNormVector(bool writeToBitstream, templateType &x, templateType &y,
-                            templateType &z);
+   bool SerializeNormVector(bool writeToBitstream, templateType &x, templateType &y, templateType &z);
 
    /// \brief Bidirectional serialize/deserialize a vector, using 10 bytes instead of 12.
    /// \details Loses accuracy to about 3/10ths and only saves 2 bytes, so only use if accuracy is
@@ -216,18 +212,16 @@ class RAK_DLL_EXPORT BitStream {
    /// true if \a writeToBitstream is false and the read was successful.  false if \a
    /// writeToBitstream is false and the read was not successful.
    template <class templateType>  // templateType for this function must be a float or double
-   bool SerializeNormQuat(bool writeToBitstream, templateType &w, templateType &x, templateType &y,
-                          templateType &z);
+   bool SerializeNormQuat(bool writeToBitstream, templateType &w, templateType &x, templateType &y, templateType &z);
 
    /// \brief Bidirectional serialize/deserialize an orthogonal matrix by creating a quaternion, and
    /// writing 3 components of the quaternion in 2 bytes each. \details Use 6 bytes instead of 36
    /// Lossy, although the result is renormalized
    /// \return true on success, false on failure.
    template <class templateType>  // templateType for this function must be a float or double
-   bool SerializeOrthMatrix(bool writeToBitstream, templateType &m00, templateType &m01,
-                            templateType &m02, templateType &m10, templateType &m11,
-                            templateType &m12, templateType &m20, templateType &m21,
-                            templateType &m22);
+   bool SerializeOrthMatrix(bool writeToBitstream, templateType &m00, templateType &m01, templateType &m02,
+                            templateType &m10, templateType &m11, templateType &m12, templateType &m20,
+                            templateType &m21, templateType &m22);
 
    /// \brief Bidirectional serialize/deserialize numberToSerialize bits to/from the input.
    /// \details Right aligned data means in the case of a partial byte, the bits are aligned
@@ -241,8 +235,8 @@ class RAK_DLL_EXPORT BitStream {
    /// will be right aligned \return true if \a writeToBitstream is true.  true if \a
    /// writeToBitstream is false and the read was successful.  false if \a writeToBitstream is false
    /// and the read was not successful.
-   bool SerializeBits(bool writeToBitstream, unsigned char *inOutByteArray,
-                      const BitSize_t numberOfBitsToSerialize, const bool rightAlignedBits = true);
+   bool SerializeBits(bool writeToBitstream, unsigned char *inOutByteArray, const BitSize_t numberOfBitsToSerialize,
+                      const bool rightAlignedBits = true);
 
    /// \brief Write any integral type to a bitstream.
    /// \details Undefine __BITSTREAM_NATIVE_END if you need endian swapping.
@@ -379,14 +373,13 @@ class RAK_DLL_EXPORT BitStream {
    /// deviate from outside \a minimum and \a maximum. If false, will assert if the value deviates.
    /// This should match the corresponding value passed to Read().
    template <class templateType>
-   void WriteBitsFromIntegerRange(const templateType value, const templateType minimum,
-                                  const templateType maximum, bool allowOutsideRange = false);
+   void WriteBitsFromIntegerRange(const templateType value, const templateType minimum, const templateType maximum,
+                                  bool allowOutsideRange = false);
    /// \param[in] requiredBits Primarily for internal use, called from above function() after
    /// calculating number of bits needed to represent maximum-minimum
    template <class templateType>
-   void WriteBitsFromIntegerRange(const templateType value, const templateType minimum,
-                                  const templateType maximum, const int requiredBits,
-                                  bool allowOutsideRange = false);
+   void WriteBitsFromIntegerRange(const templateType value, const templateType minimum, const templateType maximum,
+                                  const int requiredBits, bool allowOutsideRange = false);
 
    /// \brief Write a normalized 3D vector, using (at most) 4 bytes + 3 bits instead of 12-24 bytes.
    /// \details Will further compress y or z axis aligned vectors.
@@ -415,9 +408,8 @@ class RAK_DLL_EXPORT BitStream {
    /// quaternion in 2 bytes each. \details Use 6 bytes instead of 36 Lossy, although the result is
    /// renormalized
    template <class templateType>  // templateType for this function must be a float or double
-   void WriteOrthMatrix(templateType m00, templateType m01, templateType m02, templateType m10,
-                        templateType m11, templateType m12, templateType m20, templateType m21,
-                        templateType m22);
+   void WriteOrthMatrix(templateType m00, templateType m01, templateType m02, templateType m10, templateType m11,
+                        templateType m12, templateType m20, templateType m21, templateType m22);
 
    /// \brief Read an array or casted stream of byte.
    /// \details The array is raw data. There is no automatic endian conversion with this function
@@ -450,14 +442,13 @@ class RAK_DLL_EXPORT BitStream {
    /// deviate from outside \a minimum and \a maximum. If false, will assert if the value deviates.
    /// This should match the corresponding value passed to Write().
    template <class templateType>
-   bool ReadBitsFromIntegerRange(templateType &value, const templateType minimum,
-                                 const templateType maximum, bool allowOutsideRange = false);
+   bool ReadBitsFromIntegerRange(templateType &value, const templateType minimum, const templateType maximum,
+                                 bool allowOutsideRange = false);
    /// \param[in] requiredBits Primarily for internal use, called from above function() after
    /// calculating number of bits needed to represent maximum-minimum
    template <class templateType>
-   bool ReadBitsFromIntegerRange(templateType &value, const templateType minimum,
-                                 const templateType maximum, const int requiredBits,
-                                 bool allowOutsideRange = false);
+   bool ReadBitsFromIntegerRange(templateType &value, const templateType minimum, const templateType maximum,
+                                 const int requiredBits, bool allowOutsideRange = false);
 
    /// \brief Read a normalized 3D vector, using (at most) 4 bytes + 3 bits instead of 12-24 bytes.
    /// \details Will further compress y or z axis aligned vectors.
@@ -489,9 +480,8 @@ class RAK_DLL_EXPORT BitStream {
    /// 2 bytes each and extrapolatig the 4th. \details Use 6 bytes instead of 36 Lossy, although the
    /// result is renormalized \return true on success, false on failure.
    template <class templateType>  // templateType for this function must be a float or double
-   bool ReadOrthMatrix(templateType &m00, templateType &m01, templateType &m02, templateType &m10,
-                       templateType &m11, templateType &m12, templateType &m20, templateType &m21,
-                       templateType &m22);
+   bool ReadOrthMatrix(templateType &m00, templateType &m01, templateType &m02, templateType &m10, templateType &m11,
+                       templateType &m12, templateType &m20, templateType &m21, templateType &m22);
 
    /// \brief Sets the read pointer back to the beginning of your data.
    void ResetReadPointer(void);
@@ -564,8 +554,7 @@ class RAK_DLL_EXPORT BitStream {
    /// \param[in] inByteArray The data
    /// \param[in] numberOfBitsToWrite The number of bits to write
    /// \param[in] rightAlignedBits if true data will be right aligned
-   void WriteBits(const unsigned char *inByteArray, BitSize_t numberOfBitsToWrite,
-                  const bool rightAlignedBits = true);
+   void WriteBits(const unsigned char *inByteArray, BitSize_t numberOfBitsToWrite, const bool rightAlignedBits = true);
 
    /// \brief Align the bitstream to the byte boundary and then write the
    /// specified number of bits.
@@ -574,8 +563,7 @@ class RAK_DLL_EXPORT BitStream {
    /// ReadAlignedBits at the corresponding read position.
    /// \param[in] inByteArray The data
    /// \param[in] numberOfBytesToWrite The size of input.
-   void WriteAlignedBytes(const unsigned char *inByteArray,
-                          const unsigned int numberOfBytesToWrite);
+   void WriteAlignedBytes(const unsigned char *inByteArray, const unsigned int numberOfBytesToWrite);
 
    // Endian swap bytes already in the bitstream
    void EndianSwapBytes(int byteOffset, int length);
@@ -600,25 +588,20 @@ class RAK_DLL_EXPORT BitStream {
    /// \param[in] maxBytesToRead Maximum number of bytes to read
    /// \return true on success, false on failure.
    bool ReadAlignedBytesSafe(char *inOutByteArray, int &inputLength, const int maxBytesToRead);
-   bool ReadAlignedBytesSafe(char *inOutByteArray, unsigned int &inputLength,
-                             const unsigned int maxBytesToRead);
+   bool ReadAlignedBytesSafe(char *inOutByteArray, unsigned int &inputLength, const unsigned int maxBytesToRead);
 
    /// \brief Same as ReadAlignedBytesSafe() but allocates the memory for you using new, rather than
    /// assuming it is safe to write to \param[in] outByteArray outByteArray will be deleted if it is
    /// not a pointer to 0 \return true on success, false on failure.
-   bool ReadAlignedBytesSafeAlloc(char **outByteArray, int &inputLength,
-                                  const unsigned int maxBytesToRead);
-   bool ReadAlignedBytesSafeAlloc(char **outByteArray, unsigned int &inputLength,
-                                  const unsigned int maxBytesToRead);
+   bool ReadAlignedBytesSafeAlloc(char **outByteArray, int &inputLength, const unsigned int maxBytesToRead);
+   bool ReadAlignedBytesSafeAlloc(char **outByteArray, unsigned int &inputLength, const unsigned int maxBytesToRead);
 
    /// \brief Align the next write and/or read to a byte boundary.
    /// \details This can be used to 'waste' bits to byte align for efficiency reasons It
    /// can also be used to force coalesced bitstreams to start on byte
    /// boundaries so so WriteAlignedBits and ReadAlignedBits both
    /// calculate the same offset when aligning.
-   inline void AlignWriteToByteBoundary(void) {
-      numberOfBitsUsed += 8 - (((numberOfBitsUsed - 1) & 7) + 1);
-   }
+   inline void AlignWriteToByteBoundary(void) { numberOfBitsUsed += 8 - (((numberOfBitsUsed - 1) & 7) + 1); }
 
    /// \brief Align the next write and/or read to a byte boundary.
    /// \details This can be used to 'waste' bits to byte align for efficiency reasons It
@@ -635,8 +618,7 @@ class RAK_DLL_EXPORT BitStream {
    /// \param[in] numberOfBitsToRead The number of bits to read
    /// \param[in] alignBitsToRight if true bits will be right aligned.
    /// \return true if there is enough bits to read
-   bool ReadBits(unsigned char *inOutByteArray, BitSize_t numberOfBitsToRead,
-                 const bool alignBitsToRight = true);
+   bool ReadBits(unsigned char *inOutByteArray, BitSize_t numberOfBitsToRead, const bool alignBitsToRight = true);
 
    /// \brief Write a 0
    void Write0(void);
@@ -696,26 +678,18 @@ class RAK_DLL_EXPORT BitStream {
 
    inline void Write(const char *const inStringVar) { RakString::Serialize(inStringVar, this); }
    inline void Write(const wchar_t *const inStringVar) { RakWString::Serialize(inStringVar, this); }
-   inline void Write(const unsigned char *const inTemplateVar) {
-      Write((const char *)inTemplateVar);
-   }
+   inline void Write(const unsigned char *const inTemplateVar) { Write((const char *)inTemplateVar); }
    inline void Write(char *const inTemplateVar) { Write((const char *)inTemplateVar); }
    inline void Write(unsigned char *const inTemplateVar) { Write((const char *)inTemplateVar); }
    inline void WriteCompressed(const char *const inStringVar) {
       RakString::SerializeCompressed(inStringVar, this, 0, false);
    }
-   inline void WriteCompressed(const wchar_t *const inStringVar) {
-      RakWString::Serialize(inStringVar, this);
-   }
+   inline void WriteCompressed(const wchar_t *const inStringVar) { RakWString::Serialize(inStringVar, this); }
    inline void WriteCompressed(const unsigned char *const inTemplateVar) {
       WriteCompressed((const char *)inTemplateVar);
    }
-   inline void WriteCompressed(char *const inTemplateVar) {
-      WriteCompressed((const char *)inTemplateVar);
-   }
-   inline void WriteCompressed(unsigned char *const inTemplateVar) {
-      WriteCompressed((const char *)inTemplateVar);
-   }
+   inline void WriteCompressed(char *const inTemplateVar) { WriteCompressed((const char *)inTemplateVar); }
+   inline void WriteCompressed(unsigned char *const inTemplateVar) { WriteCompressed((const char *)inTemplateVar); }
 
    /// ---- Member function template specialization declarations ----
    // Used for VC7
@@ -912,8 +886,7 @@ class RAK_DLL_EXPORT BitStream {
    }
    // Not inline, won't compile on PC due to winsock include errors
    static bool IsNetworkOrderInternal(void);
-   static void ReverseBytes(unsigned char *inByteArray, unsigned char *inOutByteArray,
-                            const unsigned int length);
+   static void ReverseBytes(unsigned char *inByteArray, unsigned char *inOutByteArray, const unsigned int length);
    static void ReverseBytesInPlace(unsigned char *inOutData, const unsigned int length);
 
   private:
@@ -930,12 +903,10 @@ class RAK_DLL_EXPORT BitStream {
    }
 
    /// \brief Assume the input source points to a native type, compress and write it.
-   void WriteCompressed(const unsigned char *inByteArray, const unsigned int size,
-                        const bool unsignedData);
+   void WriteCompressed(const unsigned char *inByteArray, const unsigned int size, const bool unsignedData);
 
    /// \brief Assume the input source points to a compressed native type. Decompress and read it.
-   bool ReadCompressed(unsigned char *inOutByteArray, const unsigned int size,
-                       const bool unsignedData);
+   bool ReadCompressed(unsigned char *inOutByteArray, const unsigned int size, const bool unsignedData);
 
    BitSize_t numberOfBitsUsed;
 
@@ -991,8 +962,7 @@ inline bool BitStream::SerializeCompressed(bool writeToBitstream, templateType &
 }
 
 template <class templateType>
-inline bool BitStream::SerializeCompressedDelta(bool writeToBitstream,
-                                                templateType &inOutCurrentValue,
+inline bool BitStream::SerializeCompressedDelta(bool writeToBitstream, templateType &inOutCurrentValue,
                                                 const templateType &lastValue) {
    if (writeToBitstream)
       WriteCompressedDelta(inOutCurrentValue, lastValue);
@@ -1002,8 +972,7 @@ inline bool BitStream::SerializeCompressedDelta(bool writeToBitstream,
 }
 // Stoppedhere
 template <class templateType>
-inline bool BitStream::SerializeCompressedDelta(bool writeToBitstream,
-                                                templateType &inOutCurrentValue) {
+inline bool BitStream::SerializeCompressedDelta(bool writeToBitstream, templateType &inOutCurrentValue) {
    if (writeToBitstream)
       WriteCompressedDelta(inOutCurrentValue);
    else
@@ -1011,8 +980,7 @@ inline bool BitStream::SerializeCompressedDelta(bool writeToBitstream,
    return true;
 }
 
-inline bool BitStream::Serialize(bool writeToBitstream, char *inOutByteArray,
-                                 const unsigned int numberOfBytes) {
+inline bool BitStream::Serialize(bool writeToBitstream, char *inOutByteArray, const unsigned int numberOfBytes) {
    if (writeToBitstream)
       Write(inOutByteArray, numberOfBytes);
    else
@@ -1030,17 +998,13 @@ bool BitStream::SerializeCasted(bool writeToBitstream, sourceType &value) {
 }
 
 template <class templateType>
-bool BitStream::SerializeBitsFromIntegerRange(bool writeToBitstream, templateType &value,
-                                              const templateType minimum,
+bool BitStream::SerializeBitsFromIntegerRange(bool writeToBitstream, templateType &value, const templateType minimum,
                                               const templateType maximum, bool allowOutsideRange) {
-   int requiredBits =
-       BYTES_TO_BITS(sizeof(templateType)) - NumberOfLeadingZeroes(templateType(maximum - minimum));
-   return SerializeBitsFromIntegerRange(writeToBitstream, value, minimum, maximum, requiredBits,
-                                        allowOutsideRange);
+   int requiredBits = BYTES_TO_BITS(sizeof(templateType)) - NumberOfLeadingZeroes(templateType(maximum - minimum));
+   return SerializeBitsFromIntegerRange(writeToBitstream, value, minimum, maximum, requiredBits, allowOutsideRange);
 }
 template <class templateType>
-bool BitStream::SerializeBitsFromIntegerRange(bool writeToBitstream, templateType &value,
-                                              const templateType minimum,
+bool BitStream::SerializeBitsFromIntegerRange(bool writeToBitstream, templateType &value, const templateType minimum,
                                               const templateType maximum, const int requiredBits,
                                               bool allowOutsideRange) {
    if (writeToBitstream)
@@ -1051,8 +1015,7 @@ bool BitStream::SerializeBitsFromIntegerRange(bool writeToBitstream, templateTyp
 }
 
 template <class templateType>
-inline bool BitStream::SerializeNormVector(bool writeToBitstream, templateType &x, templateType &y,
-                                           templateType &z) {
+inline bool BitStream::SerializeNormVector(bool writeToBitstream, templateType &x, templateType &y, templateType &z) {
    if (writeToBitstream)
       WriteNormVector(x, y, z);
    else
@@ -1061,8 +1024,7 @@ inline bool BitStream::SerializeNormVector(bool writeToBitstream, templateType &
 }
 
 template <class templateType>
-inline bool BitStream::SerializeVector(bool writeToBitstream, templateType &x, templateType &y,
-                                       templateType &z) {
+inline bool BitStream::SerializeVector(bool writeToBitstream, templateType &x, templateType &y, templateType &z) {
    if (writeToBitstream)
       WriteVector(x, y, z);
    else
@@ -1071,8 +1033,8 @@ inline bool BitStream::SerializeVector(bool writeToBitstream, templateType &x, t
 }
 
 template <class templateType>
-inline bool BitStream::SerializeNormQuat(bool writeToBitstream, templateType &w, templateType &x,
-                                         templateType &y, templateType &z) {
+inline bool BitStream::SerializeNormQuat(bool writeToBitstream, templateType &w, templateType &x, templateType &y,
+                                         templateType &z) {
    if (writeToBitstream)
       WriteNormQuat(w, x, y, z);
    else
@@ -1081,10 +1043,9 @@ inline bool BitStream::SerializeNormQuat(bool writeToBitstream, templateType &w,
 }
 
 template <class templateType>
-inline bool BitStream::SerializeOrthMatrix(bool writeToBitstream, templateType &m00,
-                                           templateType &m01, templateType &m02, templateType &m10,
-                                           templateType &m11, templateType &m12, templateType &m20,
-                                           templateType &m21, templateType &m22) {
+inline bool BitStream::SerializeOrthMatrix(bool writeToBitstream, templateType &m00, templateType &m01,
+                                           templateType &m02, templateType &m10, templateType &m11, templateType &m12,
+                                           templateType &m20, templateType &m21, templateType &m22) {
    if (writeToBitstream)
       WriteOrthMatrix(m00, m01, m02, m10, m11, m12, m20, m21, m22);
    else
@@ -1093,8 +1054,7 @@ inline bool BitStream::SerializeOrthMatrix(bool writeToBitstream, templateType &
 }
 
 inline bool BitStream::SerializeBits(bool writeToBitstream, unsigned char *inOutByteArray,
-                                     const BitSize_t numberOfBitsToSerialize,
-                                     const bool rightAlignedBits) {
+                                     const BitSize_t numberOfBitsToSerialize, const bool rightAlignedBits) {
    if (writeToBitstream)
       WriteBits(inOutByteArray, numberOfBitsToSerialize, rightAlignedBits);
    else
@@ -1166,8 +1126,7 @@ inline void BitStream::Write(const SystemAddress &inTemplateVar) {
    } else {
 #if RAKNET_SUPPORT_IPV6 == 1
       // Don't endian swap
-      WriteBits((const unsigned char *)&inTemplateVar.address.addr6,
-                sizeof(inTemplateVar.address.addr6) * 8, true);
+      WriteBits((const unsigned char *)&inTemplateVar.address.addr6, sizeof(inTemplateVar.address.addr6) * 8, true);
 #endif
    }
 }
@@ -1368,8 +1327,7 @@ inline void BitStream::WriteCompressed(unsigned char *const &inTemplateVar) {
 /// true for types larger than 1 byte \param[in] currentValue The current value to write \param[in]
 /// lastValue The last value to compare against
 template <class templateType>
-inline void BitStream::WriteCompressedDelta(const templateType &currentValue,
-                                            const templateType &lastValue) {
+inline void BitStream::WriteCompressedDelta(const templateType &currentValue, const templateType &lastValue) {
    if (currentValue == lastValue) {
       Write(false);
    } else {
@@ -1437,8 +1395,7 @@ template <>
 inline bool BitStream::Read(bool &outTemplateVar) {
    if (readOffset + 1 > numberOfBitsUsed) return false;
 
-   if (data[readOffset >> 3] &
-       (0x80 >> (readOffset & 7)))  // Is it faster to just write it out here?
+   if (data[readOffset >> 3] & (0x80 >> (readOffset & 7)))  // Is it faster to just write it out here?
       outTemplateVar = true;
    else
       outTemplateVar = false;
@@ -1469,8 +1426,7 @@ inline bool BitStream::Read(SystemAddress &outTemplateVar) {
       return b;
    } else {
 #if RAKNET_SUPPORT_IPV6 == 1
-      bool b = ReadBits((unsigned char *)&outTemplateVar.address.addr6,
-                        sizeof(outTemplateVar.address.addr6) * 8, true);
+      bool b = ReadBits((unsigned char *)&outTemplateVar.address.addr6, sizeof(outTemplateVar.address.addr6) * 8, true);
       outTemplateVar.debugPort = ntohs(outTemplateVar.address.addr6.sin6_port);
       return b;
 #else
@@ -1673,14 +1629,12 @@ void BitStream::WriteCasted(const sourceType &value) {
 template <class templateType>
 void BitStream::WriteBitsFromIntegerRange(const templateType value, const templateType minimum,
                                           const templateType maximum, bool allowOutsideRange) {
-   int requiredBits =
-       BYTES_TO_BITS(sizeof(templateType)) - NumberOfLeadingZeroes(templateType(maximum - minimum));
+   int requiredBits = BYTES_TO_BITS(sizeof(templateType)) - NumberOfLeadingZeroes(templateType(maximum - minimum));
    WriteBitsFromIntegerRange(value, minimum, maximum, requiredBits, allowOutsideRange);
 }
 template <class templateType>
 void BitStream::WriteBitsFromIntegerRange(const templateType value, const templateType minimum,
-                                          const templateType maximum, const int requiredBits,
-                                          bool allowOutsideRange) {
+                                          const templateType maximum, const int requiredBits, bool allowOutsideRange) {
    RakAssert(maximum >= minimum);
    RakAssert(allowOutsideRange == true || (value >= minimum && value <= maximum));
    if (allowOutsideRange) {
@@ -1739,9 +1693,9 @@ void BitStream::WriteNormQuat(templateType w, templateType x, templateType y, te
 }
 
 template <class templateType>  // templateType for this function must be a float or double
-void BitStream::WriteOrthMatrix(templateType m00, templateType m01, templateType m02,
-                                templateType m10, templateType m11, templateType m12,
-                                templateType m20, templateType m21, templateType m22) {
+void BitStream::WriteOrthMatrix(templateType m00, templateType m01, templateType m02, templateType m10,
+                                templateType m11, templateType m12, templateType m20, templateType m21,
+                                templateType m22) {
    double qw;
    double qx;
    double qy;
@@ -1782,16 +1736,14 @@ bool BitStream::ReadCasted(sourceType &value) {
 }
 
 template <class templateType>
-bool BitStream::ReadBitsFromIntegerRange(templateType &value, const templateType minimum,
-                                         const templateType maximum, bool allowOutsideRange) {
-   int requiredBits =
-       BYTES_TO_BITS(sizeof(templateType)) - NumberOfLeadingZeroes(templateType(maximum - minimum));
+bool BitStream::ReadBitsFromIntegerRange(templateType &value, const templateType minimum, const templateType maximum,
+                                         bool allowOutsideRange) {
+   int requiredBits = BYTES_TO_BITS(sizeof(templateType)) - NumberOfLeadingZeroes(templateType(maximum - minimum));
    return ReadBitsFromIntegerRange(value, minimum, maximum, requiredBits, allowOutsideRange);
 }
 template <class templateType>
-bool BitStream::ReadBitsFromIntegerRange(templateType &value, const templateType minimum,
-                                         const templateType maximum, const int requiredBits,
-                                         bool allowOutsideRange) {
+bool BitStream::ReadBitsFromIntegerRange(templateType &value, const templateType minimum, const templateType maximum,
+                                         const int requiredBits, bool allowOutsideRange) {
    RakAssert(maximum >= minimum);
    if (allowOutsideRange) {
       bool isOutsideRange;
@@ -1882,9 +1834,9 @@ bool BitStream::ReadNormQuat(templateType &w, templateType &x, templateType &y, 
 }
 
 template <class templateType>  // templateType for this function must be a float or double
-bool BitStream::ReadOrthMatrix(templateType &m00, templateType &m01, templateType &m02,
-                               templateType &m10, templateType &m11, templateType &m12,
-                               templateType &m20, templateType &m21, templateType &m22) {
+bool BitStream::ReadOrthMatrix(templateType &m00, templateType &m01, templateType &m02, templateType &m10,
+                               templateType &m11, templateType &m12, templateType &m20, templateType &m21,
+                               templateType &m22) {
    float qw, qx, qy, qz;
    if (!ReadNormQuat(qw, qx, qy, qz)) return false;
 

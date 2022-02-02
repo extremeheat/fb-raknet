@@ -40,8 +40,7 @@ STATIC_FACTORY_DEFINITIONS(TeamManager, TeamManager);
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-int TM_World::JoinRequestHelperComp(const TM_World::JoinRequestHelper &key,
-                                    const TM_World::JoinRequestHelper &data) {
+int TM_World::JoinRequestHelperComp(const TM_World::JoinRequestHelper &key, const TM_World::JoinRequestHelper &data) {
    if (key.whenRequestMade < data.whenRequestMade) return -1;
    if (key.whenRequestMade > data.whenRequestMade) return 1;
    if (key.requestIndex < data.requestIndex) return -1;
@@ -164,8 +163,7 @@ bool TM_TeamMember::RequestTeam(TeamSelection teamSelection) {
       bsOut.WriteCasted<MessageID>(ID_RUN_JoinAnyTeam);
       bsOut.Write(world->GetWorldId());
       bsOut.Write(networkId);
-      world->GetTeamManager()->SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0,
-                                           world->GetHost(), false);
+      world->GetTeamManager()->SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, world->GetHost(), false);
    } else {
       RakAssert(teamSelection.joinTeamType == JOIN_SPECIFIC_TEAM);
 
@@ -182,8 +180,7 @@ bool TM_TeamMember::RequestTeam(TeamSelection teamSelection) {
       // ignore. Assuming JoinSpecificTeamCheck() passed on host, call AddSpecificToRequestedList().
       // Execute JoinSpecificTeam(packet->guid)
 
-      if (JoinSpecificTeamCheck(teamSelection.teamParameter.specificTeamToJoin, false) == false)
-         return false;
+      if (JoinSpecificTeamCheck(teamSelection.teamParameter.specificTeamToJoin, false) == false) return false;
 
       AddToRequestedTeams(teamSelection.teamParameter.specificTeamToJoin);
 
@@ -195,8 +192,7 @@ bool TM_TeamMember::RequestTeam(TeamSelection teamSelection) {
       bsOut.Write(networkId);
       bsOut.Write(teamSelection.teamParameter.specificTeamToJoin->GetNetworkID());
       bsOut.Write(false);
-      world->GetTeamManager()->SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0,
-                                           world->GetHost(), false);
+      world->GetTeamManager()->SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, world->GetHost(), false);
    }
 
    return true;
@@ -223,8 +219,7 @@ bool TM_TeamMember::RequestTeamSwitch(TM_Team *teamToJoin, TM_Team *teamToLeave)
    } else {
       bsOut.Write(false);
    }
-   world->GetTeamManager()->SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0,
-                                        world->GetHost(), false);
+   world->GetTeamManager()->SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, world->GetHost(), false);
 
    return true;
 }
@@ -242,8 +237,7 @@ TeamSelection TM_TeamMember::GetRequestedTeam(void) const {
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-void TM_TeamMember::GetRequestedSpecificTeams(
-    DataStructures::List<TM_Team *> &requestedTeams) const {
+void TM_TeamMember::GetRequestedSpecificTeams(DataStructures::List<TM_Team *> &requestedTeams) const {
    requestedTeams.Clear(true, _FILE_AND_LINE_);
    for (unsigned int i = 0; i < teamsRequested.Size(); i++)
       requestedTeams.Push(teamsRequested[i].requested, _FILE_AND_LINE_);
@@ -364,15 +358,11 @@ TM_Team *TM_TeamMember::GetCurrentTeamByIndex(unsigned int index) { return teams
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-void TM_TeamMember::GetCurrentTeams(DataStructures::List<TM_Team *> &_teams) const {
-   _teams = teams;
-}
+void TM_TeamMember::GetCurrentTeams(DataStructures::List<TM_Team *> &_teams) const { _teams = teams; }
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-void TM_TeamMember::GetLastTeams(DataStructures::List<TM_Team *> &_teams) const {
-   _teams = lastTeams;
-}
+void TM_TeamMember::GetLastTeams(DataStructures::List<TM_Team *> &_teams) const { _teams = lastTeams; }
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -420,8 +410,7 @@ void TM_TeamMember::SerializeConstruction(BitStream *constructionBitstream) {
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-bool TM_TeamMember::DeserializeConstruction(TeamManager *teamManager,
-                                            BitStream *constructionBitstream) {
+bool TM_TeamMember::DeserializeConstruction(TeamManager *teamManager, BitStream *constructionBitstream) {
    // Read requested teams
    bool success;
    uint16_t teamsRequestedSize;
@@ -538,8 +527,7 @@ bool TM_TeamMember::JoinSpecificTeamCheck(TM_Team *specificTeamToJoin, bool igno
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-bool TM_TeamMember::SwitchSpecificTeamCheck(TM_Team *teamToJoin, TM_Team *teamToLeave,
-                                            bool ignoreRequested) const {
+bool TM_TeamMember::SwitchSpecificTeamCheck(TM_Team *teamToJoin, TM_Team *teamToLeave, bool ignoreRequested) const {
    RakAssert(teamToJoin != 0);
 
    // - If already on specific team, return false
@@ -554,11 +542,9 @@ bool TM_TeamMember::SwitchSpecificTeamCheck(TM_Team *teamToJoin, TM_Team *teamTo
    unsigned int i;
    for (i = 0; i < teamsRequested.Size(); i++) {
       if (teamsRequested[i].requested == teamToJoin) {
-         if (teamsRequested[i].isTeamSwitch == false)
-            return true;  // Different - leave team was off, turn on
+         if (teamsRequested[i].isTeamSwitch == false) return true;  // Different - leave team was off, turn on
 
-         if (teamsRequested[i].teamToLeave == teamToLeave)
-            return false;  // Same thing - leave all or a specific team
+         if (teamsRequested[i].teamToLeave == teamToLeave) return false;  // Same thing - leave all or a specific team
 
          // Change leave team
          return true;
@@ -701,8 +687,7 @@ void TM_TeamMember::StoreLastTeams(void) { lastTeams = teams; }
 TM_Team::TM_Team() {
    ID = 0;
    world = 0;
-   joinPermissions =
-       ALLOW_JOIN_ANY_AVAILABLE_TEAM | ALLOW_JOIN_SPECIFIC_TEAM | ALLOW_JOIN_REBALANCING;
+   joinPermissions = ALLOW_JOIN_ANY_AVAILABLE_TEAM | ALLOW_JOIN_SPECIFIC_TEAM | ALLOW_JOIN_REBALANCING;
    balancingApplies = true;
    teamMemberLimit = 65535;
    owner = 0;
@@ -784,9 +769,7 @@ bool TM_Team::GetBalancingApplies(void) const { return balancingApplies; }
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-void TM_Team::GetTeamMembers(DataStructures::List<TM_TeamMember *> &_teamMembers) const {
-   _teamMembers = teamMembers;
-}
+void TM_Team::GetTeamMembers(DataStructures::List<TM_TeamMember *> &_teamMembers) const { _teamMembers = teamMembers; }
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -794,9 +777,7 @@ unsigned int TM_Team::GetTeamMembersCount(void) const { return teamMembers.Size(
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-TM_TeamMember *TM_Team::GetTeamMemberByIndex(unsigned int index) const {
-   return teamMembers[index];
-}
+TM_TeamMember *TM_Team::GetTeamMemberByIndex(unsigned int index) const { return teamMembers[index]; }
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -930,9 +911,7 @@ void TM_World::SetAutoManageConnections(bool autoAdd) { autoAddParticipants = au
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-void TM_World::GetParticipantList(DataStructures::List<RakNetGUID> &participantList) {
-   participantList = participants;
-}
+void TM_World::GetParticipantList(DataStructures::List<RakNetGUID> &participantList) { participantList = participants; }
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -1038,15 +1017,11 @@ unsigned int TM_World::GetTeamMemberCount(void) const { return teamMembers.Size(
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-TM_TeamMember *TM_World::GetTeamMemberByIndex(unsigned int index) const {
-   return teamMembers[index];
-}
+TM_TeamMember *TM_World::GetTeamMemberByIndex(unsigned int index) const { return teamMembers[index]; }
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-NetworkID TM_World::GetTeamMemberIDByIndex(unsigned int index) const {
-   return teamMembers[index]->GetNetworkID();
-}
+NetworkID TM_World::GetTeamMemberIDByIndex(unsigned int index) const { return teamMembers[index]->GetNetworkID(); }
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -1135,8 +1110,7 @@ void TM_World::OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-void TM_World::OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
-                               bool isIncoming) {
+void TM_World::OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID, bool isIncoming) {
    (void)isIncoming;
    (void)systemAddress;
 
@@ -1176,8 +1150,7 @@ void TM_World::KickExcessMembers(NoTeamId noTeamId) {
              (balancedTeamLimit < team->GetTeamMembersCount() && team->GetBalancingApplies())) {
          TM_TeamMember *teamMember = team->teamMembers[team->teamMembers.Size() - 1];
 
-         teamIndex =
-             GetAvailableTeamIndexWithFewestMembers(balancedTeamLimit, ALLOW_JOIN_REBALANCING);
+         teamIndex = GetAvailableTeamIndexWithFewestMembers(balancedTeamLimit, ALLOW_JOIN_REBALANCING);
          if (teamIndex == (unsigned int)-1) {
             // Move this member to no team
             teamMember->LeaveTeam(team, noTeamId);
@@ -1218,8 +1191,7 @@ void TM_World::FillRequestedSlots(void) {
    unsigned int teamIndex, indexIntoTeamsRequested = (unsigned int)-1;
    TM_Team *team;
    TM_TeamMember *teamMember;
-   DataStructures::OrderedList<TM_World::JoinRequestHelper, TM_World::JoinRequestHelper,
-                               JoinRequestHelperComp>
+   DataStructures::OrderedList<TM_World::JoinRequestHelper, TM_World::JoinRequestHelper, JoinRequestHelperComp>
        joinRequests;
    GetSortedJoinRequests(joinRequests);
    unsigned int joinRequestIndex;
@@ -1228,8 +1200,7 @@ void TM_World::FillRequestedSlots(void) {
       teamMember = teamMembers[joinRequests[joinRequestIndex].teamMemberIndex];
       if (teamMember->teamsRequested.Size() == 0) {
          if (teamMember->joinTeamType == JOIN_ANY_AVAILABLE_TEAM)
-            teamIndex = GetAvailableTeamIndexWithFewestMembers(balancedTeamLimit,
-                                                               ALLOW_JOIN_ANY_AVAILABLE_TEAM);
+            teamIndex = GetAvailableTeamIndexWithFewestMembers(balancedTeamLimit, ALLOW_JOIN_ANY_AVAILABLE_TEAM);
          else
             teamIndex = (unsigned int)-1;
       } else {
@@ -1284,8 +1255,7 @@ void TM_World::FillRequestedSlots(void) {
             } else
                teamToLeave = 0;
 
-            int teamJoined =
-                JoinSpecificTeam(teamMember, team, isSwitch, teamToLeave, teamsWeAreLeaving);
+            int teamJoined = JoinSpecificTeam(teamMember, team, isSwitch, teamToLeave, teamsWeAreLeaving);
 
             if (teamJoined == 1) {
                BitStream bsOut;
@@ -1332,8 +1302,8 @@ unsigned int TM_World::GetAvailableTeamIndexWithFewestMembers(TeamMemberLimit se
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 void TM_World::GetSortedJoinRequests(
-    DataStructures::OrderedList<TM_World::JoinRequestHelper, TM_World::JoinRequestHelper,
-                                JoinRequestHelperComp> &joinRequests) {
+    DataStructures::OrderedList<TM_World::JoinRequestHelper, TM_World::JoinRequestHelper, JoinRequestHelperComp>
+        &joinRequests) {
    unsigned int i;
 
    for (i = 0; i < teamMembers.Size(); i++) {
@@ -1370,12 +1340,10 @@ void TM_World::BroadcastToParticipants(RakNet::BitStream *bsOut, RakNetGUID excl
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-void TM_World::BroadcastToParticipants(unsigned char *data, const int length,
-                                       RakNetGUID exclusionGuid) {
+void TM_World::BroadcastToParticipants(unsigned char *data, const int length, RakNetGUID exclusionGuid) {
    for (unsigned int i = 0; i < participants.Size(); i++) {
       if (participants[i] == exclusionGuid) continue;
-      teamManager->SendUnified((const char *)data, length, HIGH_PRIORITY, RELIABLE_ORDERED, 0,
-                               participants[i], false);
+      teamManager->SendUnified((const char *)data, length, HIGH_PRIORITY, RELIABLE_ORDERED, 0, participants[i], false);
    }
 }
 
@@ -1384,8 +1352,7 @@ void TM_World::BroadcastToParticipants(unsigned char *data, const int length,
 TM_Team *TM_World::JoinAnyTeam(TM_TeamMember *teamMember, int *resultCode) {
    TeamMemberLimit balancedLimit = GetBalancedTeamLimit();
 
-   unsigned int idx =
-       GetAvailableTeamIndexWithFewestMembers(balancedLimit, ALLOW_JOIN_ANY_AVAILABLE_TEAM);
+   unsigned int idx = GetAvailableTeamIndexWithFewestMembers(balancedLimit, ALLOW_JOIN_ANY_AVAILABLE_TEAM);
    if (idx == (unsigned int)-1) {
       // If any team is joinable but full, return full. Otherwise return locked
       for (idx = 0; idx < teams.Size(); idx++) {
@@ -1417,16 +1384,14 @@ TM_Team *TM_World::JoinAnyTeam(TM_TeamMember *teamMember, int *resultCode) {
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-int TM_World::JoinSpecificTeam(TM_TeamMember *teamMember, TM_Team *team, bool isTeamSwitch,
-                               TM_Team *teamToLeave,
+int TM_World::JoinSpecificTeam(TM_TeamMember *teamMember, TM_Team *team, bool isTeamSwitch, TM_Team *teamToLeave,
                                DataStructures::List<TM_Team *> &teamsWeAreLeaving) {
    if (team->GetJoinPermissions() & ALLOW_JOIN_SPECIFIC_TEAM) {
       if (balanceTeamsIsActive == false || teamsWeAreLeaving.Size() == 0) {
          if (team->GetMemberLimit() > team->GetTeamMembersCount()) {
             // Can join normally
             teamMember->StoreLastTeams();
-            teamManager->RemoveFromTeamsRequestedAndAddTeam(teamMember, team, isTeamSwitch,
-                                                            teamToLeave);
+            teamManager->RemoveFromTeamsRequestedAndAddTeam(teamMember, team, isTeamSwitch, teamToLeave);
             return 1;
          } else {
             // Full
@@ -1444,8 +1409,7 @@ int TM_World::JoinSpecificTeam(TM_TeamMember *teamMember, TM_Team *team, bool is
                teamMember->StoreLastTeams();
                swappingMember->StoreLastTeams();
                teamManager->RemoveFromTeamsRequestedAndAddTeam(teamMember, team, true, 0);
-               teamManager->RemoveFromTeamsRequestedAndAddTeam(swappingMember, teamsWeAreLeaving[0],
-                                                               true, 0);
+               teamManager->RemoveFromTeamsRequestedAndAddTeam(swappingMember, teamsWeAreLeaving[0], true, 0);
 
                // Send ID_TEAM_BALANCER_TEAM_ASSIGNED to all, for swapped member
                // Calling function sends ID_RUN_RemoveFromTeamsRequestedAndAddTeam which pushes
@@ -1572,36 +1536,32 @@ void TeamManager::SetTopology(TMTopology _topology) { topology = _topology; }
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-void TeamManager::EncodeTeamFull(RakNet::BitStream *bitStream, TM_TeamMember *teamMember,
-                                 TM_Team *team) {
+void TeamManager::EncodeTeamFull(RakNet::BitStream *bitStream, TM_TeamMember *teamMember, TM_Team *team) {
    bitStream->WriteCasted<MessageID>(ID_TEAM_BALANCER_REQUESTED_TEAM_FULL);
    EncodeTeamFullOrLocked(bitStream, teamMember, team);
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-void TeamManager::DecomposeTeamFull(Packet *packet, TM_World **world, TM_TeamMember **teamMember,
-                                    TM_Team **team, uint16_t &currentMembers,
-                                    uint16_t &memberLimitIncludingBalancing,
+void TeamManager::DecomposeTeamFull(Packet *packet, TM_World **world, TM_TeamMember **teamMember, TM_Team **team,
+                                    uint16_t &currentMembers, uint16_t &memberLimitIncludingBalancing,
                                     bool &balancingIsActive, JoinPermissions &joinPermissions) {
    BitStream bsIn(packet->data, packet->length, false);
    bsIn.IgnoreBytes(sizeof(MessageID));
-   DecomposeTeamFullOrLocked(&bsIn, world, teamMember, team, currentMembers,
-                             memberLimitIncludingBalancing, balancingIsActive, joinPermissions);
+   DecomposeTeamFullOrLocked(&bsIn, world, teamMember, team, currentMembers, memberLimitIncludingBalancing,
+                             balancingIsActive, joinPermissions);
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-void TeamManager::EncodeTeamLocked(RakNet::BitStream *bitStream, TM_TeamMember *teamMember,
-                                   TM_Team *team) {
+void TeamManager::EncodeTeamLocked(RakNet::BitStream *bitStream, TM_TeamMember *teamMember, TM_Team *team) {
    bitStream->WriteCasted<MessageID>(ID_TEAM_BALANCER_REQUESTED_TEAM_LOCKED);
    EncodeTeamFullOrLocked(bitStream, teamMember, team);
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-void TeamManager::EncodeTeamFullOrLocked(RakNet::BitStream *bitStream, TM_TeamMember *teamMember,
-                                         TM_Team *team) {
+void TeamManager::EncodeTeamFullOrLocked(RakNet::BitStream *bitStream, TM_TeamMember *teamMember, TM_Team *team) {
    bitStream->Write(teamMember->world->GetWorldId());
    bitStream->Write(teamMember->GetNetworkID());
    bitStream->Write(team->GetNetworkID());
@@ -1613,11 +1573,9 @@ void TeamManager::EncodeTeamFullOrLocked(RakNet::BitStream *bitStream, TM_TeamMe
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-void TeamManager::DecomposeTeamFullOrLocked(RakNet::BitStream *bsIn, TM_World **world,
-                                            TM_TeamMember **teamMember, TM_Team **team,
-                                            uint16_t &currentMembers,
-                                            uint16_t &memberLimitIncludingBalancing,
-                                            bool &balancingIsActive,
+void TeamManager::DecomposeTeamFullOrLocked(RakNet::BitStream *bsIn, TM_World **world, TM_TeamMember **teamMember,
+                                            TM_Team **team, uint16_t &currentMembers,
+                                            uint16_t &memberLimitIncludingBalancing, bool &balancingIsActive,
                                             JoinPermissions &joinPermissions) {
    WorldId worldId;
    NetworkID teamMemberId;
@@ -1644,14 +1602,13 @@ void TeamManager::DecomposeTeamFullOrLocked(RakNet::BitStream *bsIn, TM_World **
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-void TeamManager::DecomposeTeamLocked(Packet *packet, TM_World **world, TM_TeamMember **teamMember,
-                                      TM_Team **team, uint16_t &currentMembers,
-                                      uint16_t &memberLimitIncludingBalancing,
+void TeamManager::DecomposeTeamLocked(Packet *packet, TM_World **world, TM_TeamMember **teamMember, TM_Team **team,
+                                      uint16_t &currentMembers, uint16_t &memberLimitIncludingBalancing,
                                       bool &balancingIsActive, JoinPermissions &joinPermissions) {
    BitStream bsIn(packet->data, packet->length, false);
    bsIn.IgnoreBytes(sizeof(MessageID));
-   DecomposeTeamFullOrLocked(&bsIn, world, teamMember, team, currentMembers,
-                             memberLimitIncludingBalancing, balancingIsActive, joinPermissions);
+   DecomposeTeamFullOrLocked(&bsIn, world, teamMember, team, currentMembers, memberLimitIncludingBalancing,
+                             balancingIsActive, joinPermissions);
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -1677,8 +1634,7 @@ void TeamManager::ProcessTeamAssigned(RakNet::BitStream *bsIn) {
    DataStructures::List<TM_Team *> newTeam;
    DataStructures::List<TM_Team *> teamsLeft;
    DataStructures::List<TM_Team *> teamsJoined;
-   DecodeTeamAssigned(bsIn, &world, &teamMember, noTeamId, joinTeamType, newTeam, teamsLeft,
-                      teamsJoined);
+   DecodeTeamAssigned(bsIn, &world, &teamMember, noTeamId, joinTeamType, newTeam, teamsLeft, teamsJoined);
    if (teamMember) {
       teamMember->StoreLastTeams();
       for (unsigned int i = 0; i < teamsLeft.Size(); i++) {
@@ -1744,9 +1700,8 @@ void TeamManager::DecodeTeamCancelled(Packet *packet, TM_World **world, TM_TeamM
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-void TeamManager::DecodeTeamAssigned(BitStream *bsIn, TM_World **world, TM_TeamMember **teamMember,
-                                     NoTeamId &noTeamId, JoinTeamType &joinTeamType,
-                                     DataStructures::List<TM_Team *> &newTeam,
+void TeamManager::DecodeTeamAssigned(BitStream *bsIn, TM_World **world, TM_TeamMember **teamMember, NoTeamId &noTeamId,
+                                     JoinTeamType &joinTeamType, DataStructures::List<TM_Team *> &newTeam,
                                      DataStructures::List<TM_Team *> &teamsLeft,
                                      DataStructures::List<TM_Team *> &teamsJoined) {
    newTeam.Clear(true, _FILE_AND_LINE_);
@@ -1782,8 +1737,7 @@ void TeamManager::DecodeTeamAssigned(BitStream *bsIn, TM_World **world, TM_TeamM
 
       for (unsigned int i = 0; i < newTeam.Size(); i++) {
          TM_Team *team = newTeam[i];
-         if ((*teamMember)->teams.GetIndexOf(team) == (unsigned int)-1)
-            teamsJoined.Push(team, _FILE_AND_LINE_);
+         if ((*teamMember)->teams.GetIndexOf(team) == (unsigned int)-1) teamsJoined.Push(team, _FILE_AND_LINE_);
       }
 
       bsIn->Read(noTeamId);
@@ -1899,8 +1853,7 @@ void TeamManager::OnClosedConnection(const SystemAddress &systemAddress, RakNetG
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-void TeamManager::OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
-                                  bool isIncoming) {
+void TeamManager::OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID, bool isIncoming) {
    for (unsigned int i = 0; i < worldsList.Size(); i++) {
       worldsList[i]->OnNewConnection(systemAddress, rakNetGUID, isIncoming);
    }
@@ -1908,15 +1861,14 @@ void TeamManager::OnNewConnection(const SystemAddress &systemAddress, RakNetGUID
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-void TeamManager::Send(const RakNet::BitStream *bitStream, const AddressOrGUID systemIdentifier,
-                       bool broadcast) {
+void TeamManager::Send(const RakNet::BitStream *bitStream, const AddressOrGUID systemIdentifier, bool broadcast) {
    SendUnified(bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, systemIdentifier, broadcast);
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-void TeamManager::RemoveFromTeamsRequestedAndAddTeam(TM_TeamMember *teamMember, TM_Team *team,
-                                                     bool isTeamSwitch, TM_Team *teamToLeave) {
+void TeamManager::RemoveFromTeamsRequestedAndAddTeam(TM_TeamMember *teamMember, TM_Team *team, bool isTeamSwitch,
+                                                     TM_Team *teamToLeave) {
    teamMember->RemoveFromRequestedTeams(team);
    if (isTeamSwitch) {
       if (teamToLeave == 0) {
@@ -2077,15 +2029,12 @@ void TeamManager::OnJoinRequestedTeam(Packet *packet, TM_World *world) {
    }
    if (teamToJoin && teamMember) {
       if (isTeamSwitch) {
-         if (teamMember->SwitchSpecificTeamCheck(teamToJoin, teamToLeave,
-                                                 packet->guid == GetMyGUIDUnified()) == false)
+         if (teamMember->SwitchSpecificTeamCheck(teamToJoin, teamToLeave, packet->guid == GetMyGUIDUnified()) == false)
             return;
 
          teamMember->AddToRequestedTeams(teamToJoin, teamToLeave);
       } else {
-         if (teamMember->JoinSpecificTeamCheck(teamToJoin, packet->guid == GetMyGUIDUnified()) ==
-             false)
-            return;
+         if (teamMember->JoinSpecificTeamCheck(teamToJoin, packet->guid == GetMyGUIDUnified()) == false) return;
 
          teamMember->AddToRequestedTeams(teamToJoin);
       }
@@ -2095,15 +2044,13 @@ void TeamManager::OnJoinRequestedTeam(Packet *packet, TM_World *world) {
          if (teamToLeave == 0) {
             teamsWeAreLeaving = teamMember->teams;
          } else {
-            if (teamMember->IsOnTeam(teamToLeave))
-               teamsWeAreLeaving.Push(teamToLeave, _FILE_AND_LINE_);
+            if (teamMember->IsOnTeam(teamToLeave)) teamsWeAreLeaving.Push(teamToLeave, _FILE_AND_LINE_);
          }
 
          if (teamsWeAreLeaving.Size() == 0) isTeamSwitch = false;
       }
 
-      int resultCode = world->JoinSpecificTeam(teamMember, teamToJoin, isTeamSwitch, teamToLeave,
-                                               teamsWeAreLeaving);
+      int resultCode = world->JoinSpecificTeam(teamMember, teamToJoin, isTeamSwitch, teamToLeave, teamsWeAreLeaving);
 
       if (resultCode == 1) {
          // Broadcast packet - remote systems should remove from requested teams and add the team we
@@ -2268,8 +2215,7 @@ bool TeamManager::OnRemoveFromRequestedTeams(Packet *packet, TM_World *world) {
       teamMember->RemoveFromRequestedTeams(team);
 
       // Relay as host
-      if (world->GetHost() == world->GetTeamManager()->GetMyGUIDUnified() &&
-          topology == TM_CLIENT_SERVER) {
+      if (world->GetHost() == world->GetTeamManager()->GetMyGUIDUnified() && topology == TM_CLIENT_SERVER) {
          world->BroadcastToParticipants(packet->data, packet->length, packet->guid);
       }
       return true;
@@ -2309,8 +2255,7 @@ void TeamManager::OnLeaveTeam(Packet *packet, TM_World *world) {
          world->EnforceTeamBalance(noTeamId);
 
          // Relay as host
-         if (topology == TM_CLIENT_SERVER)
-            world->BroadcastToParticipants(packet->data, packet->length, packet->guid);
+         if (topology == TM_CLIENT_SERVER) world->BroadcastToParticipants(packet->data, packet->length, packet->guid);
       }
    }
 }

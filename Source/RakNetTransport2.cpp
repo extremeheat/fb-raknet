@@ -116,8 +116,7 @@ void RakNetTransport2::OnClosedConnection(const SystemAddress &systemAddress, Ra
    lostConnections.Push(systemAddress, _FILE_AND_LINE_);
 }
 
-void RakNetTransport2::OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
-                                       bool isIncoming) {
+void RakNetTransport2::OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID, bool isIncoming) {
    (void)rakNetGUID;
    (void)isIncoming;
    newConnections.Push(systemAddress, _FILE_AND_LINE_);

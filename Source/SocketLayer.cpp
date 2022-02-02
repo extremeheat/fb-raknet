@@ -77,8 +77,8 @@ using namespace pp;
 #endif
 
 namespace RakNet {
-extern void ProcessNetworkPacket(const SystemAddress systemAddress, const char *data,
-                                 const int length, RakPeer *rakPeer, RakNet::TimeUS timeRead);
+extern void ProcessNetworkPacket(const SystemAddress systemAddress, const char *data, const int length,
+                                 RakPeer *rakPeer, RakNet::TimeUS timeRead);
 // extern void ProcessNetworkPacket( const SystemAddress systemAddress, const char *data, const int
 // length, RakPeer *rakPeer, RakNetSocket* rakNetSocket, RakNet::TimeUS timeRead );
 }  // namespace RakNet
@@ -98,8 +98,7 @@ void PrepareAddrInfoHints(addrinfo *hints) {
 }
 #endif
 
-void SocketLayer::SetSocketOptions(__UDPSOCKET__ listenSocket, bool blockingSocket,
-                                   bool setBroadcast) {
+void SocketLayer::SetSocketOptions(__UDPSOCKET__ listenSocket, bool blockingSocket, bool setBroadcast) {
 #ifdef __native_client__
    (void)listenSocket;
 #else
@@ -133,8 +132,7 @@ void SocketLayer::SetSocketOptions(__UDPSOCKET__ listenSocket, bool blockingSock
       // Note: Fails with VDP but not xbox
       // Set broadcast capable
       sock_opt = 1;
-      if (setsockopt__(listenSocket, SOL_SOCKET, SO_BROADCAST, (char *)&sock_opt,
-                       sizeof(sock_opt)) == -1) {
+      if (setsockopt__(listenSocket, SOL_SOCKET, SO_BROADCAST, (char *)&sock_opt, sizeof(sock_opt)) == -1) {
 #if defined(_WIN32) && defined(_DEBUG)
 #if !defined(WINDOWS_PHONE_8)
          DWORD dwIOError = GetLastError();
@@ -143,14 +141,11 @@ void SocketLayer::SetSocketOptions(__UDPSOCKET__ listenSocket, bool blockingSock
          // http://blogs.msdn.com/wndp/archive/2007/03/19/winsock-so-exclusiveaddruse-on-vista.aspx
          // http://msdn.microsoft.com/en-us/library/ms740621(VS.85).aspx
          LPVOID messageBuffer;
-         FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
-                           FORMAT_MESSAGE_IGNORE_INSERTS,
-                       NULL, dwIOError,
-                       MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),  // Default language
+         FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+                       NULL, dwIOError, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),  // Default language
                        (LPTSTR)&messageBuffer, 0, NULL);
          // something has gone wrong here...
-         RAKNET_DEBUG_PRINTF("setsockopt__(SO_BROADCAST) failed:Error code - %d\n%s", dwIOError,
-                             messageBuffer);
+         RAKNET_DEBUG_PRINTF("setsockopt__(SO_BROADCAST) failed:Error code - %d\n%s", dwIOError, messageBuffer);
          // Free the buffer.
          LocalFree(messageBuffer);
 #endif
@@ -161,8 +156,7 @@ void SocketLayer::SetSocketOptions(__UDPSOCKET__ listenSocket, bool blockingSock
 #endif
 }
 
-RakNet::RakString SocketLayer::GetSubNetForSocketAndIp(__UDPSOCKET__ inSock,
-                                                       RakNet::RakString inIpString) {
+RakNet::RakString SocketLayer::GetSubNetForSocketAndIp(__UDPSOCKET__ inSock, RakNet::RakString inIpString) {
    RakNet::RakString netMaskString;
    RakNet::RakString ipString;
 
@@ -172,8 +166,8 @@ RakNet::RakString SocketLayer::GetSubNetForSocketAndIp(__UDPSOCKET__ inSock,
 #elif defined(_WIN32)
    INTERFACE_INFO InterfaceList[20];
    unsigned long nBytesReturned;
-   if (WSAIoctl(inSock, SIO_GET_INTERFACE_LIST, 0, 0, &InterfaceList, sizeof(InterfaceList),
-                &nBytesReturned, 0, 0) == SOCKET_ERROR) {
+   if (WSAIoctl(inSock, SIO_GET_INTERFACE_LIST, 0, 0, &InterfaceList, sizeof(InterfaceList), &nBytesReturned, 0, 0) ==
+       SOCKET_ERROR) {
       return "";
    }
 
@@ -255,9 +249,8 @@ void GetMyIP_Win32(SystemAddress addresses[MAXIMUM_NUMBER_OF_INTERNAL_IDS]) {
 #if defined(_WIN32) && !defined(WINDOWS_PHONE_8)
       DWORD dwIOError = GetLastError();
       LPVOID messageBuffer;
-      FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
-                        FORMAT_MESSAGE_IGNORE_INSERTS,
-                    NULL, dwIOError, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),  // Default language
+      FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL,
+                    dwIOError, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),  // Default language
                     (LPTSTR)&messageBuffer, 0, NULL);
       // something has gone wrong here...
       RAKNET_DEBUG_PRINTF("gethostname failed:Error code - %d\n%s", dwIOError, messageBuffer);
@@ -273,8 +266,7 @@ void GetMyIP_Win32(SystemAddress addresses[MAXIMUM_NUMBER_OF_INTERNAL_IDS]) {
    PrepareAddrInfoHints(&hints);
    getaddrinfo(ac, "", &hints, &servinfo);
 
-   for (idx = 0, aip = servinfo; aip != NULL && idx < MAXIMUM_NUMBER_OF_INTERNAL_IDS;
-        aip = aip->ai_next, idx++) {
+   for (idx = 0, aip = servinfo; aip != NULL && idx < MAXIMUM_NUMBER_OF_INTERNAL_IDS; aip = aip->ai_next, idx++) {
       if (aip->ai_family == AF_INET) {
          struct sockaddr_in *ipv4 = (struct sockaddr_in *)aip->ai_addr;
          memcpy(&addresses[idx].address.addr4, ipv4, sizeof(sockaddr_in));
@@ -292,9 +284,8 @@ void GetMyIP_Win32(SystemAddress addresses[MAXIMUM_NUMBER_OF_INTERNAL_IDS]) {
 #if defined(_WIN32) && !defined(WINDOWS_PHONE_8)
       DWORD dwIOError = GetLastError();
       LPVOID messageBuffer;
-      FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
-                        FORMAT_MESSAGE_IGNORE_INSERTS,
-                    NULL, dwIOError, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),  // Default language
+      FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL,
+                    dwIOError, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),  // Default language
                     (LPTSTR)&messageBuffer, 0, NULL);
       // something has gone wrong here...
       RAKNET_DEBUG_PRINTF("gethostbyname failed:Error code - %d\n%s", dwIOError, messageBuffer);
@@ -355,9 +346,8 @@ void SocketLayer::GetSystemAddress_Old(__UDPSOCKET__ s, SystemAddress *systemAdd
 #if defined(_WIN32) && defined(_DEBUG) && !defined(WINDOWS_PHONE_8)
       DWORD dwIOError = GetLastError();
       LPVOID messageBuffer;
-      FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
-                        FORMAT_MESSAGE_IGNORE_INSERTS,
-                    NULL, dwIOError, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),  // Default language
+      FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL,
+                    dwIOError, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),  // Default language
                     (LPTSTR)&messageBuffer, 0, NULL);
       // something has gone wrong here...
       RAKNET_DEBUG_PRINTF("getsockname failed:Error code - %d\n%s", dwIOError, messageBuffer);
@@ -391,9 +381,8 @@ void SocketLayer::GetSystemAddress(__UDPSOCKET__ s, SystemAddress *systemAddress
 #if defined(_WIN32) && defined(_DEBUG)
       DWORD dwIOError = GetLastError();
       LPVOID messageBuffer;
-      FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
-                        FORMAT_MESSAGE_IGNORE_INSERTS,
-                    NULL, dwIOError, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),  // Default language
+      FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL,
+                    dwIOError, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),  // Default language
                     (LPTSTR)&messageBuffer, 0, NULL);
       // something has gone wrong here...
       RAKNET_DEBUG_PRINTF("getsockname failed:Error code - %d\n%s", dwIOError, messageBuffer);

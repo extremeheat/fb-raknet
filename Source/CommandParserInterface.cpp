@@ -47,8 +47,7 @@ CommandParserInterface::CommandParserInterface() {}
 
 CommandParserInterface::~CommandParserInterface() {}
 
-void CommandParserInterface::ParseConsoleString(char *str, const char delineator,
-                                                unsigned char delineatorToggle,
+void CommandParserInterface::ParseConsoleString(char *str, const char delineator, unsigned char delineatorToggle,
                                                 unsigned *numParameters, char **parameterList,
                                                 unsigned parameterListLength) {
    unsigned strIndex, parameterListIndex;
@@ -87,8 +86,7 @@ void CommandParserInterface::ParseConsoleString(char *str, const char delineator
    *numParameters = parameterListIndex;
 }
 
-void CommandParserInterface::SendCommandList(TransportInterface *transport,
-                                             const SystemAddress &systemAddress) {
+void CommandParserInterface::SendCommandList(TransportInterface *transport, const SystemAddress &systemAddress) {
    unsigned i;
    if (commandList.Size()) {
       for (i = 0; i < commandList.Size(); i++) {
@@ -125,14 +123,12 @@ void CommandParserInterface::OnNewIncomingConnection(const SystemAddress &system
    (void)transport;
 }
 
-void CommandParserInterface::OnConnectionLost(const SystemAddress &systemAddress,
-                                              TransportInterface *transport) {
+void CommandParserInterface::OnConnectionLost(const SystemAddress &systemAddress, TransportInterface *transport) {
    (void)systemAddress;
    (void)transport;
 }
 
-void CommandParserInterface::ReturnResult(bool res, const char *command,
-                                          TransportInterface *transport,
+void CommandParserInterface::ReturnResult(bool res, const char *command, TransportInterface *transport,
                                           const SystemAddress &systemAddress) {
    if (res)
       transport->Send(systemAddress, "%s returned true.\r\n", command);
@@ -140,8 +136,7 @@ void CommandParserInterface::ReturnResult(bool res, const char *command,
       transport->Send(systemAddress, "%s returned false.\r\n", command);
 }
 
-void CommandParserInterface::ReturnResult(int res, const char *command,
-                                          TransportInterface *transport,
+void CommandParserInterface::ReturnResult(int res, const char *command, TransportInterface *transport,
                                           const SystemAddress &systemAddress) {
    transport->Send(systemAddress, "%s returned %i.\r\n", command, res);
 }
@@ -151,14 +146,12 @@ void CommandParserInterface::ReturnResult(const char *command, TransportInterfac
    transport->Send(systemAddress, "Successfully called %s.\r\n", command);
 }
 
-void CommandParserInterface::ReturnResult(char *res, const char *command,
-                                          TransportInterface *transport,
+void CommandParserInterface::ReturnResult(char *res, const char *command, TransportInterface *transport,
                                           const SystemAddress &systemAddress) {
    transport->Send(systemAddress, "%s returned %s.\r\n", command, res);
 }
 
-void CommandParserInterface::ReturnResult(SystemAddress res, const char *command,
-                                          TransportInterface *transport,
+void CommandParserInterface::ReturnResult(SystemAddress res, const char *command, TransportInterface *transport,
                                           const SystemAddress &systemAddress) {
    char addr[128];
    systemAddress.ToString(false, addr);

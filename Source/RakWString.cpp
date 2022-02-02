@@ -56,8 +56,7 @@ RakWString::~RakWString() { rakFree_Ex(c_str, _FILE_AND_LINE_); }
 RakWString &RakWString::operator=(const RakWString &right) {
    Clear();
    if (right.IsEmpty()) return *this;
-   c_str = (wchar_t *)rakMalloc_Ex((right.GetLength() + 1) * MAX_BYTES_PER_UNICODE_CHAR,
-                                   _FILE_AND_LINE_);
+   c_str = (wchar_t *)rakMalloc_Ex((right.GetLength() + 1) * MAX_BYTES_PER_UNICODE_CHAR, _FILE_AND_LINE_);
    if (!c_str) {
       c_strCharLength = 0;
       notifyOutOfMemory(_FILE_AND_LINE_);
@@ -76,8 +75,7 @@ RakWString &RakWString::operator=(const wchar_t *const str) {
    if (str == 0) return *this;
    c_strCharLength = wcslen(str);
    if (c_strCharLength == 0) return *this;
-   c_str =
-       (wchar_t *)rakMalloc_Ex((c_strCharLength + 1) * MAX_BYTES_PER_UNICODE_CHAR, _FILE_AND_LINE_);
+   c_str = (wchar_t *)rakMalloc_Ex((c_strCharLength + 1) * MAX_BYTES_PER_UNICODE_CHAR, _FILE_AND_LINE_);
    if (!c_str) {
       c_strCharLength = 0;
       notifyOutOfMemory(_FILE_AND_LINE_);
@@ -102,8 +100,7 @@ RakWString &RakWString::operator=(const char *const str) {
    if (str[0] == 0) return *this;
 
    c_strCharLength = mbstowcs(NULL, str, 0);
-   c_str =
-       (wchar_t *)rakMalloc_Ex((c_strCharLength + 1) * MAX_BYTES_PER_UNICODE_CHAR, _FILE_AND_LINE_);
+   c_str = (wchar_t *)rakMalloc_Ex((c_strCharLength + 1) * MAX_BYTES_PER_UNICODE_CHAR, _FILE_AND_LINE_);
    if (!c_str) {
       c_strCharLength = 0;
       notifyOutOfMemory(_FILE_AND_LINE_);
@@ -135,11 +132,9 @@ RakWString &RakWString::operator+=(const RakWString &right) {
    wchar_t *newCStr;
    bool isEmpty = IsEmpty();
    if (isEmpty)
-      newCStr = (wchar_t *)rakMalloc_Ex((newCharLength + 1) * MAX_BYTES_PER_UNICODE_CHAR,
-                                        _FILE_AND_LINE_);
+      newCStr = (wchar_t *)rakMalloc_Ex((newCharLength + 1) * MAX_BYTES_PER_UNICODE_CHAR, _FILE_AND_LINE_);
    else
-      newCStr = (wchar_t *)rakRealloc_Ex(c_str, (newCharLength + 1) * MAX_BYTES_PER_UNICODE_CHAR,
-                                         _FILE_AND_LINE_);
+      newCStr = (wchar_t *)rakRealloc_Ex(c_str, (newCharLength + 1) * MAX_BYTES_PER_UNICODE_CHAR, _FILE_AND_LINE_);
    if (!newCStr) {
       notifyOutOfMemory(_FILE_AND_LINE_);
       return *this;
@@ -162,11 +157,9 @@ RakWString &RakWString::operator+=(const wchar_t *const right) {
    wchar_t *newCStr;
    bool isEmpty = IsEmpty();
    if (isEmpty)
-      newCStr = (wchar_t *)rakMalloc_Ex((newCharLength + 1) * MAX_BYTES_PER_UNICODE_CHAR,
-                                        _FILE_AND_LINE_);
+      newCStr = (wchar_t *)rakMalloc_Ex((newCharLength + 1) * MAX_BYTES_PER_UNICODE_CHAR, _FILE_AND_LINE_);
    else
-      newCStr = (wchar_t *)rakRealloc_Ex(c_str, (newCharLength + 1) * MAX_BYTES_PER_UNICODE_CHAR,
-                                         _FILE_AND_LINE_);
+      newCStr = (wchar_t *)rakRealloc_Ex(c_str, (newCharLength + 1) * MAX_BYTES_PER_UNICODE_CHAR, _FILE_AND_LINE_);
    if (!newCStr) {
       notifyOutOfMemory(_FILE_AND_LINE_);
       return *this;
@@ -189,21 +182,13 @@ bool RakWString::operator==(const RakWString &right) const {
    return wcscmp(C_String(), right.C_String()) == 0;
 }
 
-bool RakWString::operator<(const RakWString &right) const {
-   return wcscmp(C_String(), right.C_String()) < 0;
-}
+bool RakWString::operator<(const RakWString &right) const { return wcscmp(C_String(), right.C_String()) < 0; }
 
-bool RakWString::operator<=(const RakWString &right) const {
-   return wcscmp(C_String(), right.C_String()) <= 0;
-}
+bool RakWString::operator<=(const RakWString &right) const { return wcscmp(C_String(), right.C_String()) <= 0; }
 
-bool RakWString::operator>(const RakWString &right) const {
-   return wcscmp(C_String(), right.C_String()) > 0;
-}
+bool RakWString::operator>(const RakWString &right) const { return wcscmp(C_String(), right.C_String()) > 0; }
 
-bool RakWString::operator>=(const RakWString &right) const {
-   return wcscmp(C_String(), right.C_String()) >= 0;
-}
+bool RakWString::operator>=(const RakWString &right) const { return wcscmp(C_String(), right.C_String()) >= 0; }
 
 bool RakWString::operator!=(const RakWString &right) const {
    if (GetLength() != right.GetLength()) return true;
@@ -230,9 +215,7 @@ unsigned long RakWString::ToInteger(const RakWString &rs) {
    return hash;
 }
 
-int RakWString::StrCmp(const RakWString &right) const {
-   return wcscmp(C_String(), right.C_String());
-}
+int RakWString::StrCmp(const RakWString &right) const { return wcscmp(C_String(), right.C_String()); }
 
 int RakWString::StrICmp(const RakWString &right) const {
 #ifdef _WIN32
@@ -297,8 +280,7 @@ bool RakWString::Deserialize(BitStream *bs) {
 		rakFree_Ex(multiByteBuffer, _FILE_AND_LINE_);
 		c_str[c_strCharLength]=0;
 #else
-      c_str =
-          (wchar_t *)rakMalloc_Ex((mbByteLength + 1) * MAX_BYTES_PER_UNICODE_CHAR, _FILE_AND_LINE_);
+      c_str = (wchar_t *)rakMalloc_Ex((mbByteLength + 1) * MAX_BYTES_PER_UNICODE_CHAR, _FILE_AND_LINE_);
       c_strCharLength = mbByteLength;
       for (unsigned int i = 0; i < mbByteLength; i++) {
          uint16_t t;

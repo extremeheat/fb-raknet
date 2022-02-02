@@ -112,8 +112,7 @@ bool TCPInterface::CreateListenSocket(unsigned short port, unsigned short maxInc
 
    SocketLayer::SetSocketOptions(listenSocket, false, false);
 
-   if (bind__(listenSocket, (struct sockaddr *)&serverAddress, sizeof(serverAddress)) < 0)
-      return false;
+   if (bind__(listenSocket, (struct sockaddr *)&serverAddress, sizeof(serverAddress)) < 0) return false;
 
    listen__(listenSocket, maxIncomingConnections);
 #else
@@ -154,17 +153,14 @@ bool TCPInterface::CreateListenSocket(unsigned short port, unsigned short maxInc
 #endif
 
 #if defined(WINDOWS_STORE_RT)
-bool TCPInterface::CreateListenSocket_WinStore8(unsigned short port,
-                                                unsigned short maxIncomingConnections,
-                                                unsigned short socketFamily,
-                                                const char *bindAddress) {
+bool TCPInterface::CreateListenSocket_WinStore8(unsigned short port, unsigned short maxIncomingConnections,
+                                                unsigned short socketFamily, const char *bindAddress) {
    listenSocket = WinRTCreateStreamSocket(AF_INET, SOCK_STREAM, 0);
    return true;
 }
 #endif
-bool TCPInterface::Start(unsigned short port, unsigned short maxIncomingConnections,
-                         unsigned short maxConnections, int _threadPriority,
-                         unsigned short socketFamily, const char *bindAddress) {
+bool TCPInterface::Start(unsigned short port, unsigned short maxIncomingConnections, unsigned short maxConnections,
+                         int _threadPriority, unsigned short socketFamily, const char *bindAddress) {
 #ifdef __native_client__
    return false;
 #else
@@ -295,8 +291,7 @@ SystemAddress TCPInterface::Connect(const char *host, unsigned short remotePort,
    if (threadRunning.GetValue() == 0) return UNASSIGNED_SYSTEM_ADDRESS;
 
    int newRemoteClientIndex = -1;
-   for (newRemoteClientIndex = 0; newRemoteClientIndex < remoteClientsLength;
-        newRemoteClientIndex++) {
+   for (newRemoteClientIndex = 0; newRemoteClientIndex < remoteClientsLength; newRemoteClientIndex++) {
       remoteClients[newRemoteClientIndex].isActiveMutex.Lock();
       if (remoteClients[newRemoteClientIndex].isActive == false) {
          remoteClients[newRemoteClientIndex].SetActive(true);
@@ -336,8 +331,7 @@ SystemAddress TCPInterface::Connect(const char *host, unsigned short remotePort,
       remoteClients[newRemoteClientIndex].systemAddress = systemAddress;
 
       completedConnectionAttemptMutex.Lock();
-      completedConnectionAttempts.Push(remoteClients[newRemoteClientIndex].systemAddress,
-                                       _FILE_AND_LINE_);
+      completedConnectionAttempts.Push(remoteClients[newRemoteClientIndex].systemAddress, _FILE_AND_LINE_);
       completedConnectionAttemptMutex.Unlock();
 
       return remoteClients[newRemoteClientIndex].systemAddress;
@@ -387,8 +381,7 @@ bool TCPInterface::IsSSLActive(SystemAddress systemAddress) {
    return activeSSLConnections.GetIndexOf(systemAddress) != -1;
 }
 #endif
-void TCPInterface::Send(const char *data, unsigned length, const SystemAddress &systemAddress,
-                        bool broadcast) {
+void TCPInterface::Send(const char *data, unsigned length, const SystemAddress &systemAddress, bool broadcast) {
    SendList(&data, &length, 1, systemAddress, broadcast);
 }
 
@@ -429,8 +422,7 @@ bool TCPInterface::SendList(const char **data, const unsigned int *lengths, cons
 }
 
 bool TCPInterface::ReceiveHasPackets(void) {
-   return headPush.IsEmpty() == false || incomingMessages.IsEmpty() == false ||
-          tailPush.IsEmpty() == false;
+   return headPush.IsEmpty() == false || incomingMessages.IsEmpty() == false || tailPush.IsEmpty() == false;
 }
 
 Packet *TCPInterface::Receive(void) {
@@ -494,8 +486,7 @@ void TCPInterface::CloseConnection(SystemAddress systemAddress) {
 
    unsigned int i;
    for (i = 0; i < messageHandlerList.Size(); i++)
-      messageHandlerList[i]->OnClosedConnection(systemAddress, UNASSIGNED_RAKNET_GUID,
-                                                LCR_CLOSED_BY_USER);
+      messageHandlerList[i]->OnClosedConnection(systemAddress, UNASSIGNED_RAKNET_GUID, LCR_CLOSED_BY_USER);
 
    if (systemAddress.systemIndex < remoteClientsLength &&
        remoteClients[systemAddress.systemIndex].systemAddress == systemAddress) {
@@ -615,8 +606,7 @@ SystemAddress TCPInterface::HasLostConnection(void) {
 
       unsigned int i;
       for (i = 0; i < messageHandlerList.Size(); i++)
-         messageHandlerList[i]->OnClosedConnection(out2, UNASSIGNED_RAKNET_GUID,
-                                                   LCR_DISCONNECTION_NOTIFICATION);
+         messageHandlerList[i]->OnClosedConnection(out2, UNASSIGNED_RAKNET_GUID, LCR_DISCONNECTION_NOTIFICATION);
 
       return *out;
    } else {
@@ -624,8 +614,7 @@ SystemAddress TCPInterface::HasLostConnection(void) {
    }
 }
 
-void TCPInterface::GetConnectionList(SystemAddress *remoteSystems,
-                                     unsigned short *numberOfSystems) const {
+void TCPInterface::GetConnectionList(SystemAddress *remoteSystems, unsigned short *numberOfSystems) const {
    unsigned short systemCount = 0;
    unsigned short maxToWrite = *numberOfSystems;
    for (int i = 0; i < remoteClientsLength; i++) {
@@ -647,8 +636,7 @@ unsigned short TCPInterface::GetConnectionCount(void) const {
 
 unsigned int TCPInterface::GetOutgoingDataBufferSize(SystemAddress systemAddress) const {
    unsigned bytesWritten = 0;
-   if (systemAddress.systemIndex < remoteClientsLength &&
-       remoteClients[systemAddress.systemIndex].isActive &&
+   if (systemAddress.systemIndex < remoteClientsLength && remoteClients[systemAddress.systemIndex].isActive &&
        remoteClients[systemAddress.systemIndex].systemAddress == systemAddress) {
       remoteClients[systemAddress.systemIndex].outgoingDataMutex.Lock();
       bytesWritten = remoteClients[systemAddress.systemIndex].outgoingData.GetBytesWritten();
@@ -665,8 +653,8 @@ unsigned int TCPInterface::GetOutgoingDataBufferSize(SystemAddress systemAddress
    }
    return bytesWritten;
 }
-__TCPSOCKET__ TCPInterface::SocketConnect(const char *host, unsigned short remotePort,
-                                          unsigned short socketFamily, const char *bindAddress) {
+__TCPSOCKET__ TCPInterface::SocketConnect(const char *host, unsigned short remotePort, unsigned short socketFamily,
+                                          const char *bindAddress) {
 #ifdef __native_client__
    return 0;
 #else
@@ -755,8 +743,7 @@ RAK_THREAD_DECLARATION(RakNet::ConnectionAttemptLoop) {
 
    char str1[64];
    systemAddress.ToString(false, str1);
-   __TCPSOCKET__ sockfd =
-       tcpInterface->SocketConnect(str1, systemAddress.GetPort(), socketFamily, s->bindAddress);
+   __TCPSOCKET__ sockfd = tcpInterface->SocketConnect(str1, systemAddress.GetPort(), socketFamily, s->bindAddress);
    if (sockfd == 0) {
       tcpInterface->remoteClients[newRemoteClientIndex].isActiveMutex.Lock();
       tcpInterface->remoteClients[newRemoteClientIndex].SetActive(false);
@@ -813,17 +800,14 @@ RAK_THREAD_DECLARATION(RakNet::UpdateTCPInterfaceLoop) {
       SystemAddress *sslSystemAddress;
       sslSystemAddress = sts->startSSL.PopInaccurate();
       if (sslSystemAddress) {
-         if (sslSystemAddress->systemIndex >= 0 &&
-             sslSystemAddress->systemIndex < sts->remoteClientsLength &&
+         if (sslSystemAddress->systemIndex >= 0 && sslSystemAddress->systemIndex < sts->remoteClientsLength &&
              sts->remoteClients[sslSystemAddress->systemIndex].systemAddress == *sslSystemAddress) {
             sts->remoteClients[sslSystemAddress->systemIndex].InitSSL(sts->ctx, sts->meth);
          } else {
             for (int i = 0; i < sts->remoteClientsLength; i++) {
                sts->remoteClients[i].isActiveMutex.Lock();
-               if (sts->remoteClients[i].isActive &&
-                   sts->remoteClients[i].systemAddress == *sslSystemAddress) {
-                  if (sts->remoteClients[i].ssl == 0)
-                     sts->remoteClients[i].InitSSL(sts->ctx, sts->meth);
+               if (sts->remoteClients[i].isActive && sts->remoteClients[i].systemAddress == *sslSystemAddress) {
+                  if (sts->remoteClients[i].ssl == 0) sts->remoteClients[i].InitSSL(sts->ctx, sts->meth);
                }
                sts->remoteClients[i].isActiveMutex.Unlock();
             }
@@ -832,8 +816,7 @@ RAK_THREAD_DECLARATION(RakNet::UpdateTCPInterfaceLoop) {
       }
 #endif
 
-      __TCPSOCKET__ largestDescriptor =
-          0;  // see select__()'s first parameter's documentation under linux
+      __TCPSOCKET__ largestDescriptor = 0;  // see select__()'s first parameter's documentation under linux
 
       // Linux' select__() implementation changes the timeout
 
@@ -865,8 +848,7 @@ RAK_THREAD_DECLARATION(RakNet::UpdateTCPInterfaceLoop) {
                if (socketCopy != 0) {
                   FD_SET(socketCopy, &readFD);
                   FD_SET(socketCopy, &exceptionFD);
-                  if (sts->remoteClients[i].outgoingData.GetBytesWritten() > 0)
-                     FD_SET(socketCopy, &writeFD);
+                  if (sts->remoteClients[i].outgoingData.GetBytesWritten() > 0) FD_SET(socketCopy, &writeFD);
                   if (socketCopy > largestDescriptor)  // @see largestDescriptorDef
                      largestDescriptor = socketCopy;
                }
@@ -883,36 +865,30 @@ RAK_THREAD_DECLARATION(RakNet::UpdateTCPInterfaceLoop) {
          if (selectResult <= 0) break;
 
          if (sts->listenSocket != 0 && FD_ISSET(sts->listenSocket, &readFD)) {
-            newSock =
-                accept__(sts->listenSocket, (sockaddr *)&sockAddr, (socklen_t *)&sockAddrSize);
+            newSock = accept__(sts->listenSocket, (sockaddr *)&sockAddr, (socklen_t *)&sockAddrSize);
 
             if (newSock != 0) {
                int newRemoteClientIndex = -1;
-               for (newRemoteClientIndex = 0; newRemoteClientIndex < sts->remoteClientsLength;
-                    newRemoteClientIndex++) {
+               for (newRemoteClientIndex = 0; newRemoteClientIndex < sts->remoteClientsLength; newRemoteClientIndex++) {
                   sts->remoteClients[newRemoteClientIndex].isActiveMutex.Lock();
                   if (sts->remoteClients[newRemoteClientIndex].isActive == false) {
                      sts->remoteClients[newRemoteClientIndex].socket = newSock;
 
 #if RAKNET_SUPPORT_IPV6 != 1
-                     sts->remoteClients[newRemoteClientIndex]
-                         .systemAddress.address.addr4.sin_addr.s_addr = sockAddr.sin_addr.s_addr;
-                     sts->remoteClients[newRemoteClientIndex].systemAddress.SetPortNetworkOrder(
-                         sockAddr.sin_port);
-                     sts->remoteClients[newRemoteClientIndex].systemAddress.systemIndex =
-                         newRemoteClientIndex;
+                     sts->remoteClients[newRemoteClientIndex].systemAddress.address.addr4.sin_addr.s_addr =
+                         sockAddr.sin_addr.s_addr;
+                     sts->remoteClients[newRemoteClientIndex].systemAddress.SetPortNetworkOrder(sockAddr.sin_port);
+                     sts->remoteClients[newRemoteClientIndex].systemAddress.systemIndex = newRemoteClientIndex;
 #else
                      if (sockAddr.ss_family == AF_INET) {
-                        memcpy(
-                            &sts->remoteClients[newRemoteClientIndex].systemAddress.address.addr4,
-                            (sockaddr_in *)&sockAddr, sizeof(sockaddr_in));
+                        memcpy(&sts->remoteClients[newRemoteClientIndex].systemAddress.address.addr4,
+                               (sockaddr_in *)&sockAddr, sizeof(sockaddr_in));
                         //	sts->remoteClients[newRemoteClientIndex].systemAddress.address.addr4.sin_port=ntohs(
                         // sts->remoteClients[newRemoteClientIndex].systemAddress.address.addr4.sin_port
                         // );
                      } else {
-                        memcpy(
-                            &sts->remoteClients[newRemoteClientIndex].systemAddress.address.addr6,
-                            (sockaddr_in6 *)&sockAddr, sizeof(sockaddr_in6));
+                        memcpy(&sts->remoteClients[newRemoteClientIndex].systemAddress.address.addr6,
+                               (sockaddr_in6 *)&sockAddr, sizeof(sockaddr_in6));
                         //	sts->remoteClients[newRemoteClientIndex].systemAddress.address.addr6.sin6_port=ntohs(
                         // sts->remoteClients[newRemoteClientIndex].systemAddress.address.addr6.sin6_port
                         // );
@@ -922,10 +898,8 @@ RAK_THREAD_DECLARATION(RakNet::UpdateTCPInterfaceLoop) {
                      sts->remoteClients[newRemoteClientIndex].SetActive(true);
                      sts->remoteClients[newRemoteClientIndex].isActiveMutex.Unlock();
 
-                     SystemAddress *newConnectionSystemAddress =
-                         sts->newIncomingConnections.Allocate(_FILE_AND_LINE_);
-                     *newConnectionSystemAddress =
-                         sts->remoteClients[newRemoteClientIndex].systemAddress;
+                     SystemAddress *newConnectionSystemAddress = sts->newIncomingConnections.Allocate(_FILE_AND_LINE_);
+                     *newConnectionSystemAddress = sts->remoteClients[newRemoteClientIndex].systemAddress;
                      sts->newIncomingConnections.Push(newConnectionSystemAddress);
 
                      break;
@@ -980,8 +954,7 @@ RAK_THREAD_DECLARATION(RakNet::UpdateTCPInterfaceLoop) {
                   //
                   // #endif
                   // Connection lost abruptly
-                  SystemAddress *lostConnectionSystemAddress =
-                      sts->lostConnections.Allocate(_FILE_AND_LINE_);
+                  SystemAddress *lostConnectionSystemAddress = sts->lostConnections.Allocate(_FILE_AND_LINE_);
                   *lostConnectionSystemAddress = sts->remoteClients[i].systemAddress;
                   sts->lostConnections.Push(lostConnectionSystemAddress);
                   sts->remoteClients[i].isActiveMutex.Lock();
@@ -998,8 +971,7 @@ RAK_THREAD_DECLARATION(RakNet::UpdateTCPInterfaceLoop) {
 
                      if (len > 0) {
                         incomingMessage = sts->incomingMessages.Allocate(_FILE_AND_LINE_);
-                        incomingMessage->data =
-                            (unsigned char *)rakMalloc_Ex(len + 1, _FILE_AND_LINE_);
+                        incomingMessage->data = (unsigned char *)rakMalloc_Ex(len + 1, _FILE_AND_LINE_);
                         memcpy(incomingMessage->data, data, len);
                         incomingMessage->data[len] =
                             0;  // Null terminate this so we can print it out as regular strings.
@@ -1023,8 +995,7 @@ RAK_THREAD_DECLARATION(RakNet::UpdateTCPInterfaceLoop) {
                         sts->incomingMessages.Push(incomingMessage);
                      } else {
                         // Connection lost gracefully
-                        SystemAddress *lostConnectionSystemAddress =
-                            sts->lostConnections.Allocate(_FILE_AND_LINE_);
+                        SystemAddress *lostConnectionSystemAddress = sts->lostConnections.Allocate(_FILE_AND_LINE_);
                         *lostConnectionSystemAddress = sts->remoteClients[i].systemAddress;
                         sts->lostConnections.Push(lostConnectionSystemAddress);
                         sts->remoteClients[i].isActiveMutex.Lock();
@@ -1042,10 +1013,8 @@ RAK_THREAD_DECLARATION(RakNet::UpdateTCPInterfaceLoop) {
                      bytesInBuffer = rc->outgoingData.GetBytesWritten();
                      if (bytesInBuffer > 0) {
                         unsigned int contiguousLength;
-                        char *contiguousBytesPointer =
-                            rc->outgoingData.PeekContiguousBytes(&contiguousLength);
-                        if (contiguousLength < (unsigned int)BUFF_SIZE &&
-                            contiguousLength < bytesInBuffer) {
+                        char *contiguousBytesPointer = rc->outgoingData.PeekContiguousBytes(&contiguousLength);
+                        if (contiguousLength < (unsigned int)BUFF_SIZE && contiguousLength < bytesInBuffer) {
                            if (bytesInBuffer > BUFF_SIZE)
                               bytesAvailable = BUFF_SIZE;
                            else
@@ -1089,8 +1058,7 @@ void RemoteClient::SetActive(bool a) {
    }
 }
 
-void RemoteClient::SendOrBuffer(const char **data, const unsigned int *lengths,
-                                const int numParameters) {
+void RemoteClient::SendOrBuffer(const char **data, const unsigned int *lengths, const int numParameters) {
    // True can save memory and buffer copies, but gives worse performance overall
    // Do not use true for the XBOX, as it just locks up
    const bool ALLOW_SEND_FROM_USER_THREAD = false;
@@ -1106,8 +1074,8 @@ void RemoteClient::SendOrBuffer(const char **data, const unsigned int *lengths,
          if (bytesSent < (int)lengths[parameterIndex]) {
             // Push remainder
             outgoingDataMutex.Lock();
-            outgoingData.WriteBytes(data[parameterIndex] + bytesSent,
-                                    lengths[parameterIndex] - bytesSent, _FILE_AND_LINE_);
+            outgoingData.WriteBytes(data[parameterIndex] + bytesSent, lengths[parameterIndex] - bytesSent,
+                                    _FILE_AND_LINE_);
             outgoingDataMutex.Unlock();
          }
       } else {

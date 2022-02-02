@@ -128,8 +128,7 @@ class RAK_DLL_EXPORT PluginInterface2 {
    /// \param[in] systemAddress Address of the new connection
    /// \param[in] rakNetGuid The guid of the specified system
    /// \param[in] isIncoming If true, this is ID_NEW_INCOMING_CONNECTION, or the equivalent
-   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
-                                bool isIncoming) {
+   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID, bool isIncoming) {
       (void)systemAddress;
       (void)rakNetGUID;
       (void)isIncoming;
@@ -138,8 +137,8 @@ class RAK_DLL_EXPORT PluginInterface2 {
    /// Called when a connection attempt fails
    /// \param[in] packet Packet to be returned to the user
    /// \param[in] failedConnectionReason Why the connection failed
-   virtual void OnFailedConnectionAttempt(
-       Packet *packet, PI2_FailedConnectionAttemptReason failedConnectionAttemptReason) {
+   virtual void OnFailedConnectionAttempt(Packet *packet,
+                                          PI2_FailedConnectionAttemptReason failedConnectionAttemptReason) {
       (void)packet;
       (void)failedConnectionAttemptReason;
    }
@@ -156,8 +155,7 @@ class RAK_DLL_EXPORT PluginInterface2 {
    /// \param[in] data The data being sent
    /// \param[in] bitsUsed How many bits long \a data is
    /// \param[in] remoteSystemAddress Which system this message is being sent to
-   virtual void OnDirectSocketSend(const char *data, const BitSize_t bitsUsed,
-                                   SystemAddress remoteSystemAddress) {
+   virtual void OnDirectSocketSend(const char *data, const BitSize_t bitsUsed, SystemAddress remoteSystemAddress) {
       (void)data;
       (void)bitsUsed;
       (void)remoteSystemAddress;
@@ -167,8 +165,7 @@ class RAK_DLL_EXPORT PluginInterface2 {
    /// layer \pre To be called, UsesReliabilityLayer() must return true \param[in] data The data
    /// being sent \param[in] bitsUsed How many bits long \a data is \param[in] remoteSystemAddress
    /// Which system this message is being sent to
-   virtual void OnDirectSocketReceive(const char *data, const BitSize_t bitsUsed,
-                                      SystemAddress remoteSystemAddress) {
+   virtual void OnDirectSocketReceive(const char *data, const BitSize_t bitsUsed, SystemAddress remoteSystemAddress) {
       (void)data;
       (void)bitsUsed;
       (void)remoteSystemAddress;
@@ -195,8 +192,7 @@ class RAK_DLL_EXPORT PluginInterface2 {
    /// RakNet::GetTimeMS() \param[in] isSend Is this callback representing a send event or receive
    /// event?
    virtual void OnInternalPacket(InternalPacket *internalPacket, unsigned frameNumber,
-                                 SystemAddress remoteSystemAddress, RakNet::TimeMS time,
-                                 int isSend) {
+                                 SystemAddress remoteSystemAddress, RakNet::TimeMS time, int isSend) {
       (void)internalPacket;
       (void)frameNumber;
       (void)remoteSystemAddress;
@@ -209,8 +205,7 @@ class RAK_DLL_EXPORT PluginInterface2 {
    /// \param[in] messageNumber The numerical identifier for which message this is
    /// \param[in] remoteSystemAddress The player we sent or got this packet from
    /// \param[in] time The current time as returned by RakNet::GetTimeMS()
-   virtual void OnAck(unsigned int messageNumber, SystemAddress remoteSystemAddress,
-                      RakNet::TimeMS time) {
+   virtual void OnAck(unsigned int messageNumber, SystemAddress remoteSystemAddress, RakNet::TimeMS time) {
       (void)messageNumber;
       (void)remoteSystemAddress;
       (void)time;
@@ -220,8 +215,7 @@ class RAK_DLL_EXPORT PluginInterface2 {
    /// \param[in] data The data being sent
    /// \param[in] bitsUsed How many bits long \a data is
    /// \param[in] remoteSystemAddress The player we sent or got this packet from
-   virtual void OnPushBackPacket(const char *data, const BitSize_t bitsUsed,
-                                 SystemAddress remoteSystemAddress) {
+   virtual void OnPushBackPacket(const char *data, const BitSize_t bitsUsed, SystemAddress remoteSystemAddress) {
       (void)data;
       (void)bitsUsed;
       (void)remoteSystemAddress;
@@ -241,15 +235,13 @@ class RAK_DLL_EXPORT PluginInterface2 {
 
   protected:
    // Send through either rakPeerInterface or tcpInterface, whichever is available
-   void SendUnified(const RakNet::BitStream *bitStream, PacketPriority priority,
-                    PacketReliability reliability, char orderingChannel,
-                    const AddressOrGUID systemIdentifier, bool broadcast);
-   void SendUnified(const char *data, const int length, PacketPriority priority,
-                    PacketReliability reliability, char orderingChannel,
-                    const AddressOrGUID systemIdentifier, bool broadcast);
-   bool SendListUnified(const char **data, const int *lengths, const int numParameters,
-                        PacketPriority priority, PacketReliability reliability,
-                        char orderingChannel, const AddressOrGUID systemIdentifier, bool broadcast);
+   void SendUnified(const RakNet::BitStream *bitStream, PacketPriority priority, PacketReliability reliability,
+                    char orderingChannel, const AddressOrGUID systemIdentifier, bool broadcast);
+   void SendUnified(const char *data, const int length, PacketPriority priority, PacketReliability reliability,
+                    char orderingChannel, const AddressOrGUID systemIdentifier, bool broadcast);
+   bool SendListUnified(const char **data, const int *lengths, const int numParameters, PacketPriority priority,
+                        PacketReliability reliability, char orderingChannel, const AddressOrGUID systemIdentifier,
+                        bool broadcast);
 
    Packet *AllocatePacketUnified(unsigned dataSize);
    void PushBackPacketUnified(Packet *packet, bool pushAtHead);

@@ -91,9 +91,7 @@ void NatTypeDetectionClient::OnCompletion(NATTypeDetectionResult result) {
    Shutdown();
 }
 
-bool NatTypeDetectionClient::IsInProgress(void) const {
-   return serverAddress != UNASSIGNED_SYSTEM_ADDRESS;
-}
+bool NatTypeDetectionClient::IsInProgress(void) const { return serverAddress != UNASSIGNED_SYSTEM_ADDRESS; }
 
 void NatTypeDetectionClient::Update(void) {
    if (IsInProgress()) {
@@ -145,8 +143,7 @@ PluginReceiveResult NatTypeDetectionClient::OnReceive(Packet *packet) {
    return RR_CONTINUE_PROCESSING;
 }
 
-void NatTypeDetectionClient::OnClosedConnection(const SystemAddress &systemAddress,
-                                                RakNetGUID rakNetGUID,
+void NatTypeDetectionClient::OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                                 PI2_LostConnectionReason lostConnectionReason) {
    (void)lostConnectionReason;
    (void)rakNetGUID;
@@ -203,8 +200,7 @@ void NatTypeDetectionClient::Shutdown(void) {
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-void NatTypeDetectionClient::DeallocRNS2RecvStruct(RNS2RecvStruct *s, const char *file,
-                                                   unsigned int line) {
+void NatTypeDetectionClient::DeallocRNS2RecvStruct(RNS2RecvStruct *s, const char *file, unsigned int line) {
    RakNet::OP_DELETE(s, file, line);
 }
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

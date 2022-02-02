@@ -32,8 +32,7 @@ int RakNet::ReadyEvent::RemoteSystemCompByGuid(const RakNetGUID &key, const Remo
       return 1;
 }
 
-int RakNet::ReadyEvent::ReadyEventNodeComp(const int &key,
-                                           ReadyEvent::ReadyEventNode *const &data) {
+int RakNet::ReadyEvent::ReadyEventNodeComp(const int &key, ReadyEvent::ReadyEventNode *const &data) {
    if (key < data->eventId)
       return -1;
    else if (key == data->eventId)
@@ -167,8 +166,7 @@ bool ReadyEvent::RemoveFromWaitList(int eventId, RakNetGUID guid) {
          UpdateReadyStatus(eventIndex);
       } else {
          bool systemExists;
-         unsigned systemIndex =
-             readyEventNodeList[eventIndex]->systemList.GetIndexFromKey(guid, &systemExists);
+         unsigned systemIndex = readyEventNodeList[eventIndex]->systemList.GetIndexFromKey(guid, &systemExists);
          if (systemExists) {
             bool isCompleted = IsEventCompletedByIndex(eventIndex);
             readyEventNodeList[eventIndex]->systemList.RemoveAtIndex(systemIndex);
@@ -221,10 +219,8 @@ ReadyEventSystemStatus ReadyEvent::GetReadyStatus(int eventId, RakNetGUID guid) 
       unsigned systemIndex = ren->systemList.GetIndexFromKey(guid, &objectExists);
       if (objectExists == false) return RES_NOT_WAITING;
       if (ren->systemList[systemIndex].lastReceivedStatus == ID_READY_EVENT_SET) return RES_READY;
-      if (ren->systemList[systemIndex].lastReceivedStatus == ID_READY_EVENT_UNSET)
-         return RES_WAITING;
-      if (ren->systemList[systemIndex].lastReceivedStatus == ID_READY_EVENT_ALL_SET)
-         return RES_ALL_READY;
+      if (ren->systemList[systemIndex].lastReceivedStatus == ID_READY_EVENT_UNSET) return RES_WAITING;
+      if (ren->systemList[systemIndex].lastReceivedStatus == ID_READY_EVENT_ALL_SET) return RES_ALL_READY;
    }
 
    return RES_UNKNOWN_EVENT;
@@ -317,8 +313,7 @@ void ReadyEvent::OnReadyEventPacketUpdate(Packet *packet) {
          // If forced all set, doesn't matter what the new packet is
          if (ren->eventStatus == ID_READY_EVENT_FORCE_ALL_SET) return;
          UpdateReadyStatus(readyIndex);
-         if (wasCompleted == false && IsEventCompletedByIndex(readyIndex))
-            PushCompletionPacket(readyIndex);
+         if (wasCompleted == false && IsEventCompletedByIndex(readyIndex)) PushCompletionPacket(readyIndex);
       }
    }
 }
@@ -331,8 +326,7 @@ void ReadyEvent::OnReadyEventQuery(Packet *packet) {
    bool objectExists;
    unsigned readyIndex = readyEventNodeList.GetIndexFromKey(eventId, &objectExists);
    if (objectExists) {
-      unsigned systemIndex =
-          readyEventNodeList[readyIndex]->systemList.GetIndexFromKey(packet->guid, &objectExists);
+      unsigned systemIndex = readyEventNodeList[readyIndex]->systemList.GetIndexFromKey(packet->guid, &objectExists);
       // Force the non-default send, because our initial send may have arrived at a system that
       // didn't yet create the ready event
       if (objectExists) SendReadyUpdate(readyIndex, systemIndex, true);
@@ -352,12 +346,10 @@ void ReadyEvent::OnRakPeerShutdown(void) { Clear(); }
 
 bool ReadyEvent::SetEventByIndex(int eventIndex, bool isReady) {
    ReadyEventNode *ren = readyEventNodeList[eventIndex];
-   if ((ren->eventStatus == ID_READY_EVENT_ALL_SET || ren->eventStatus == ID_READY_EVENT_SET) &&
-       isReady == true)
-      return false;  // Success - no change
-   if (ren->eventStatus == ID_READY_EVENT_UNSET && isReady == false)
-      return false;                                                     // Success - no change
-   if (ren->eventStatus == ID_READY_EVENT_FORCE_ALL_SET) return false;  // Can't change
+   if ((ren->eventStatus == ID_READY_EVENT_ALL_SET || ren->eventStatus == ID_READY_EVENT_SET) && isReady == true)
+      return false;                                                                 // Success - no change
+   if (ren->eventStatus == ID_READY_EVENT_UNSET && isReady == false) return false;  // Success - no change
+   if (ren->eventStatus == ID_READY_EVENT_FORCE_ALL_SET) return false;              // Can't change
 
    if (isReady)
       ren->eventStatus = ID_READY_EVENT_SET;
@@ -436,8 +428,7 @@ void ReadyEvent::UpdateReadyStatus(unsigned eventIndex) {
    BroadcastReadyUpdate(eventIndex, false);
 }
 
-void ReadyEvent::SendReadyUpdate(unsigned eventIndex, unsigned systemIndex,
-                                 bool forceIfNotDefault) {
+void ReadyEvent::SendReadyUpdate(unsigned eventIndex, unsigned systemIndex, bool forceIfNotDefault) {
    ReadyEventNode *ren = readyEventNodeList[eventIndex];
    RakNet::BitStream bs;
    // I do this rather than write true or false, so users that do not use BitStreams can still read
@@ -446,8 +437,7 @@ void ReadyEvent::SendReadyUpdate(unsigned eventIndex, unsigned systemIndex,
        (forceIfNotDefault && ren->eventStatus != ID_READY_EVENT_UNSET)) {
       bs.Write(ren->eventStatus);
       bs.Write(ren->eventId);
-      SendUnified(&bs, HIGH_PRIORITY, RELIABLE_ORDERED, channel,
-                  ren->systemList[systemIndex].rakNetGuid, false);
+      SendUnified(&bs, HIGH_PRIORITY, RELIABLE_ORDERED, channel, ren->systemList[systemIndex].rakNetGuid, false);
 
       ren->systemList[systemIndex].lastSentStatus = ren->eventStatus;
    }

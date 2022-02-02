@@ -201,8 +201,7 @@ class ReadyEvent : public PluginInterface2 {
    struct ReadyEventNode {
       int eventId;  // Sorted on this
       MessageID eventStatus;
-      DataStructures::OrderedList<RakNetGUID, RemoteSystem, ReadyEvent::RemoteSystemCompByGuid>
-          systemList;
+      DataStructures::OrderedList<RakNetGUID, RemoteSystem, ReadyEvent::RemoteSystemCompByGuid> systemList;
    };
    static int ReadyEventNodeComp(const int &key, ReadyEvent::ReadyEventNode *const &data);
 
@@ -243,8 +242,7 @@ class ReadyEvent : public PluginInterface2 {
    unsigned CreateNewEvent(int eventId, bool isReady);
    bool SetEventByIndex(int eventIndex, bool isReady);
 
-   DataStructures::OrderedList<int, ReadyEventNode *, ReadyEvent::ReadyEventNodeComp>
-       readyEventNodeList;
+   DataStructures::OrderedList<int, ReadyEventNode *, ReadyEvent::ReadyEventNodeComp> readyEventNodeList;
    unsigned char channel;
 };
 

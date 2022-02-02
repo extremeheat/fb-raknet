@@ -61,16 +61,14 @@ bool UDPProxyClient::RequestForwarding(SystemAddress proxyCoordinator, SystemAdd
    } else {
       outgoingBs.Write(false);
    }
-   rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, proxyCoordinator,
-                          false);
+   rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, proxyCoordinator, false);
 
    return true;
 }
 
 bool UDPProxyClient::RequestForwarding(SystemAddress proxyCoordinator, SystemAddress sourceAddress,
                                        SystemAddress targetAddressAsSeenFromCoordinator,
-                                       RakNet::TimeMS timeoutOnNoDataMS,
-                                       RakNet::BitStream *serverSelectionBitstream) {
+                                       RakNet::TimeMS timeoutOnNoDataMS, RakNet::BitStream *serverSelectionBitstream) {
    // Return false if not connected
    ConnectionState cs = rakPeerInterface->GetConnectionState(proxyCoordinator);
    if (cs != IS_CONNECTED) return false;
@@ -93,8 +91,7 @@ bool UDPProxyClient::RequestForwarding(SystemAddress proxyCoordinator, SystemAdd
    } else {
       outgoingBs.Write(false);
    }
-   rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, proxyCoordinator,
-                          false);
+   rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, proxyCoordinator, false);
 
    return true;
 }
@@ -177,14 +174,13 @@ PluginReceiveResult UDPProxyClient::OnReceive(Packet *packet) {
                   incomingBs.Read(forwardingPort);
                   if (packet->data[1] == ID_UDP_PROXY_FORWARDING_SUCCEEDED) {
                      if (resultHandler)
-                        resultHandler->OnForwardingSuccess(serverIP.C_String(), forwardingPort,
-                                                           packet->systemAddress, senderAddress,
-                                                           targetAddress, targetGuid, this);
+                        resultHandler->OnForwardingSuccess(serverIP.C_String(), forwardingPort, packet->systemAddress,
+                                                           senderAddress, targetAddress, targetGuid, this);
                   } else if (packet->data[1] == ID_UDP_PROXY_IN_PROGRESS) {
                      if (resultHandler)
                         resultHandler->OnForwardingInProgress(serverIP.C_String(), forwardingPort,
-                                                              packet->systemAddress, senderAddress,
-                                                              targetAddress, targetGuid, this);
+                                                              packet->systemAddress, senderAddress, targetAddress,
+                                                              targetGuid, this);
                   } else {
                      // Send a datagram to the proxy, so if we are behind a router, that router adds
                      // an entry to the routing table. Otherwise the router would block the incoming
@@ -193,25 +189,25 @@ PluginReceiveResult UDPProxyClient::OnReceive(Packet *packet) {
                      rakPeerInterface->Ping(serverIP.C_String(), forwardingPort, false);
 
                      if (resultHandler)
-                        resultHandler->OnForwardingNotification(
-                            serverIP.C_String(), forwardingPort, packet->systemAddress,
-                            senderAddress, targetAddress, targetGuid, this);
+                        resultHandler->OnForwardingNotification(serverIP.C_String(), forwardingPort,
+                                                                packet->systemAddress, senderAddress, targetAddress,
+                                                                targetGuid, this);
                   }
                } break;
                case ID_UDP_PROXY_ALL_SERVERS_BUSY:
                   if (resultHandler)
-                     resultHandler->OnAllServersBusy(packet->systemAddress, senderAddress,
-                                                     targetAddress, targetGuid, this);
+                     resultHandler->OnAllServersBusy(packet->systemAddress, senderAddress, targetAddress, targetGuid,
+                                                     this);
                   break;
                case ID_UDP_PROXY_NO_SERVERS_ONLINE:
                   if (resultHandler)
-                     resultHandler->OnNoServersOnline(packet->systemAddress, senderAddress,
-                                                      targetAddress, targetGuid, this);
+                     resultHandler->OnNoServersOnline(packet->systemAddress, senderAddress, targetAddress, targetGuid,
+                                                      this);
                   break;
                case ID_UDP_PROXY_RECIPIENT_GUID_NOT_CONNECTED_TO_COORDINATOR: {
                   if (resultHandler)
-                     resultHandler->OnRecipientNotConnected(packet->systemAddress, senderAddress,
-                                                            targetAddress, targetGuid, this);
+                     resultHandler->OnRecipientNotConnected(packet->systemAddress, senderAddress, targetAddress,
+                                                            targetGuid, this);
                   break;
                }
             }
@@ -253,14 +249,12 @@ void UDPProxyClient::OnPingServers(Packet *packet) {
 bool UDPProxyClient::PingServerGroup::AreAllServersPinged(void) const {
    unsigned int serversToPingIndex;
    for (serversToPingIndex = 0; serversToPingIndex < serversToPing.Size(); serversToPingIndex++) {
-      if (serversToPing[serversToPingIndex].ping == DEFAULT_UNRESPONSIVE_PING_TIME_COORDINATOR)
-         return false;
+      if (serversToPing[serversToPingIndex].ping == DEFAULT_UNRESPONSIVE_PING_TIME_COORDINATOR) return false;
    }
    return true;
 }
 
-void UDPProxyClient::PingServerGroup::SendPingedServersToCoordinator(
-    RakPeerInterface *rakPeerInterface) {
+void UDPProxyClient::PingServerGroup::SendPingedServersToCoordinator(RakPeerInterface *rakPeerInterface) {
    BitStream outgoingBs;
    outgoingBs.Write((MessageID)ID_UDP_PROXY_GENERAL);
    outgoingBs.Write((MessageID)ID_UDP_PROXY_PING_SERVERS_REPLY_FROM_CLIENT_TO_COORDINATOR);
@@ -273,13 +267,11 @@ void UDPProxyClient::PingServerGroup::SendPingedServersToCoordinator(
       outgoingBs.Write(serversToPing[serversToPingIndex].serverAddress);
       outgoingBs.Write(serversToPing[serversToPingIndex].ping);
    }
-   rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0,
-                          coordinatorAddressForPings, false);
+   rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, coordinatorAddressForPings, false);
 }
 
 void UDPProxyClient::Clear(void) {
-   for (unsigned int i = 0; i < pingServerGroups.Size(); i++)
-      RakNet::OP_DELETE(pingServerGroups[i], _FILE_AND_LINE_);
+   for (unsigned int i = 0; i < pingServerGroups.Size(); i++) RakNet::OP_DELETE(pingServerGroups[i], _FILE_AND_LINE_);
    pingServerGroups.Clear(false, _FILE_AND_LINE_);
 }
 

@@ -52,9 +52,8 @@ class RAK_DLL_EXPORT HTTPConnection2 : public PluginInterface2 {
    /// \param[in] ipVersion 4 for IPV4, 6 for IPV6
    /// \param[in] useAddress Assume we are connected to this address and send to it, rather than do
    /// a lookup \param[in] userData \return false if host is not a valid IP address or domain name
-   bool TransmitRequest(const char *stringToTransmit, const char *host, unsigned short port = 80,
-                        bool useSSL = false, int ipVersion = 4,
-                        SystemAddress useAddress = UNASSIGNED_SYSTEM_ADDRESS, void *userData = 0);
+   bool TransmitRequest(const char *stringToTransmit, const char *host, unsigned short port = 80, bool useSSL = false,
+                        int ipVersion = 4, SystemAddress useAddress = UNASSIGNED_SYSTEM_ADDRESS, void *userData = 0);
 
    /// \brief Check for and return a response from a prior call to TransmitRequest()
    /// As TCP is stream based, you may get a webserver reply over several calls to
@@ -68,11 +67,10 @@ class RAK_DLL_EXPORT HTTPConnection2 : public PluginInterface2 {
    /// of responseReceived to the data body. Equivalent to searching for \r\n\r\n in
    /// responseReceived. \param[out] userData Whatever you passed to TransmitRequest \return true if
    /// there was a response. false if not.
-   bool GetResponse(RakString &stringTransmitted, RakString &hostTransmitted,
-                    RakString &responseReceived, SystemAddress &hostReceived, int &contentOffset,
-                    void **userData);
-   bool GetResponse(RakString &stringTransmitted, RakString &hostTransmitted,
-                    RakString &responseReceived, SystemAddress &hostReceived, int &contentOffset);
+   bool GetResponse(RakString &stringTransmitted, RakString &hostTransmitted, RakString &responseReceived,
+                    SystemAddress &hostReceived, int &contentOffset, void **userData);
+   bool GetResponse(RakString &stringTransmitted, RakString &hostTransmitted, RakString &responseReceived,
+                    SystemAddress &hostReceived, int &contentOffset);
 
    /// \brief Return if any requests are pending
    bool IsBusy(void) const;
@@ -101,10 +99,9 @@ class RAK_DLL_EXPORT HTTPConnection2 : public PluginInterface2 {
    virtual PluginReceiveResult OnReceive(Packet *packet);
    virtual void OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                    PI2_LostConnectionReason lostConnectionReason);
-   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
-                                bool isIncoming);
-   virtual void OnFailedConnectionAttempt(
-       Packet *packet, PI2_FailedConnectionAttemptReason failedConnectionAttemptReason);
+   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID, bool isIncoming);
+   virtual void OnFailedConnectionAttempt(Packet *packet,
+                                          PI2_FailedConnectionAttemptReason failedConnectionAttemptReason);
 
   protected:
    bool IsConnected(SystemAddress sa);

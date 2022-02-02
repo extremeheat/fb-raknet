@@ -32,8 +32,7 @@ void UDPProxyServer::SetSocketFamily(unsigned short _socketFamily) { socketFamil
 
 void UDPProxyServer::SetResultHandler(UDPProxyServerResultHandler *rh) { resultHandler = rh; }
 
-bool UDPProxyServer::LoginToCoordinator(RakNet::RakString password,
-                                        SystemAddress coordinatorAddress) {
+bool UDPProxyServer::LoginToCoordinator(RakNet::RakString password, SystemAddress coordinatorAddress) {
    unsigned int insertionIndex;
    bool objectExists;
    insertionIndex = loggingInCoordinators.GetIndexFromKey(coordinatorAddress, &objectExists);
@@ -44,8 +43,7 @@ bool UDPProxyServer::LoginToCoordinator(RakNet::RakString password,
    outgoingBs.Write((MessageID)ID_UDP_PROXY_GENERAL);
    outgoingBs.Write((MessageID)ID_UDP_PROXY_LOGIN_REQUEST_FROM_SERVER_TO_COORDINATOR);
    outgoingBs.Write(password);
-   rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, coordinatorAddress,
-                          false);
+   rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, coordinatorAddress, false);
    loggingInCoordinators.InsertAtIndex(coordinatorAddress, insertionIndex, _FILE_AND_LINE_);
    return true;
 }
@@ -62,8 +60,7 @@ PluginReceiveResult UDPProxyServer::OnReceive(Packet *packet) {
 
       switch (packet->data[1]) {
          case ID_UDP_PROXY_FORWARDING_REQUEST_FROM_COORDINATOR_TO_SERVER:
-            if (loggedInCoordinators.GetIndexFromKey(packet->systemAddress, &objectExists) !=
-                (unsigned int)-1) {
+            if (loggedInCoordinators.GetIndexFromKey(packet->systemAddress, &objectExists) != (unsigned int)-1) {
                OnForwardingRequestFromCoordinatorToServer(packet);
                return RR_STOP_PROCESSING_AND_DEALLOCATE;
             }
@@ -72,8 +69,7 @@ PluginReceiveResult UDPProxyServer::OnReceive(Packet *packet) {
          case ID_UDP_PROXY_WRONG_PASSWORD_FROM_COORDINATOR_TO_SERVER:
          case ID_UDP_PROXY_ALREADY_LOGGED_IN_FROM_COORDINATOR_TO_SERVER:
          case ID_UDP_PROXY_LOGIN_SUCCESS_FROM_COORDINATOR_TO_SERVER: {
-            unsigned int removalIndex =
-                loggingInCoordinators.GetIndexFromKey(packet->systemAddress, &objectExists);
+            unsigned int removalIndex = loggingInCoordinators.GetIndexFromKey(packet->systemAddress, &objectExists);
             if (objectExists) {
                loggingInCoordinators.RemoveAtIndex(removalIndex);
 
@@ -94,8 +90,7 @@ PluginReceiveResult UDPProxyServer::OnReceive(Packet *packet) {
                   case ID_UDP_PROXY_LOGIN_SUCCESS_FROM_COORDINATOR_TO_SERVER:
                      // RakAssert(loggedInCoordinators.GetIndexOf(packet->systemAddress)==(unsigned
                      // int)-1);
-                     loggedInCoordinators.Insert(packet->systemAddress, packet->systemAddress, true,
-                                                 _FILE_AND_LINE_);
+                     loggedInCoordinators.Insert(packet->systemAddress, packet->systemAddress, true, _FILE_AND_LINE_);
                      if (resultHandler) resultHandler->OnLoginSuccess(password, this);
                      break;
                }
@@ -142,8 +137,8 @@ void UDPProxyServer::OnForwardingRequestFromCoordinatorToServer(Packet *packet) 
    RakAssert(timeoutOnNoDataMS > 0 && timeoutOnNoDataMS <= UDP_FORWARDER_MAXIMUM_TIMEOUT);
 
    unsigned short forwardingPort = 0;
-   UDPForwarderResult success = udpForwarder.StartForwarding(
-       sourceAddress, targetAddress, timeoutOnNoDataMS, 0, socketFamily, &forwardingPort, 0);
+   UDPForwarderResult success = udpForwarder.StartForwarding(sourceAddress, targetAddress, timeoutOnNoDataMS, 0,
+                                                             socketFamily, &forwardingPort, 0);
    RakNet::BitStream outgoingBs;
    outgoingBs.Write((MessageID)ID_UDP_PROXY_GENERAL);
    outgoingBs.Write((MessageID)ID_UDP_PROXY_FORWARDING_REPLY_FROM_SERVER_TO_COORDINATOR);
@@ -152,8 +147,7 @@ void UDPProxyServer::OnForwardingRequestFromCoordinatorToServer(Packet *packet) 
    outgoingBs.Write(serverPublicIp);
    outgoingBs.Write((unsigned char)success);
    outgoingBs.Write(forwardingPort);
-   rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, packet->systemAddress,
-                          false);
+   rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0, packet->systemAddress, false);
 }
 
 #endif  // _RAKNET_SUPPORT_*

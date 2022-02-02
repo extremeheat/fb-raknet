@@ -124,8 +124,7 @@ SystemAddress &SystemAddress::operator=(const SystemAddress &input) {
 }
 
 bool SystemAddress::EqualsExcludingPort(const SystemAddress &right) const {
-   return (address.addr4.sin_family == AF_INET &&
-           address.addr4.sin_addr.s_addr == right.address.addr4.sin_addr.s_addr)
+   return (address.addr4.sin_family == AF_INET && address.addr4.sin_addr.s_addr == right.address.addr4.sin_addr.s_addr)
 #if RAKNET_SUPPORT_IPV6 == 1
           || (address.addr4.sin_family == AF_INET6 &&
               memcmp(address.addr6.sin6_addr.s6_addr, right.address.addr6.sin6_addr.s6_addr,
@@ -152,9 +151,7 @@ bool SystemAddress::operator==(const SystemAddress &right) const {
    return address.addr4.sin_port == right.address.addr4.sin_port && EqualsExcludingPort(right);
 }
 
-bool SystemAddress::operator!=(const SystemAddress &right) const {
-   return (*this == right) == false;
-}
+bool SystemAddress::operator!=(const SystemAddress &right) const { return (*this == right) == false; }
 
 bool SystemAddress::operator>(const SystemAddress &right) const {
    if (address.addr4.sin_port == right.address.addr4.sin_port) {
@@ -193,9 +190,8 @@ int SystemAddress::size(void) {
 }
 
 unsigned long SystemAddress::ToInteger(const SystemAddress &sa) {
-   unsigned int lastHash = SuperFastHashIncremental((const char *)&sa.address.addr4.sin_port,
-                                                    sizeof(sa.address.addr4.sin_port),
-                                                    sizeof(sa.address.addr4.sin_port));
+   unsigned int lastHash = SuperFastHashIncremental(
+       (const char *)&sa.address.addr4.sin_port, sizeof(sa.address.addr4.sin_port), sizeof(sa.address.addr4.sin_port));
 #if RAKNET_SUPPORT_IPV6 == 1
    if (sa.address.addr4.sin_family == AF_INET)
       return SuperFastHashIncremental((const char *)&sa.address.addr4.sin_addr.s_addr,
@@ -292,11 +288,11 @@ void SystemAddress::ToString_New(bool writePort, char *dest, char portDelineator
    }
 
    if (address.addr4.sin_family == AF_INET) {
-      ret = getnameinfo((struct sockaddr *)&address.addr4, sizeof(struct sockaddr_in), dest, 22,
-                        NULL, 0, NI_NUMERICHOST);
+      ret =
+          getnameinfo((struct sockaddr *)&address.addr4, sizeof(struct sockaddr_in), dest, 22, NULL, 0, NI_NUMERICHOST);
    } else {
-      ret = getnameinfo((struct sockaddr *)&address.addr6, sizeof(struct sockaddr_in6), dest,
-                        INET6_ADDRSTRLEN, NULL, 0, NI_NUMERICHOST);
+      ret = getnameinfo((struct sockaddr *)&address.addr6, sizeof(struct sockaddr_in6), dest, INET6_ADDRSTRLEN, NULL, 0,
+                        NI_NUMERICHOST);
    }
    if (ret != 0) {
       dest[0] = 0;
@@ -372,11 +368,9 @@ void SystemAddress::FixForIPVersion(const SystemAddress &boundAddressToSocket) {
 bool SystemAddress::IsLANAddress(void) {
 //	return address.addr4.sin_addr.S_un.S_un_b.s_b1==10 || address.addr4.sin_addr.S_un.s_b1==192;
 #if defined(__WIN32__)
-   return address.addr4.sin_addr.S_un.S_un_b.s_b1 == 10 ||
-          address.addr4.sin_addr.S_un.S_un_b.s_b1 == 192;
+   return address.addr4.sin_addr.S_un.S_un_b.s_b1 == 10 || address.addr4.sin_addr.S_un.S_un_b.s_b1 == 192;
 #else
-   return (address.addr4.sin_addr.s_addr >> 24) == 10 ||
-          (address.addr4.sin_addr.s_addr >> 24) == 192;
+   return (address.addr4.sin_addr.s_addr >> 24) == 10 || (address.addr4.sin_addr.s_addr >> 24) == 192;
 #endif
 }
 
@@ -427,8 +421,7 @@ bool SystemAddress::SetBinaryAddress(const char *str, char portDelineator) {
       portPart[0] = 0;
       if (str[index] && str[index + 1]) {
          index++;
-         for (portIndex = 0; portIndex < 10 && str[index] && index < 22 + 10;
-              index++, portIndex++) {
+         for (portIndex = 0; portIndex < 10 && str[index] && index < 22 + 10; index++, portIndex++) {
             if (str[index] < '0' || str[index] > '9') break;
 
             portPart[portIndex] = str[index];
@@ -478,9 +471,8 @@ bool SystemAddress::FromString(const char *str, char portDelineator, int ipVersi
       strcpy(ipPart, IPV6_LOOPBACK);
    } else if (NonNumericHostString(str) == false) {
       for (; i < sizeof(ipPart) && str[i] != 0 && str[i] != portDelineator; i++) {
-         if ((str[i] < '0' || str[i] > '9') && (str[i] < 'a' || str[i] > 'f') &&
-             (str[i] < 'A' || str[i] > 'F') && str[i] != '.' && str[i] != ':' && str[i] != '%' &&
-             str[i] != '-' && str[i] != '/')
+         if ((str[i] < '0' || str[i] > '9') && (str[i] < 'a' || str[i] > 'f') && (str[i] < 'A' || str[i] > 'F') &&
+             str[i] != '.' && str[i] != ':' && str[i] != '%' && str[i] != '-' && str[i] != '/')
             break;
 
          ipPart[i] = str[i];

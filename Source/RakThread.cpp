@@ -45,11 +45,9 @@ int RakThread::Create(void *start_address(void *), void *arglist, int priority)
 #if defined(WINDOWS_PHONE_8) || defined(WINDOWS_STORE_RT)
    threadHandle = CreateThread(NULL, 0, start_address, arglist, CREATE_SUSPENDED, 0);
 #elif defined _WIN32_WCE
-   threadHandle = CreateThread(NULL, MAX_ALLOCA_STACK_ALLOCATION * 2, start_address, arglist, 0,
-                               (DWORD *)&threadID);
+   threadHandle = CreateThread(NULL, MAX_ALLOCA_STACK_ALLOCATION * 2, start_address, arglist, 0, (DWORD *)&threadID);
 #else
-   threadHandle = (HANDLE)_beginthreadex(NULL, MAX_ALLOCA_STACK_ALLOCATION * 2, start_address,
-                                         arglist, 0, &threadID);
+   threadHandle = (HANDLE)_beginthreadex(NULL, MAX_ALLOCA_STACK_ALLOCATION * 2, start_address, arglist, 0, &threadID);
 #endif
 
    SetThreadPriority(threadHandle, priority);

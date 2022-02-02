@@ -234,8 +234,8 @@ class RAK_DLL_EXPORT RakString {
    /// \param[in] contentType For example, text/plain; charset=UTF-8
    /// \param[in] body Body of the post
    /// \return Formatted string
-   static RakNet::RakString FormatForPOST(const char *uri, const char *contentType,
-                                          const char *body, const char *extraHeaders = "");
+   static RakNet::RakString FormatForPOST(const char *uri, const char *contentType, const char *body,
+                                          const char *extraHeaders = "");
    static RakNet::RakString FormatForPUT(const char *uri, const char *contentType, const char *body,
                                          const char *extraHeaders = "");
 
@@ -273,8 +273,7 @@ class RAK_DLL_EXPORT RakString {
    /// assumed, and DeserializeCompressed will not look for this variable in the stream (saves
    /// bandwidth) \pre StringCompressor::AddReference must have been called to instantiate the class
    /// (Happens automatically from RakPeer::Startup())
-   void SerializeCompressed(BitStream *bs, uint8_t languageId = 0,
-                            bool writeLanguageId = false) const;
+   void SerializeCompressed(BitStream *bs, uint8_t languageId = 0, bool writeLanguageId = false) const;
 
    /// Static version of the SerializeCompressed function
    static void SerializeCompressed(const char *str, BitStream *bs, uint8_t languageId = 0,
@@ -304,8 +303,7 @@ class RAK_DLL_EXPORT RakString {
 
    /// \internal
    static size_t GetSizeToAllocate(size_t bytes) {
-      const size_t smallStringSize =
-          128 - sizeof(unsigned int) - sizeof(size_t) - sizeof(char *) * 2;
+      const size_t smallStringSize = 128 - sizeof(unsigned int) - sizeof(size_t) - sizeof(char *) * 2;
       if (bytes <= smallStringSize)
          return smallStringSize;
       else
@@ -345,9 +343,8 @@ class RAK_DLL_EXPORT RakString {
    static void UnlockMutex(void);
 
   protected:
-   static RakNet::RakString FormatForPUTOrPost(const char *type, const char *uri,
-                                               const char *contentType, const char *body,
-                                               const char *extraHeaders);
+   static RakNet::RakString FormatForPUTOrPost(const char *type, const char *uri, const char *contentType,
+                                               const char *body, const char *extraHeaders);
    void Allocate(size_t len);
    void Assign(const char *str);
    void Assign(const char *str, va_list ap);
@@ -361,11 +358,9 @@ class RAK_DLL_EXPORT RakString {
 
 }  // namespace RakNet
 
-const RakNet::RakString RAK_DLL_EXPORT operator+(const RakNet::RakString &lhs,
-                                                 const RakNet::RakString &rhs);
+const RakNet::RakString RAK_DLL_EXPORT operator+(const RakNet::RakString &lhs, const RakNet::RakString &rhs);
 
-inline void ReplaceStdString(std::string &subject, const std::string &search,
-                             const std::string &replace) {
+inline void ReplaceStdString(std::string &subject, const std::string &search, const std::string &replace) {
    size_t pos = 0;
    while ((pos = subject.find(search, pos)) != std::string::npos) {
       subject.replace(pos, search.length(), replace);

@@ -31,8 +31,7 @@ NatTypeDetectionServer::NatTypeDetectionServer() { s1p2 = s2p3 = s3p4 = s4p5 = 0
 
 NatTypeDetectionServer::~NatTypeDetectionServer() { Shutdown(); }
 
-void NatTypeDetectionServer::Startup(const char *nonRakNetIP2, const char *nonRakNetIP3,
-                                     const char *nonRakNetIP4
+void NatTypeDetectionServer::Startup(const char *nonRakNetIP2, const char *nonRakNetIP3, const char *nonRakNetIP4
 #ifdef __native_client__
                                      ,
                                      _PP_Instance_ chromeInstance
@@ -141,8 +140,7 @@ void NatTypeDetectionServer::Update(void) {
                   bs.Write((unsigned char)NAT_TYPE_PORT_RESTRICTED);
                }
 
-               rakPeerInterface->Send(&bs, HIGH_PRIORITY, RELIABLE, 0,
-                                      natDetectionAttempts[i].systemAddress, false);
+               rakPeerInterface->Send(&bs, HIGH_PRIORITY, RELIABLE, 0, natDetectionAttempts[i].systemAddress, false);
 
                // Done
                natDetectionAttempts.RemoveAtIndexFast(i);
@@ -228,8 +226,7 @@ void NatTypeDetectionServer::Update(void) {
    while (i < (int)natDetectionAttempts.Size()) {
       if (time > natDetectionAttempts[i].nextStateTime) {
          RNS2_SendParameters bsp;
-         natDetectionAttempts[i].detectionState =
-             (NATDetectionState)((int)natDetectionAttempts[i].detectionState + 1);
+         natDetectionAttempts[i].detectionState = (NATDetectionState)((int)natDetectionAttempts[i].detectionState + 1);
          natDetectionAttempts[i].nextStateTime = time + natDetectionAttempts[i].timeBetweenAttempts;
          SystemAddress saOut;
          unsigned char c;
@@ -304,8 +301,7 @@ void NatTypeDetectionServer::Update(void) {
                bs.Write((unsigned char)ID_NAT_TYPE_DETECTION_REQUEST);
                bs.Write(RakString::NonVariadic(s3p4Address));
                bs.Write(s3p4->GetBoundAddress().GetPort());
-               rakPeerInterface->Send(&bs, HIGH_PRIORITY, RELIABLE, 0,
-                                      natDetectionAttempts[i].systemAddress, false);
+               rakPeerInterface->Send(&bs, HIGH_PRIORITY, RELIABLE, 0, natDetectionAttempts[i].systemAddress, false);
                break;
             default:
 
@@ -317,8 +313,7 @@ void NatTypeDetectionServer::Update(void) {
 #endif
                bs.Write((unsigned char)ID_NAT_TYPE_DETECTION_RESULT);
                bs.Write((unsigned char)NAT_TYPE_SYMMETRIC);
-               rakPeerInterface->Send(&bs, HIGH_PRIORITY, RELIABLE, 0,
-                                      natDetectionAttempts[i].systemAddress, false);
+               rakPeerInterface->Send(&bs, HIGH_PRIORITY, RELIABLE, 0, natDetectionAttempts[i].systemAddress, false);
                natDetectionAttempts.RemoveAtIndexFast(i);
                i--;
                break;
@@ -337,8 +332,7 @@ PluginReceiveResult NatTypeDetectionServer::OnReceive(Packet *packet) {
    return RR_CONTINUE_PROCESSING;
 }
 
-void NatTypeDetectionServer::OnClosedConnection(const SystemAddress &systemAddress,
-                                                RakNetGUID rakNetGUID,
+void NatTypeDetectionServer::OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                                 PI2_LostConnectionReason lostConnectionReason) {
    (void)lostConnectionReason;
    (void)rakNetGUID;
@@ -388,8 +382,7 @@ unsigned int NatTypeDetectionServer::GetDetectionAttemptIndex(RakNetGUID guid) {
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-void NatTypeDetectionServer::DeallocRNS2RecvStruct(RNS2RecvStruct *s, const char *file,
-                                                   unsigned int line) {
+void NatTypeDetectionServer::DeallocRNS2RecvStruct(RNS2RecvStruct *s, const char *file, unsigned int line) {
    RakNet::OP_DELETE(s, file, line);
 }
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

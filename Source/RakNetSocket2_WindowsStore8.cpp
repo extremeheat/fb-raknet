@@ -64,8 +64,7 @@ ref class ListenerContext sealed {
   public:
    ListenerContext(Windows::Networking::Sockets::DatagramSocket ^ listener);
    void OnMessage(Windows::Networking::Sockets::DatagramSocket ^ socket,
-                  Windows::Networking::Sockets::DatagramSocketMessageReceivedEventArgs ^
-                      eventArguments);
+                  Windows::Networking::Sockets::DatagramSocketMessageReceivedEventArgs ^ eventArguments);
    OutputStreamAndDataWriter ^ GetOutputStreamAndDataWriter(uint64_t s_addr);
 
   private:
@@ -79,8 +78,7 @@ ref class ListenerContext sealed {
    //  http://msdn.microsoft.com/en-us/library/windows/apps/hh700103.aspx
    Platform::Collections::Map<uint64_t, OutputStreamAndDataWriter ^> ^ outputStreamMap;
 
-   void EchoMessage(Windows::Networking::Sockets::DatagramSocketMessageReceivedEventArgs ^
-                    eventArguments);
+   void EchoMessage(Windows::Networking::Sockets::DatagramSocketMessageReceivedEventArgs ^ eventArguments);
 };
 }  // namespace RakNet
 
@@ -126,13 +124,11 @@ OutputStreamAndDataWriter ^ ListenerContext::GetOutputStreamAndDataWriter(uint64
    HostName ^ hostName = ref new HostName(ref new Platform::String(w_char1));
    RakNet::RakString rs2(portStr);
    WCHAR *w_char2 = rs2.ToWideChar();
-   task<IOutputStream ^> op(
-       listener->GetOutputStreamAsync(hostName, ref new Platform::String(w_char2)));
+   task<IOutputStream ^> op(listener->GetOutputStreamAsync(hostName, ref new Platform::String(w_char2)));
    op.wait();
    OutputStreamAndDataWriter ^ outputStreamAndDataWriter = ref new OutputStreamAndDataWriter;
    outputStreamAndDataWriter->outputStream = op.get();
-   outputStreamAndDataWriter->dataWriter =
-       ref new DataWriter(outputStreamAndDataWriter->outputStream);
+   outputStreamAndDataWriter->dataWriter = ref new DataWriter(outputStreamAndDataWriter->outputStream);
 
    rs1.DeallocWideChar(w_char1);
    rs2.DeallocWideChar(w_char2);
@@ -150,9 +146,8 @@ OutputStreamAndDataWriter ^ ListenerContext::GetOutputStreamAndDataWriter(uint64
    }
 }
 
-void ListenerContext::OnMessage(
-    Windows::Networking::Sockets::DatagramSocket ^ socket,
-    Windows::Networking::Sockets::DatagramSocketMessageReceivedEventArgs ^ eventArguments) {
+void ListenerContext::OnMessage(Windows::Networking::Sockets::DatagramSocket ^ socket,
+                                Windows::Networking::Sockets::DatagramSocketMessageReceivedEventArgs ^ eventArguments) {
    HostName ^ remoteHost = eventArguments->RemoteAddress;
    eventArguments->RemoteAddress->DisplayName;
    eventArguments->RemotePort;
@@ -169,18 +164,15 @@ void ListenerContext::OnMessage(
    IBuffer ^ uselessBuffer = eventArguments->GetDataReader()->DetachBuffer();
    Windows::Storage::Streams::DataReader ^ uselessReader =
        Windows::Storage::Streams::DataReader::FromBuffer(uselessBuffer);
-   Platform::Array<unsigned char> ^ managedBytes =
-       ref new Platform::Array<unsigned char>(uselessBuffer->Length);
+   Platform::Array<unsigned char> ^ managedBytes = ref new Platform::Array<unsigned char>(uselessBuffer->Length);
    uselessReader->ReadBytes(managedBytes);
-   for (unsigned int i = 0; i < uselessBuffer->Length; i++)
-      recvFromStruct->data[i] = managedBytes[i];
+   for (unsigned int i = 0; i < uselessBuffer->Length; i++) recvFromStruct->data[i] = managedBytes[i];
    recvFromStruct->bytesRead = uselessBuffer->Length;
    char ip[64];
    RakString rs2;
    rs2.FromWideChar(eventArguments->RemoteAddress->DisplayName->Data());
    strcpy(ip, rs2.C_String());
-   recvFromStruct->systemAddress.address.addr4.sin_addr.s_addr =
-       RNS2_WindowsStore8::WinRTInet_Addr(ip);
+   recvFromStruct->systemAddress.address.addr4.sin_addr.s_addr = RNS2_WindowsStore8::WinRTInet_Addr(ip);
    char portStr[64];
    rs2.FromWideChar(eventArguments->RemotePort->Data());
    strcpy(portStr, rs2.C_String());
@@ -254,8 +246,7 @@ RNS2_WindowsStore8::~RNS2_WindowsStore8() {
    rns2ListMutex.Unlock();
 }
 
-RNS2_WindowsStore8 *RNS2_WindowsStore8::GetRNS2FromDatagramSocket(
-    Windows::Networking::Sockets::DatagramSocket ^ s) {
+RNS2_WindowsStore8 *RNS2_WindowsStore8::GetRNS2FromDatagramSocket(Windows::Networking::Sockets::DatagramSocket ^ s) {
    RNS2_WindowsStore8 *out = 0;
    unsigned int i;
    rns2ListMutex.Lock();
@@ -272,9 +263,8 @@ RNS2_WindowsStore8 *RNS2_WindowsStore8::GetRNS2FromDatagramSocket(
 RNS2BindResult RNS2_WindowsStore8::Bind(Platform::String ^ localServiceName) {
    listener = ref new DatagramSocket();
    listenerContext = ref new ListenerContext(listener);
-   listener->MessageReceived +=
-       ref new TypedEventHandler<DatagramSocket ^, DatagramSocketMessageReceivedEventArgs ^>(
-           listenerContext, &ListenerContext::OnMessage);
+   listener->MessageReceived += ref new TypedEventHandler<DatagramSocket ^, DatagramSocketMessageReceivedEventArgs ^>(
+       listenerContext, &ListenerContext::OnMessage);
    // http://msdn.microsoft.com/en-us/library/dd492427.aspx
    task<void> bindOp(listener->BindServiceNameAsync(localServiceName));
    try {
@@ -290,35 +280,32 @@ void RNS2_WindowsStore8::GetMyIP(SystemAddress addresses[MAXIMUM_NUMBER_OF_INTER
    RakAssert("GetMyIP Unsupported" && 0);
 }
 
-RNS2SendResult RNS2_WindowsStore8::Send(RNS2_SendParameters *sendParameters, const char *file,
-                                        unsigned int line) {
+RNS2SendResult RNS2_WindowsStore8::Send(RNS2_SendParameters *sendParameters, const char *file, unsigned int line) {
    uint64_t s_addr = sendParameters->systemAddress.address.addr4.sin_addr.s_addr;
    s_addr <<= 32;
    s_addr |= sendParameters->systemAddress.debugPort;
-   OutputStreamAndDataWriter ^ outputStreamAndDataWriter =
-       listenerContext->GetOutputStreamAndDataWriter(s_addr);
+   OutputStreamAndDataWriter ^ outputStreamAndDataWriter = listenerContext->GetOutputStreamAndDataWriter(s_addr);
    // DataWriter ^dataWriter = ref new DataWriter(outputStream);
 
-   auto platformBuffer = ref new Platform::Array<BYTE>((unsigned char *)sendParameters->data,
-                                                       (UINT)sendParameters->length);
+   auto platformBuffer =
+       ref new Platform::Array<BYTE>((unsigned char *)sendParameters->data, (UINT)sendParameters->length);
    outputStreamAndDataWriter->dataWriter->WriteBytes(platformBuffer);
 
    // Write the locally buffered data to the network. Please note that write operation will succeed
    // even if the server is not listening.
-   task<unsigned int>(outputStreamAndDataWriter->dataWriter->StoreAsync())
-       .then([&](task<unsigned int> writeTask) {
-          try {
-             // Try getting an excpetion.
-             //       writeTask.get();
-             //       SendOutput->Style =
-             //       dynamic_cast<Windows::UI::Xaml::Style^>(rootPage->Resources->Lookup("StatusStyle"));
-             //       SendOutput->Text = "\"" + stringToSend + "\" sent successfully";
-          } catch (Exception ^ exception) {
-             //   rootPage->NotifyUser("Send failed with error: " + exception->Message,
-             //   NotifyType::ErrorMessage);
-             OutputDebugStringW(exception->Message->Data());
-          }
-       });
+   task<unsigned int>(outputStreamAndDataWriter->dataWriter->StoreAsync()).then([&](task<unsigned int> writeTask) {
+      try {
+         // Try getting an excpetion.
+         //       writeTask.get();
+         //       SendOutput->Style =
+         //       dynamic_cast<Windows::UI::Xaml::Style^>(rootPage->Resources->Lookup("StatusStyle"));
+         //       SendOutput->Text = "\"" + stringToSend + "\" sent successfully";
+      } catch (Exception ^ exception) {
+         //   rootPage->NotifyUser("Send failed with error: " + exception->Message,
+         //   NotifyType::ErrorMessage);
+         OutputDebugStringW(exception->Message->Data());
+      }
+   });
 
    return 0;
 }
@@ -349,19 +336,17 @@ void RNS2_WindowsStore8::DomainNameToIP(const char *domainName, char ip[65]) {
    //  task< Windows::Foundation::Collections::IVectorView<EndpointPair^>^ >
    //  op(DatagramSocket::GetEndpointPairsAsync(hostName, L"42"));
 
-   IAsyncOperation<
-       Windows::Foundation::Collections::IVectorView<Windows::Networking::EndpointPair ^> ^> ^
-       op = DatagramSocket::GetEndpointPairsAsync(hostName, L"0");
+   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Windows::Networking::EndpointPair ^> ^> ^ op =
+       DatagramSocket::GetEndpointPairsAsync(hostName, L"0");
 
    bool completed = false;
    op->Completed = ref new AsyncOperationCompletedHandler<
        Windows::Foundation::Collections::IVectorView<Windows::Networking::EndpointPair ^> ^>(
-       [&](IAsyncOperation<Windows::Foundation::Collections::IVectorView<
-                               Windows::Networking::EndpointPair ^> ^> ^
+       [&](IAsyncOperation<Windows::Foundation::Collections::IVectorView<Windows::Networking::EndpointPair ^> ^> ^
                result,
            AsyncStatus status) {
-          Windows::Foundation::Collections::IVectorView<Windows::Networking::EndpointPair ^> ^
-              result2 = result->GetResults();
+          Windows::Foundation::Collections::IVectorView<Windows::Networking::EndpointPair ^> ^ result2 =
+              result->GetResults();
           if (result2->Size > 0) {
              Platform::String ^ name = result2->GetAt(0)->RemoteHostName->DisplayName;
              RakString rs2;
@@ -442,8 +427,8 @@ int RNS2_WindowsStore8::WinRTInet_Addr(const char *str) {
    return htonl((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | (parts[3] << 0));
 }
 
-int RNS2_WindowsStore8::WinRTSetSockOpt(Windows::Networking::Sockets::DatagramSocket ^ s, int level,
-                                        int optname, const char *optval, socklen_t optlen) {
+int RNS2_WindowsStore8::WinRTSetSockOpt(Windows::Networking::Sockets::DatagramSocket ^ s, int level, int optname,
+                                        const char *optval, socklen_t optlen) {
    RakAssert("WinRTSetSockOpt Unsupported" && 0);
    return 0;
 }
@@ -454,8 +439,8 @@ int RNS2_WindowsStore8::WinRTIOCTLSocket(Windows::Networking::Sockets::DatagramS
    return 0;
 }
 
-int RNS2_WindowsStore8::WinRTGetSockName(Windows::Networking::Sockets::DatagramSocket ^ s,
-                                         struct sockaddr *name, socklen_t *namelen) {
+int RNS2_WindowsStore8::WinRTGetSockName(Windows::Networking::Sockets::DatagramSocket ^ s, struct sockaddr *name,
+                                         socklen_t *namelen) {
    RakAssert("WinRTGetSockName Unsupported" && 0);
    return 0;
 }

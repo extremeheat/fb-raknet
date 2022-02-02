@@ -132,8 +132,7 @@ struct SplitPacketChannel  //<SplitPacketChannel>
    InternalPacket *firstPacket;
 #endif
 };
-int RAK_DLL_EXPORT SplitPacketChannelComp(SplitPacketIdType const &key,
-                                          SplitPacketChannel *const &data);
+int RAK_DLL_EXPORT SplitPacketChannelComp(SplitPacketIdType const &key, SplitPacketChannel *const &data);
 
 // Helper class
 struct BPSTracker {
@@ -207,10 +206,10 @@ class ReliabilityLayer  //<ReliabilityLayer>
    /// \param[in] MTUSize maximum datagram size
    /// \retval true Success
    /// \retval false Modified packet
-   bool HandleSocketReceiveFromConnectedPlayer(
-       const char *buffer, unsigned int length, SystemAddress &systemAddress,
-       DataStructures::List<PluginInterface2 *> &messageHandlerList, int MTUSize, RakNetSocket2 *s,
-       RakNetRandom *rnr, CCTimeType timeRead, BitStream &updateBitStream);
+   bool HandleSocketReceiveFromConnectedPlayer(const char *buffer, unsigned int length, SystemAddress &systemAddress,
+                                               DataStructures::List<PluginInterface2 *> &messageHandlerList,
+                                               int MTUSize, RakNetSocket2 *s, RakNetRandom *rnr, CCTimeType timeRead,
+                                               BitStream &updateBitStream);
 
    /// This allocates bytes and writes a user-level message to those bytes.
    /// \param[out] data The message
@@ -229,9 +228,8 @@ class ReliabilityLayer  //<ReliabilityLayer>
    /// returned back with ID_SND_RECEIPT_ACKED or ID_SND_RECEIPT_LOSS and is only returned with the
    /// reliability types that contain RECEIPT in the name \return True or false for success or
    /// failure.
-   bool Send(char *data, BitSize_t numberOfBitsToSend, PacketPriority priority,
-             PacketReliability reliability, unsigned char orderingChannel, bool makeDataCopy,
-             int MTUSize, CCTimeType currentTime, uint32_t receipt);
+   bool Send(char *data, BitSize_t numberOfBitsToSend, PacketPriority priority, PacketReliability reliability,
+             unsigned char orderingChannel, bool makeDataCopy, int MTUSize, CCTimeType currentTime, uint32_t receipt);
 
    /// Call once per game cycle.  Handles internal lists and actually does the send.
    /// \param[in] s the communication  end point
@@ -241,9 +239,8 @@ class ReliabilityLayer  //<ReliabilityLayer>
    /// \param[in] maxBitsPerSecond if non-zero, enforces that outgoing bandwidth does not exceed
    /// this amount \param[in] messageHandlerList A list of registered plugins
    void Update(RakNetSocket2 *s, SystemAddress &systemAddress, int MTUSize, CCTimeType time,
-               unsigned bitsPerSecondLimit,
-               DataStructures::List<PluginInterface2 *> &messageHandlerList, RakNetRandom *rnr,
-               BitStream &updateBitStream);
+               unsigned bitsPerSecondLimit, DataStructures::List<PluginInterface2 *> &messageHandlerList,
+               RakNetRandom *rnr, BitStream &updateBitStream);
 
    /// Were you ever unable to deliver a packet despite retries?
    /// \return true means the connection has been lost.  Otherwise not.
@@ -261,8 +258,7 @@ class ReliabilityLayer  //<ReliabilityLayer>
    bool AreAcksWaiting(void);
 
    // Set outgoing lag and packet loss properties
-   void ApplyNetworkSimulator(double _maxSendBPS, RakNet::TimeMS _minExtraPing,
-                              RakNet::TimeMS _extraPingVariance);
+   void ApplyNetworkSimulator(double _maxSendBPS, RakNet::TimeMS _minExtraPing, RakNet::TimeMS _extraPingVariance);
 
    /// Returns if you previously called ApplyNetworkSimulator
    /// \return If you previously called ApplyNetworkSimulator
@@ -291,14 +287,13 @@ class ReliabilityLayer  //<ReliabilityLayer>
    /// \param[in] s The socket used for sending data
    /// \param[in] systemAddress The address and port to send to
    /// \param[in] bitStream The data to send.
-   void SendBitStream(RakNetSocket2 *s, SystemAddress &systemAddress, RakNet::BitStream *bitStream,
-                      RakNetRandom *rnr, CCTimeType currentTime);
+   void SendBitStream(RakNetSocket2 *s, SystemAddress &systemAddress, RakNet::BitStream *bitStream, RakNetRandom *rnr,
+                      CCTimeType currentTime);
 
    /// Parse an internalPacket and create a bitstream to represent this data
    ///  \return Returns number of bits used
    BitSize_t WriteToBitStreamFromInternalPacket(RakNet::BitStream *bitStream,
-                                                const InternalPacket *const internalPacket,
-                                                CCTimeType curTime);
+                                                const InternalPacket *const internalPacket, CCTimeType curTime);
 
    /// Parse a bitstream and create an internal packet to represent this data
    InternalPacket *CreateInternalPacketFromBitStream(RakNet::BitStream *bitStream, CCTimeType time);
@@ -306,8 +301,7 @@ class ReliabilityLayer  //<ReliabilityLayer>
    /// Does what the function name says
    unsigned RemovePacketFromResendListAndDeleteOlderReliableSequenced(
        const MessageNumberType messageNumber, CCTimeType time,
-       DataStructures::List<PluginInterface2 *> &messageHandlerList,
-       const SystemAddress &systemAddress);
+       DataStructures::List<PluginInterface2 *> &messageHandlerList, const SystemAddress &systemAddress);
 
    /// Acknowledge receipt of the packet with the specified messageNumber
    void SendAcknowledgementPacket(const DatagramSequenceNumberType messageNumber, CCTimeType time);
@@ -343,8 +337,7 @@ class ReliabilityLayer  //<ReliabilityLayer>
    // DataStructures::Queue<InternalPacket*>&theList );
 
    /// Returns true if newPacketOrderingIndex is older than the waitingForPacketOrderingIndex
-   bool IsOlderOrderedPacket(OrderingIndexType newPacketOrderingIndex,
-                             OrderingIndexType waitingForPacketOrderingIndex);
+   bool IsOlderOrderedPacket(OrderingIndexType newPacketOrderingIndex, OrderingIndexType waitingForPacketOrderingIndex);
 
    /// Split the passed packet into chunks under MTU_SIZE bytes (including headers) and save those
    /// new chunks
@@ -355,11 +348,10 @@ class ReliabilityLayer  //<ReliabilityLayer>
 
    /// Take all split chunks with the specified splitPacketId and try to reconstruct a packet. If we
    /// can, allocate and return it.  Otherwise return 0
-   InternalPacket *BuildPacketFromSplitPacketList(SplitPacketIdType splitPacketId, CCTimeType time,
-                                                  RakNetSocket2 *s, SystemAddress &systemAddress,
-                                                  RakNetRandom *rnr, BitStream &updateBitStream);
-   InternalPacket *BuildPacketFromSplitPacketList(SplitPacketChannel *splitPacketChannel,
-                                                  CCTimeType time);
+   InternalPacket *BuildPacketFromSplitPacketList(SplitPacketIdType splitPacketId, CCTimeType time, RakNetSocket2 *s,
+                                                  SystemAddress &systemAddress, RakNetRandom *rnr,
+                                                  BitStream &updateBitStream);
+   InternalPacket *BuildPacketFromSplitPacketList(SplitPacketChannel *splitPacketChannel, CCTimeType time);
 
    /// Delete any unreliable split packets that have long since expired
    // void DeleteOldUnreliableSplitPackets( CCTimeType time );
@@ -367,8 +359,8 @@ class ReliabilityLayer  //<ReliabilityLayer>
    /// Creates a copy of the specified internal packet with data copied from the original starting
    /// at dataByteOffset for dataByteLength bytes. Does not copy any split data parameters as that
    /// information is always generated does not have any reason to be copied
-   InternalPacket *CreateInternalPacketCopy(InternalPacket *original, int dataByteOffset,
-                                            int dataByteLength, CCTimeType time);
+   InternalPacket *CreateInternalPacketCopy(InternalPacket *original, int dataByteOffset, int dataByteLength,
+                                            CCTimeType time);
 
    /// Get the specified ordering list
    // DataStructures::LinkedList<InternalPacket*> *GetOrderingListAtOrderingStream( unsigned char
@@ -378,8 +370,8 @@ class ReliabilityLayer  //<ReliabilityLayer>
    // void AddToOrderingList( InternalPacket * internalPacket );
 
    /// Inserts a packet into the resend list in order
-   void InsertPacketIntoResendList(InternalPacket *internalPacket, CCTimeType time,
-                                   bool firstResend, bool modifyUnacknowledgedBytes);
+   void InsertPacketIntoResendList(InternalPacket *internalPacket, CCTimeType time, bool firstResend,
+                                   bool modifyUnacknowledgedBytes);
 
    /// Memory handling
    void FreeMemory(bool freeAllImmediately);
@@ -436,11 +428,9 @@ class ReliabilityLayer  //<ReliabilityLayer>
 
    struct UnreliableWithAckReceiptNode {
       UnreliableWithAckReceiptNode() {}
-      UnreliableWithAckReceiptNode(DatagramSequenceNumberType _datagramNumber,
-                                   uint32_t _sendReceiptSerial, RakNet::TimeUS _nextActionTime)
-          : datagramNumber(_datagramNumber),
-            sendReceiptSerial(_sendReceiptSerial),
-            nextActionTime(_nextActionTime) {}
+      UnreliableWithAckReceiptNode(DatagramSequenceNumberType _datagramNumber, uint32_t _sendReceiptSerial,
+                                   RakNet::TimeUS _nextActionTime)
+          : datagramNumber(_datagramNumber), sendReceiptSerial(_sendReceiptSerial), nextActionTime(_nextActionTime) {}
       DatagramSequenceNumberType datagramNumber;
       uint32_t sendReceiptSerial;
       RakNet::TimeUS nextActionTime;
@@ -448,12 +438,10 @@ class ReliabilityLayer  //<ReliabilityLayer>
    DataStructures::List<UnreliableWithAckReceiptNode> unreliableWithAckReceiptHistory;
 
    void RemoveFromDatagramHistory(DatagramSequenceNumberType index);
-   MessageNumberNode *GetMessageNumberNodeByDatagramIndex(DatagramSequenceNumberType index,
-                                                          CCTimeType *timeSent);
+   MessageNumberNode *GetMessageNumberNodeByDatagramIndex(DatagramSequenceNumberType index, CCTimeType *timeSent);
    void AddFirstToDatagramHistory(DatagramSequenceNumberType datagramNumber, CCTimeType timeSent);
    MessageNumberNode *AddFirstToDatagramHistory(DatagramSequenceNumberType datagramNumber,
-                                                DatagramSequenceNumberType messageNumber,
-                                                CCTimeType timeSent);
+                                                DatagramSequenceNumberType messageNumber, CCTimeType timeSent);
    MessageNumberNode *AddSubsequentToDatagramHistory(MessageNumberNode *messageNumberNode,
                                                      DatagramSequenceNumberType messageNumber);
    DatagramSequenceNumberType datagramHistoryPopCount;
@@ -493,8 +481,7 @@ class ReliabilityLayer  //<ReliabilityLayer>
    //	unsigned int messageInSendBuffer[NUMBER_OF_PRIORITIES];
    //	double bytesInSendBuffer[NUMBER_OF_PRIORITIES];
 
-   DataStructures::OrderedList<SplitPacketIdType, SplitPacketChannel *, SplitPacketChannelComp>
-       splitPacketChannelList;
+   DataStructures::OrderedList<SplitPacketIdType, SplitPacketChannel *, SplitPacketChannelComp> splitPacketChannelList;
 
    MessageNumberType sendReliableMessageNumberIndex;
    MessageNumberType internalOrderIndex;
@@ -542,8 +529,7 @@ class ReliabilityLayer  //<ReliabilityLayer>
    // Highest value received for sequencedWriteIndex for the current value of orderedReadIndex on
    // the same channel.
    OrderingIndexType highestSequencedReadIndex[NUMBER_OF_ORDERED_STREAMS];
-   DataStructures::Heap<reliabilityHeapWeightType, InternalPacket *, false>
-       orderingHeaps[NUMBER_OF_ORDERED_STREAMS];
+   DataStructures::Heap<reliabilityHeapWeightType, InternalPacket *, false> orderingHeaps[NUMBER_OF_ORDERED_STREAMS];
    OrderingIndexType heapIndexOffsets[NUMBER_OF_ORDERED_STREAMS];
 
    //	CCTimeType histogramStart;
@@ -665,15 +651,13 @@ class ReliabilityLayer  //<ReliabilityLayer>
 
    // ourOffset refers to a section within externallyAllocatedPtr. Do not deallocate
    // externallyAllocatedPtr until all references are lost
-   void AllocInternalPacketData(InternalPacket *internalPacket,
-                                InternalPacketRefCountedData **refCounter,
+   void AllocInternalPacketData(InternalPacket *internalPacket, InternalPacketRefCountedData **refCounter,
                                 unsigned char *externallyAllocatedPtr, unsigned char *ourOffset);
    // Set the data pointer to externallyAllocatedPtr, do not allocate
-   void AllocInternalPacketData(InternalPacket *internalPacket,
-                                unsigned char *externallyAllocatedPtr);
+   void AllocInternalPacketData(InternalPacket *internalPacket, unsigned char *externallyAllocatedPtr);
    // Allocate new
-   void AllocInternalPacketData(InternalPacket *internalPacket, unsigned int numBytes,
-                                bool allowStack, const char *file, unsigned int line);
+   void AllocInternalPacketData(InternalPacket *internalPacket, unsigned int numBytes, bool allowStack,
+                                const char *file, unsigned int line);
    void FreeInternalPacketData(InternalPacket *internalPacket, const char *file, unsigned int line);
    DataStructures::MemoryPool<InternalPacketRefCountedData> refCountedDataPool;
 

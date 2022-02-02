@@ -83,8 +83,7 @@ class RAK_DLL_EXPORT RakPeerInterface {
    /// \param[in] bRequireClientKey: Should be set to false for most servers.  Allows the server to
    /// accept a public key from connecting clients as a proof of identity but eats twice as much CPU
    /// time as a normal connection
-   virtual bool InitializeSecurity(const char *publicKey, const char *privateKey,
-                                   bool bRequireClientKey = false) = 0;
+   virtual bool InitializeSecurity(const char *publicKey, const char *privateKey, bool bRequireClientKey = false) = 0;
 
    /// Disables security for incoming connections.
    /// \note Must be called while offline
@@ -165,11 +164,9 @@ class RAK_DLL_EXPORT RakPeerInterface {
    /// passed to Startup(). This could happen if you call CloseConnection() with
    /// sendDisconnectionNotificaiton true, then immediately call Connect() before the connection has
    /// closed.
-   virtual ConnectionAttemptResult Connect(const char *host, unsigned short remotePort,
-                                           const char *passwordData, int passwordDataLength,
-                                           PublicKey *publicKey = 0,
-                                           unsigned connectionSocketIndex = 0,
-                                           unsigned sendConnectionAttemptCount = 12,
+   virtual ConnectionAttemptResult Connect(const char *host, unsigned short remotePort, const char *passwordData,
+                                           int passwordDataLength, PublicKey *publicKey = 0,
+                                           unsigned connectionSocketIndex = 0, unsigned sendConnectionAttemptCount = 12,
                                            unsigned timeBetweenSendConnectionAttemptsMS = 500,
                                            RakNet::TimeMS timeoutTime = 0) = 0;
 
@@ -190,11 +187,12 @@ class RAK_DLL_EXPORT RakPeerInterface {
    /// default from SetTimeoutTime(UNASSIGNED_SYSTEM_ADDRESS); \return CONNECTION_ATTEMPT_STARTED on
    /// successful initiation. Otherwise, an appropriate enumeration indicating failure. \note
    /// CONNECTION_ATTEMPT_STARTED does not mean you are already connected!
-   virtual ConnectionAttemptResult ConnectWithSocket(
-       const char *host, unsigned short remotePort, const char *passwordData,
-       int passwordDataLength, RakNetSocket2 *socket, PublicKey *publicKey = 0,
-       unsigned sendConnectionAttemptCount = 12, unsigned timeBetweenSendConnectionAttemptsMS = 500,
-       RakNet::TimeMS timeoutTime = 0) = 0;
+   virtual ConnectionAttemptResult ConnectWithSocket(const char *host, unsigned short remotePort,
+                                                     const char *passwordData, int passwordDataLength,
+                                                     RakNetSocket2 *socket, PublicKey *publicKey = 0,
+                                                     unsigned sendConnectionAttemptCount = 12,
+                                                     unsigned timeBetweenSendConnectionAttemptsMS = 500,
+                                                     RakNet::TimeMS timeoutTime = 0) = 0;
 
    /// \brief Connect to the specified network ID (Platform specific console function)
    /// \details Does built-in NAt traversal
@@ -223,8 +221,7 @@ class RAK_DLL_EXPORT RakPeerInterface {
    /// SystemAddresss of the systems we are connected to. Pass 0 to remoteSystems to only get the
    /// number of systems we are connected to \param[in, out] numberOfSystems As input, the size of
    /// remoteSystems array.  As output, the number of elements put into the array
-   virtual bool GetConnectionList(SystemAddress *remoteSystems,
-                                  unsigned short *numberOfSystems) const = 0;
+   virtual bool GetConnectionList(SystemAddress *remoteSystems, unsigned short *numberOfSystems) const = 0;
 
    /// Returns the next uint32_t that Send() will return
    /// \note If using RakPeer from multiple threads, this may not be accurate for your thread. Use
@@ -255,9 +252,8 @@ class RAK_DLL_EXPORT RakPeerInterface {
    /// identifies this message. If \a reliability is a type that returns a receipt, on a later call
    /// to Receive() you will get ID_SND_RECEIPT_ACKED or ID_SND_RECEIPT_LOSS with bytes 1-4
    /// inclusive containing this number
-   virtual uint32_t Send(const char *data, const int length, PacketPriority priority,
-                         PacketReliability reliability, char orderingChannel,
-                         const AddressOrGUID systemIdentifier, bool broadcast,
+   virtual uint32_t Send(const char *data, const int length, PacketPriority priority, PacketReliability reliability,
+                         char orderingChannel, const AddressOrGUID systemIdentifier, bool broadcast,
                          uint32_t forceReceiptNumber = 0) = 0;
 
    /// "Send" to yourself rather than a remote system. The message will be processed through the
@@ -283,9 +279,8 @@ class RAK_DLL_EXPORT RakPeerInterface {
    /// inclusive containing this number \note COMMON MISTAKE: When writing the first byte,
    /// bitStream->Write((unsigned char) ID_MY_TYPE) be sure it is casted to a byte, and you are not
    /// writing a 4 byte enumeration.
-   virtual uint32_t Send(const RakNet::BitStream *bitStream, PacketPriority priority,
-                         PacketReliability reliability, char orderingChannel,
-                         const AddressOrGUID systemIdentifier, bool broadcast,
+   virtual uint32_t Send(const RakNet::BitStream *bitStream, PacketPriority priority, PacketReliability reliability,
+                         char orderingChannel, const AddressOrGUID systemIdentifier, bool broadcast,
                          uint32_t forceReceiptNumber = 0) = 0;
 
    /// Sends multiple blocks of data, concatenating them automatically.
@@ -314,9 +309,8 @@ class RAK_DLL_EXPORT RakPeerInterface {
    /// identifies this message. If \a reliability is a type that returns a receipt, on a later call
    /// to Receive() you will get ID_SND_RECEIPT_ACKED or ID_SND_RECEIPT_LOSS with bytes 1-4
    /// inclusive containing this number
-   virtual uint32_t SendList(const char **data, const int *lengths, const int numParameters,
-                             PacketPriority priority, PacketReliability reliability,
-                             char orderingChannel, const AddressOrGUID systemIdentifier,
+   virtual uint32_t SendList(const char **data, const int *lengths, const int numParameters, PacketPriority priority,
+                             PacketReliability reliability, char orderingChannel, const AddressOrGUID systemIdentifier,
                              bool broadcast, uint32_t forceReceiptNumber = 0) = 0;
 
    /// Gets a message from the incoming message queue.
@@ -344,10 +338,9 @@ class RAK_DLL_EXPORT RakPeerInterface {
    /// recipient.  False to close it silently. \param[in] channel Which ordering channel to send the
    /// disconnection notification on, if any \param[in] disconnectionNotificationPriority Priority
    /// to send ID_DISCONNECTION_NOTIFICATION on.
-   virtual void CloseConnection(
-       const AddressOrGUID target, bool sendDisconnectionNotification,
-       unsigned char orderingChannel = 0,
-       PacketPriority disconnectionNotificationPriority = LOW_PRIORITY) = 0;
+   virtual void CloseConnection(const AddressOrGUID target, bool sendDisconnectionNotification,
+                                unsigned char orderingChannel = 0,
+                                PacketPriority disconnectionNotificationPriority = LOW_PRIORITY) = 0;
 
    /// Returns if a system is connected, disconnected, connecting in progress, or various other
    /// states \param[in] systemIdentifier The system we are referring to \note This locks a mutex,
@@ -428,8 +421,8 @@ class RAK_DLL_EXPORT RakPeerInterface {
    /// system is accepting connections \param[in] connectionSocketIndex Index into the array of
    /// socket descriptors passed to socketDescriptors in RakPeer::Startup() to send on. \return true
    /// on success, false on failure (unknown hostname)
-   virtual bool Ping(const char *host, unsigned short remotePort,
-                     bool onlyReplyOnAcceptingConnections, unsigned connectionSocketIndex = 0) = 0;
+   virtual bool Ping(const char *host, unsigned short remotePort, bool onlyReplyOnAcceptingConnections,
+                     unsigned connectionSocketIndex = 0) = 0;
 
    /// Returns the average of all ping times read for the specific system or -1 if none read yet
    /// \param[in] systemAddress Which system we are referring to
@@ -486,9 +479,8 @@ class RAK_DLL_EXPORT RakPeerInterface {
    /// value of this variable is MAXIMUM_NUMBER_OF_INTERNAL_IDS-1) \return the identifier of your
    /// system internally, which may not be how other systems see if you if you are behind a NAT or
    /// proxy
-   virtual SystemAddress GetInternalID(
-       const SystemAddress systemAddress = UNASSIGNED_SYSTEM_ADDRESS,
-       const int index = 0) const = 0;
+   virtual SystemAddress GetInternalID(const SystemAddress systemAddress = UNASSIGNED_SYSTEM_ADDRESS,
+                                       const int index = 0) const = 0;
 
    /// \brief Sets your internal IP address, for platforms that do not support reading it, or to
    /// override a value \param[in] systemAddress. The address to set. Use
@@ -534,8 +526,7 @@ class RAK_DLL_EXPORT RakPeerInterface {
    /// \param[in] input The RakNetGUID of the system
    /// \param[in] client_public_key The connected client's public key is copied to this address.
    /// Buffer must be cat::EasyHandshake::PUBLIC_KEY_BYTES bytes in length.
-   virtual bool GetClientPublicKeyFromSystemAddress(const SystemAddress input,
-                                                    char *client_public_key) const = 0;
+   virtual bool GetClientPublicKeyFromSystemAddress(const SystemAddress input, char *client_public_key) const = 0;
 
    /// Set the time, in MS, to use before considering ourselves disconnected after not being able to
    /// deliver a reliable message. Default time is 10,000 or 10 seconds in release and 30,000 or 30
@@ -584,8 +575,8 @@ class RAK_DLL_EXPORT RakPeerInterface {
    /// \param[in] connectionSocketIndex Index into the array of socket descriptors passed to
    /// socketDescriptors in RakPeer::Startup() to send on. \return false if IsActive()==false or the
    /// host is unresolvable. True otherwise
-   virtual bool AdvertiseSystem(const char *host, unsigned short remotePort, const char *data,
-                                int dataLength, unsigned connectionSocketIndex = 0) = 0;
+   virtual bool AdvertiseSystem(const char *host, unsigned short remotePort, const char *data, int dataLength,
+                                unsigned connectionSocketIndex = 0) = 0;
 
    /// Controls how often to return ID_DOWNLOAD_PROGRESS for large message downloads.
    /// ID_DOWNLOAD_PROGRESS is returned to indicate a new partial message chunk, roughly the MTU
@@ -607,8 +598,7 @@ class RAK_DLL_EXPORT RakPeerInterface {
    /// Send a message to host, with the IP socket option TTL set to 3
    /// This message will not reach the host, but will open the router.
    /// Used for NAT-Punchthrough
-   virtual void SendTTL(const char *host, unsigned short remotePort, int ttl,
-                        unsigned connectionSocketIndex = 0) = 0;
+   virtual void SendTTL(const char *host, unsigned short remotePort, int ttl, unsigned connectionSocketIndex = 0) = 0;
 
    // --------------------------------------------------------------------------------------------
    // Plugin
@@ -683,8 +673,7 @@ class RAK_DLL_EXPORT RakPeerInterface {
    /// the incoming datagram has an IP address that matches a known address from your game, then
    /// check the first byte of data. For RakNet connected systems, the first bit is always 1. So for
    /// your own game packets, make sure the first bit is always 0.
-   virtual void SetIncomingDatagramEventHandler(
-       bool (*_incomingDatagramEventHandler)(RNS2RecvStruct *)) = 0;
+   virtual void SetIncomingDatagramEventHandler(bool (*_incomingDatagramEventHandler)(RNS2RecvStruct *)) = 0;
 
    // --------------------------------------------------------------------------------------------Network
    // Simulator
@@ -721,8 +710,7 @@ class RAK_DLL_EXPORT RakPeerInterface {
    /// \param[in] rns If you supply this structure, it will be written to it.  Otherwise it will use
    /// a static struct, which is not threadsafe \return 0 on can't find the specified system.  A
    /// pointer to a set of data otherwise. \sa RakNetStatistics.h
-   virtual RakNetStatistics *GetStatistics(const SystemAddress systemAddress,
-                                           RakNetStatistics *rns = 0) = 0;
+   virtual RakNetStatistics *GetStatistics(const SystemAddress systemAddress, RakNetStatistics *rns = 0) = 0;
    /// \brief Returns the network statistics of the system at the given index in the
    /// remoteSystemList.
    ///	\return True if the index is less than the maximum number of peers allowed and the system is
@@ -755,8 +743,8 @@ class RAK_DLL_EXPORT RakPeerInterface {
    virtual bool RunUpdateCycle(BitStream &updateBitStream) = 0;
 
    /// \internal
-   virtual bool SendOutOfBand(const char *host, unsigned short remotePort, const char *data,
-                              BitSize_t dataLength, unsigned connectionSocketIndex = 0) = 0;
+   virtual bool SendOutOfBand(const char *host, unsigned short remotePort, const char *data, BitSize_t dataLength,
+                              unsigned connectionSocketIndex = 0) = 0;
 
 }
 // #if defined(SN_TARGET_PSP2)

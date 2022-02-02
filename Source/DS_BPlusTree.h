@@ -108,17 +108,14 @@ class RAK_DLL_EXPORT BPlusTree {
    void ShiftKeysLeft(Page<KeyType, DataType, order> *cur);
    bool CanRotateLeft(Page<KeyType, DataType, order> *cur, int childIndex);
    bool CanRotateRight(Page<KeyType, DataType, order> *cur, int childIndex);
-   void RotateRight(Page<KeyType, DataType, order> *cur, int childIndex,
-                    ReturnAction *returnAction);
+   void RotateRight(Page<KeyType, DataType, order> *cur, int childIndex, ReturnAction *returnAction);
    void RotateLeft(Page<KeyType, DataType, order> *cur, int childIndex, ReturnAction *returnAction);
-   Page<KeyType, DataType, order> *InsertIntoNode(const KeyType key, const DataType &childData,
-                                                  int insertionIndex,
+   Page<KeyType, DataType, order> *InsertIntoNode(const KeyType key, const DataType &childData, int insertionIndex,
                                                   Page<KeyType, DataType, order> *nodeData,
-                                                  Page<KeyType, DataType, order> *cur,
-                                                  ReturnAction *returnAction);
+                                                  Page<KeyType, DataType, order> *cur, ReturnAction *returnAction);
    Page<KeyType, DataType, order> *InsertBranchDown(const KeyType key, const DataType &data,
-                                                    Page<KeyType, DataType, order> *cur,
-                                                    ReturnAction *returnAction, bool *success);
+                                                    Page<KeyType, DataType, order> *cur, ReturnAction *returnAction,
+                                                    bool *success);
    Page<KeyType, DataType, order> *GetLeafFromKey(const KeyType key) const;
    bool FindDeleteRebalance(const KeyType key, Page<KeyType, DataType, order> *cur, bool *underflow,
                             KeyType rightRootKey, ReturnAction *returnAction, DataType &out);
@@ -159,8 +156,7 @@ bool BPlusTree<KeyType, DataType, order>::Get(const KeyType key, DataType &out) 
    return false;
 }
 template <class KeyType, class DataType, int order>
-void BPlusTree<KeyType, DataType, order>::DeleteFromPageAtIndex(
-    const int index, Page<KeyType, DataType, order> *cur) {
+void BPlusTree<KeyType, DataType, order>::DeleteFromPageAtIndex(const int index, Page<KeyType, DataType, order> *cur) {
    int i;
    for (i = index; i < cur->size - 1; i++) cur->keys[i] = cur->keys[i + 1];
    if (cur->isLeaf) {
@@ -193,8 +189,7 @@ bool BPlusTree<KeyType, DataType, order>::Delete(const KeyType key, DataType &ou
          leftmostLeaf = 0;
       }
       return true;
-   } else if (FindDeleteRebalance(key, root, &underflow, root->keys[0], &returnAction, out) ==
-              false)
+   } else if (FindDeleteRebalance(key, root, &underflow, root->keys[0], &returnAction, out) == false)
       return false;
 
    //		RakAssert(returnAction.action==ReturnAction::NO_ACTION);
@@ -210,11 +205,9 @@ bool BPlusTree<KeyType, DataType, order>::Delete(const KeyType key, DataType &ou
    return true;
 }
 template <class KeyType, class DataType, int order>
-bool BPlusTree<KeyType, DataType, order>::FindDeleteRebalance(const KeyType key,
-                                                              Page<KeyType, DataType, order> *cur,
+bool BPlusTree<KeyType, DataType, order>::FindDeleteRebalance(const KeyType key, Page<KeyType, DataType, order> *cur,
                                                               bool *underflow, KeyType rightRootKey,
-                                                              ReturnAction *returnAction,
-                                                              DataType &out) {
+                                                              ReturnAction *returnAction, DataType &out) {
    // Get index of child to follow.
    int branchIndex, childIndex;
    if (GetIndexOf(key, cur, &childIndex))
@@ -229,8 +222,7 @@ bool BPlusTree<KeyType, DataType, order>::FindDeleteRebalance(const KeyType key,
       else
          rightRootKey = cur->keys[branchIndex - 1];  // Shift center to left
 
-      if (FindDeleteRebalance(key, cur->children[branchIndex], underflow, rightRootKey,
-                              returnAction, out) == false)
+      if (FindDeleteRebalance(key, cur->children[branchIndex], underflow, rightRootKey, returnAction, out) == false)
          return false;
 
       // Call again in case the root key changed
@@ -280,10 +272,8 @@ bool BPlusTree<KeyType, DataType, order>::FindDeleteRebalance(const KeyType key,
    return true;
 }
 template <class KeyType, class DataType, int order>
-bool BPlusTree<KeyType, DataType, order>::FixUnderflow(int branchIndex,
-                                                       Page<KeyType, DataType, order> *cur,
-                                                       KeyType rightRootKey,
-                                                       ReturnAction *returnAction) {
+bool BPlusTree<KeyType, DataType, order>::FixUnderflow(int branchIndex, Page<KeyType, DataType, order> *cur,
+                                                       KeyType rightRootKey, ReturnAction *returnAction) {
    // Borrow from a neighbor that has excess.
    Page<KeyType, DataType, order> *source;
    Page<KeyType, DataType, order> *dest;
@@ -456,17 +446,15 @@ void BPlusTree<KeyType, DataType, order>::ShiftNodeLeft(Page<KeyType, DataType, 
 }
 template <class KeyType, class DataType, int order>
 Page<KeyType, DataType, order> *BPlusTree<KeyType, DataType, order>::InsertIntoNode(
-    const KeyType key, const DataType &leafData, int insertionIndex,
-    Page<KeyType, DataType, order> *nodeData, Page<KeyType, DataType, order> *cur,
-    ReturnAction *returnAction) {
+    const KeyType key, const DataType &leafData, int insertionIndex, Page<KeyType, DataType, order> *nodeData,
+    Page<KeyType, DataType, order> *cur, ReturnAction *returnAction) {
    int i;
    if (cur->size < order) {
       for (i = cur->size; i > insertionIndex; i--) cur->keys[i] = cur->keys[i - 1];
       if (cur->isLeaf) {
          for (i = cur->size; i > insertionIndex; i--) cur->data[i] = cur->data[i - 1];
       } else {
-         for (i = cur->size + 1; i > insertionIndex + 1; i--)
-            cur->children[i] = cur->children[i - 1];
+         for (i = cur->size + 1; i > insertionIndex + 1; i--) cur->children[i] = cur->children[i - 1];
       }
       cur->keys[insertionIndex] = key;
       if (cur->isLeaf)
@@ -530,13 +518,11 @@ Page<KeyType, DataType, order> *BPlusTree<KeyType, DataType, order>::InsertIntoN
       } else {
          destIndex = 0;
          sourceIndex = (order + 1) / 2 - 1;
-         for (; sourceIndex < order; sourceIndex++, destIndex++)
-            newPage->keys[destIndex] = cur->keys[sourceIndex];
+         for (; sourceIndex < order; sourceIndex++, destIndex++) newPage->keys[destIndex] = cur->keys[sourceIndex];
          destIndex = 0;
          if (cur->isLeaf) {
             sourceIndex = (order + 1) / 2 - 1;
-            for (; sourceIndex < order; sourceIndex++, destIndex++)
-               newPage->data[destIndex] = cur->data[sourceIndex];
+            for (; sourceIndex < order; sourceIndex++, destIndex++) newPage->data[destIndex] = cur->data[sourceIndex];
          } else {
             sourceIndex = (order + 1) / 2;
             for (; sourceIndex < order + 1; sourceIndex++, destIndex++)
@@ -566,14 +552,13 @@ Page<KeyType, DataType, order> *BPlusTree<KeyType, DataType, order>::InsertIntoN
 }
 
 template <class KeyType, class DataType, int order>
-bool BPlusTree<KeyType, DataType, order>::CanRotateLeft(Page<KeyType, DataType, order> *cur,
-                                                        int childIndex) {
+bool BPlusTree<KeyType, DataType, order>::CanRotateLeft(Page<KeyType, DataType, order> *cur, int childIndex) {
    return childIndex > 0 && cur->children[childIndex - 1]->size < order;
 }
 
 template <class KeyType, class DataType, int order>
-void BPlusTree<KeyType, DataType, order>::RotateLeft(Page<KeyType, DataType, order> *cur,
-                                                     int childIndex, ReturnAction *returnAction) {
+void BPlusTree<KeyType, DataType, order>::RotateLeft(Page<KeyType, DataType, order> *cur, int childIndex,
+                                                     ReturnAction *returnAction) {
    Page<KeyType, DataType, order> *dest = cur->children[childIndex - 1];
    Page<KeyType, DataType, order> *source = cur->children[childIndex];
    returnAction->key1 = source->keys[0];
@@ -590,14 +575,13 @@ void BPlusTree<KeyType, DataType, order>::RotateLeft(Page<KeyType, DataType, ord
 }
 
 template <class KeyType, class DataType, int order>
-bool BPlusTree<KeyType, DataType, order>::CanRotateRight(Page<KeyType, DataType, order> *cur,
-                                                         int childIndex) {
+bool BPlusTree<KeyType, DataType, order>::CanRotateRight(Page<KeyType, DataType, order> *cur, int childIndex) {
    return childIndex < cur->size && cur->children[childIndex + 1]->size < order;
 }
 
 template <class KeyType, class DataType, int order>
-void BPlusTree<KeyType, DataType, order>::RotateRight(Page<KeyType, DataType, order> *cur,
-                                                      int childIndex, ReturnAction *returnAction) {
+void BPlusTree<KeyType, DataType, order>::RotateRight(Page<KeyType, DataType, order> *cur, int childIndex,
+                                                      ReturnAction *returnAction) {
    Page<KeyType, DataType, order> *dest = cur->children[childIndex + 1];
    Page<KeyType, DataType, order> *source = cur->children[childIndex];
    returnAction->key1 = dest->keys[0];
@@ -614,8 +598,7 @@ void BPlusTree<KeyType, DataType, order>::RotateRight(Page<KeyType, DataType, or
    returnAction->key2 = dest->keys[0];
 }
 template <class KeyType, class DataType, int order>
-Page<KeyType, DataType, order> *BPlusTree<KeyType, DataType, order>::GetLeafFromKey(
-    const KeyType key) const {
+Page<KeyType, DataType, order> *BPlusTree<KeyType, DataType, order>::GetLeafFromKey(const KeyType key) const {
    Page<KeyType, DataType, order> *cur = root;
    int childIndex;
    while (cur->isLeaf == false) {
@@ -628,8 +611,8 @@ Page<KeyType, DataType, order> *BPlusTree<KeyType, DataType, order>::GetLeafFrom
 
 template <class KeyType, class DataType, int order>
 Page<KeyType, DataType, order> *BPlusTree<KeyType, DataType, order>::InsertBranchDown(
-    const KeyType key, const DataType &data, Page<KeyType, DataType, order> *cur,
-    ReturnAction *returnAction, bool *success) {
+    const KeyType key, const DataType &data, Page<KeyType, DataType, order> *cur, ReturnAction *returnAction,
+    bool *success) {
    int childIndex;
    int branchIndex;
    if (GetIndexOf(key, cur, &childIndex))
@@ -697,8 +680,7 @@ Page<KeyType, DataType, order> *BPlusTree<KeyType, DataType, order>::InsertBranc
          if (newPage->isLeaf == false) {
             RakAssert(returnAction->action == ReturnAction::PUSH_KEY_TO_PARENT);
             newPage->size--;
-            return InsertIntoNode(returnAction->key1, data, branchIndex, newPage, cur,
-                                  returnAction);
+            return InsertIntoNode(returnAction->key1, data, branchIndex, newPage, cur, returnAction);
          } else {
             return InsertIntoNode(newPage->keys[0], data, branchIndex, newPage, cur, returnAction);
          }
@@ -730,8 +712,7 @@ bool BPlusTree<KeyType, DataType, order>::Insert(const KeyType key, const DataTy
       bool success = true;
       ReturnAction returnAction;
       returnAction.action = ReturnAction::NO_ACTION;
-      Page<KeyType, DataType, order> *newPage =
-          InsertBranchDown(key, data, root, &returnAction, &success);
+      Page<KeyType, DataType, order> *newPage = InsertBranchDown(key, data, root, &returnAction, &success);
       if (success == false) return false;
       if (newPage) {
          KeyType newKey;
@@ -785,8 +766,7 @@ bool BPlusTree<KeyType, DataType, order>::IsEmpty(void) const {
    return root == 0;
 }
 template <class KeyType, class DataType, int order>
-bool BPlusTree<KeyType, DataType, order>::GetIndexOf(const KeyType key,
-                                                     Page<KeyType, DataType, order> *page,
+bool BPlusTree<KeyType, DataType, order>::GetIndexOf(const KeyType key, Page<KeyType, DataType, order> *page,
                                                      int *out) const {
    RakAssert(page->size > 0);
    int index, upperBound, lowerBound;
@@ -838,8 +818,7 @@ DataType BPlusTree<KeyType, DataType, order>::GetDataHead(void) const {
    return leftmostLeaf->data[0];
 }
 template <class KeyType, class DataType, int order>
-void BPlusTree<KeyType, DataType, order>::ForEachLeaf(
-    void (*func)(Page<KeyType, DataType, order> *leaf, int index)) {
+void BPlusTree<KeyType, DataType, order>::ForEachLeaf(void (*func)(Page<KeyType, DataType, order> *leaf, int index)) {
    int count = 0;
    DataStructures::Page<KeyType, DataType, order> *cur = GetListHead();
    while (cur) {
@@ -857,8 +836,7 @@ void BPlusTree<KeyType, DataType, order>::ForEachData(void (*func)(DataType inpu
    }
 }
 template <class KeyType, class DataType, int order>
-void BPlusTree<KeyType, DataType, order>::PrintLeaf(Page<KeyType, DataType, order> *leaf,
-                                                    int index) {
+void BPlusTree<KeyType, DataType, order>::PrintLeaf(Page<KeyType, DataType, order> *leaf, int index) {
    int i;
    RAKNET_DEBUG_PRINTF("%i] SELF=%p\n", index + 1, leaf);
    for (i = 0; i < leaf->size; i++) RAKNET_DEBUG_PRINTF(" %i. %i\n", i + 1, leaf->data[i]);
@@ -869,8 +847,7 @@ void BPlusTree<KeyType, DataType, order>::PrintLeaves(void) {
 }
 
 template <class KeyType, class DataType, int order>
-void BPlusTree<KeyType, DataType, order>::ValidateTreeRecursive(
-    Page<KeyType, DataType, order> *cur) {
+void BPlusTree<KeyType, DataType, order>::ValidateTreeRecursive(Page<KeyType, DataType, order> *cur) {
    RakAssert(cur == root || cur->size >= order / 2);
 
    if (cur->children[0]->isLeaf) {
@@ -906,8 +883,7 @@ void BPlusTree<KeyType, DataType, order>::PrintGraph(void) {
          for (i = 0; i < ptr->size + 1; i++) {
             RAKNET_DEBUG_PRINTF("%p(", ptr->children[i]);
             // RAKNET_DEBUG_PRINTF("(", ptr->children[i]);
-            for (j = 0; j < ptr->children[i]->size; j++)
-               RAKNET_DEBUG_PRINTF("%i ", ptr->children[i]->keys[j]);
+            for (j = 0; j < ptr->children[i]->size; j++) RAKNET_DEBUG_PRINTF("%i ", ptr->children[i]->keys[j]);
             RAKNET_DEBUG_PRINTF(") ");
             queue.Push(ptr->children[i], _FILE_AND_LINE_);
          }

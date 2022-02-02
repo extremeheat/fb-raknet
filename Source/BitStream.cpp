@@ -202,9 +202,7 @@ void BitStream::Write(BitStream *bitStream, BitSize_t numberOfBits) {
    }
 }
 
-void BitStream::Write(BitStream &bitStream, BitSize_t numberOfBits) {
-   Write(&bitStream, numberOfBits);
-}
+void BitStream::Write(BitStream &bitStream, BitSize_t numberOfBits) { Write(&bitStream, numberOfBits); }
 
 void BitStream::Write(BitStream &bitStream) { Write(&bitStream); }
 
@@ -286,8 +284,7 @@ bool BitStream::ReadBit(void) {
 // Align the bitstream to the byte boundary and then write the specified number of bits.
 // This is faster than WriteBits but wastes the bits to do the alignment and requires you to call
 // SetReadToByteAlignment at the corresponding read position
-void BitStream::WriteAlignedBytes(const unsigned char *inByteArray,
-                                  const unsigned int numberOfBytesToWrite) {
+void BitStream::WriteAlignedBytes(const unsigned char *inByteArray, const unsigned int numberOfBytesToWrite) {
    AlignWriteToByteBoundary();
    Write((const char *)inByteArray, numberOfBytesToWrite);
 }
@@ -305,15 +302,13 @@ void BitStream::WriteAlignedBytesSafe(const char *inByteArray, const unsigned in
       return;
    }
    WriteCompressed(inputLength);
-   WriteAlignedBytes((const unsigned char *)inByteArray,
-                     inputLength < maxBytesToWrite ? inputLength : maxBytesToWrite);
+   WriteAlignedBytes((const unsigned char *)inByteArray, inputLength < maxBytesToWrite ? inputLength : maxBytesToWrite);
 }
 
 // Read bits, starting at the next aligned bits. Note that the modulus 8 starting offset of the
 // sequence must be the same as was used with WriteBits. This will be a problem with packet
 // coalescence unless you byte align the coalesced packets.
-bool BitStream::ReadAlignedBytes(unsigned char *inOutByteArray,
-                                 const unsigned int numberOfBytesToRead) {
+bool BitStream::ReadAlignedBytes(unsigned char *inOutByteArray, const unsigned int numberOfBytesToRead) {
 #ifdef _DEBUG
    RakAssert(numberOfBytesToRead > 0);
 #endif
@@ -333,10 +328,8 @@ bool BitStream::ReadAlignedBytes(unsigned char *inOutByteArray,
    return true;
 }
 
-bool BitStream::ReadAlignedBytesSafe(char *inOutByteArray, int &inputLength,
-                                     const int maxBytesToRead) {
-   return ReadAlignedBytesSafe(inOutByteArray, (unsigned int &)inputLength,
-                               (unsigned int)maxBytesToRead);
+bool BitStream::ReadAlignedBytesSafe(char *inOutByteArray, int &inputLength, const int maxBytesToRead) {
+   return ReadAlignedBytesSafe(inOutByteArray, (unsigned int &)inputLength, (unsigned int)maxBytesToRead);
 }
 
 bool BitStream::ReadAlignedBytesSafe(char *inOutByteArray, unsigned int &inputLength,
@@ -347,8 +340,7 @@ bool BitStream::ReadAlignedBytesSafe(char *inOutByteArray, unsigned int &inputLe
    return ReadAlignedBytes((unsigned char *)inOutByteArray, inputLength);
 }
 
-bool BitStream::ReadAlignedBytesSafeAlloc(char **outByteArray, int &inputLength,
-                                          const unsigned int maxBytesToRead) {
+bool BitStream::ReadAlignedBytesSafeAlloc(char **outByteArray, int &inputLength, const unsigned int maxBytesToRead) {
    return ReadAlignedBytesSafeAlloc(outByteArray, (unsigned int &)inputLength, maxBytesToRead);
 }
 
@@ -389,10 +381,9 @@ void BitStream::WriteBits(const unsigned char *inByteArray, BitSize_t numberOfBi
    {
       dataByte = *(inputPtr++);
 
-      if (numberOfBitsToWrite < 8 &&
-          rightAlignedBits)  // rightAlignedBits means in the case of a partial byte, the bits are
-                             // aligned from the right (bit 0) rather than the left (as in the
-                             // normal internal representation)
+      if (numberOfBitsToWrite < 8 && rightAlignedBits)  // rightAlignedBits means in the case of a partial byte, the
+                                                        // bits are aligned from the right (bit 0) rather than the left
+                                                        // (as in the normal internal representation)
          dataByte <<= 8 - numberOfBitsToWrite;  // shift left to get the bits on the left, as in our
                                                 // internal representation
 
@@ -404,10 +395,9 @@ void BitStream::WriteBits(const unsigned char *inByteArray, BitSize_t numberOfBi
          *(data + (numberOfBitsUsed >> 3)) |= dataByte >> (numberOfBitsUsedMod8);  // First half
 
          if (8 - (numberOfBitsUsedMod8) < 8 &&
-             8 - (numberOfBitsUsedMod8) <
-                 numberOfBitsToWrite)  // If we didn't write it all out in the first half (8 -
-                                       // (numberOfBitsUsed%8) is the number we wrote in the first
-                                       // half)
+             8 - (numberOfBitsUsedMod8) < numberOfBitsToWrite)  // If we didn't write it all out in the first half (8 -
+                                                                // (numberOfBitsUsed%8) is the number we wrote in the
+                                                                // first half)
          {
             *(data + (numberOfBitsUsed >> 3) + 1) =
                 (unsigned char)(dataByte << (8 - (numberOfBitsUsedMod8)));  // Second half (overlaps
@@ -433,8 +423,7 @@ void BitStream::SetData(unsigned char *inByteArray) {
 }
 
 // Assume the input source points to a native type, compress and write it
-void BitStream::WriteCompressed(const unsigned char *inByteArray, const unsigned int size,
-                                const bool unsignedData) {
+void BitStream::WriteCompressed(const unsigned char *inByteArray, const unsigned int size, const bool unsignedData) {
    BitSize_t currentByte = (size >> 3) - 1;  // PCs
 
    unsigned char byteMatch;
@@ -489,8 +478,7 @@ void BitStream::WriteCompressed(const unsigned char *inByteArray, const unsigned
 // Read numberOfBitsToRead bits to the output source
 // alignBitsToRight should be set to true to convert internal bitstream data to userdata
 // It should be false if you used WriteBits with rightAlignedBits false
-bool BitStream::ReadBits(unsigned char *inOutByteArray, BitSize_t numberOfBitsToRead,
-                         const bool alignBitsToRight) {
+bool BitStream::ReadBits(unsigned char *inOutByteArray, BitSize_t numberOfBitsToRead, const bool alignBitsToRight) {
 #ifdef _DEBUG
    //	RakAssert( numberOfBitsToRead > 0 );
 #endif
@@ -514,12 +502,10 @@ bool BitStream::ReadBits(unsigned char *inOutByteArray, BitSize_t numberOfBitsTo
    while (numberOfBitsToRead > 0) {
       *(inOutByteArray + offset) |= *(data + (readOffset >> 3)) << (readOffsetMod8);  // First half
 
-      if (readOffsetMod8 > 0 &&
-          numberOfBitsToRead > 8 - (readOffsetMod8))  // If we have a second half, we didn't read
-                                                      // enough bytes in the first half
+      if (readOffsetMod8 > 0 && numberOfBitsToRead > 8 - (readOffsetMod8))  // If we have a second half, we didn't read
+                                                                            // enough bytes in the first half
          *(inOutByteArray + offset) |=
-             *(data + (readOffset >> 3) + 1) >>
-             (8 - (readOffsetMod8));  // Second half (overlaps byte boundary)
+             *(data + (readOffset >> 3) + 1) >> (8 - (readOffsetMod8));  // Second half (overlaps byte boundary)
 
       if (numberOfBitsToRead >= 8) {
          numberOfBitsToRead -= 8;
@@ -547,8 +533,7 @@ bool BitStream::ReadBits(unsigned char *inOutByteArray, BitSize_t numberOfBitsTo
 }
 
 // Assume the input source points to a compressed native type. Decompress and read it
-bool BitStream::ReadCompressed(unsigned char *inOutByteArray, const unsigned int size,
-                               const bool unsignedData) {
+bool BitStream::ReadCompressed(unsigned char *inOutByteArray, const unsigned int size, const bool unsignedData) {
    unsigned int currentByte = (size >> 3) - 1;
 
    unsigned char byteMatch, halfByteMatch;
@@ -652,8 +637,7 @@ void BitStream::AddBitsAndReallocate(const BitSize_t numberOfBitsToWrite) {
                         //  ((numberOfBitsAllocated-1)>>3)); // Set the new data block to 0
    }
 
-   if (newNumberOfBitsAllocated > numberOfBitsAllocated)
-      numberOfBitsAllocated = newNumberOfBitsAllocated;
+   if (newNumberOfBitsAllocated > numberOfBitsAllocated) numberOfBitsAllocated = newNumberOfBitsAllocated;
 }
 
 BitSize_t BitStream::GetNumberOfBitsAllocated(void) const { return numberOfBitsAllocated; }
@@ -821,8 +805,7 @@ void BitStream::PrintBits(char *out) const {
    }
 
    unsigned int strIndex = 0;
-   for (BitSize_t counter = 0; counter < BITS_TO_BYTES(numberOfBitsUsed) && strIndex < 2000;
-        counter++) {
+   for (BitSize_t counter = 0; counter < BITS_TO_BYTES(numberOfBitsUsed) && strIndex < 2000; counter++) {
       BitSize_t stop;
 
       if (counter == (numberOfBitsUsed - 1) >> 3)
@@ -881,9 +864,7 @@ BitSize_t BitStream::CopyData(unsigned char **_data) const {
 // Ignore data we don't intend to read
 void BitStream::IgnoreBits(const BitSize_t numberOfBits) { readOffset += numberOfBits; }
 
-void BitStream::IgnoreBytes(const unsigned int numberOfBytes) {
-   IgnoreBits(BYTES_TO_BITS(numberOfBytes));
-}
+void BitStream::IgnoreBytes(const unsigned int numberOfBytes) { IgnoreBits(BYTES_TO_BITS(numberOfBytes)); }
 
 // Move the write pointer to a position on the array.  Dangerous if you don't know what you are
 // doing! Doesn't work with non-aligned data!
@@ -939,8 +920,8 @@ void BitStream::AssertCopyData(void) {
       copyData = true;
 
       if (numberOfBitsAllocated > 0) {
-         unsigned char *newdata = (unsigned char *)rakMalloc_Ex(
-             (size_t)BITS_TO_BYTES(numberOfBitsAllocated), _FILE_AND_LINE_);
+         unsigned char *newdata =
+             (unsigned char *)rakMalloc_Ex((size_t)BITS_TO_BYTES(numberOfBitsAllocated), _FILE_AND_LINE_);
 #ifdef _DEBUG
 
          RakAssert(data);
@@ -960,8 +941,7 @@ bool BitStream::IsNetworkOrderInternal(void) {
    return htonlValue == 12345;
 }
 
-void BitStream::ReverseBytes(unsigned char *inByteArray, unsigned char *inOutByteArray,
-                             const unsigned int length) {
+void BitStream::ReverseBytes(unsigned char *inByteArray, unsigned char *inOutByteArray, const unsigned int length) {
    for (BitSize_t i = 0; i < length; i++) inOutByteArray[i] = inByteArray[length - i - 1];
 }
 
@@ -977,9 +957,7 @@ void BitStream::ReverseBytesInPlace(unsigned char *inOutData, const unsigned int
 
 bool BitStream::Read(char *varString) { return RakString::Deserialize(varString, this); }
 
-bool BitStream::Read(unsigned char *varString) {
-   return RakString::Deserialize((char *)varString, this);
-}
+bool BitStream::Read(unsigned char *varString) { return RakString::Deserialize((char *)varString, this); }
 
 void BitStream::WriteAlignedVar8(const char *inByteArray) {
    RakAssert((numberOfBitsUsed & 7) == 0);
@@ -1089,8 +1067,7 @@ bool BitStream::ReadFloat16(float &outFloat, float floatMin, float floatMax) {
    return false;
 }
 
-bool BitStream::SerializeFloat16(bool writeToBitstream, float &inOutFloat, float floatMin,
-                                 float floatMax) {
+bool BitStream::SerializeFloat16(bool writeToBitstream, float &inOutFloat, float floatMin, float floatMax) {
    if (writeToBitstream)
       WriteFloat16(inOutFloat, floatMin, floatMax);
    else

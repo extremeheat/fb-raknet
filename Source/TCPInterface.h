@@ -64,9 +64,8 @@ class RAK_DLL_EXPORT TCPInterface {
    /// for Windows. For Linux based systems, you MUST pass something reasonable based on the thread
    /// priorities for your application. \param[in] socketFamily IP version: For IPV4, use AF_INET
    /// (default). For IPV6, use AF_INET6. To autoselect, use AF_UNSPEC.
-   bool Start(unsigned short port, unsigned short maxIncomingConnections,
-              unsigned short maxConnections = 0, int _threadPriority = -99999,
-              unsigned short socketFamily = AF_INET, const char *bindAddress = 0);
+   bool Start(unsigned short port, unsigned short maxIncomingConnections, unsigned short maxConnections = 0,
+              int _threadPriority = -99999, unsigned short socketFamily = AF_INET, const char *bindAddress = 0);
 
    /// Stops the TCP server
    void Stop(void);
@@ -84,8 +83,7 @@ class RAK_DLL_EXPORT TCPInterface {
 #endif
 
    /// Sends a byte stream
-   virtual void Send(const char *data, unsigned int length, const SystemAddress &systemAddress,
-                     bool broadcast);
+   virtual void Send(const char *data, unsigned int length, const SystemAddress &systemAddress, bool broadcast);
 
    // Sends a concatenated list of byte streams
    virtual bool SendList(const char **data, const unsigned int *lengths, const int numParameters,
@@ -150,8 +148,8 @@ class RAK_DLL_EXPORT TCPInterface {
    bool CreateListenSocket_WinStore8(unsigned short port, unsigned short maxIncomingConnections,
                                      unsigned short socketFamily, const char *hostAddress);
 #else
-   bool CreateListenSocket(unsigned short port, unsigned short maxIncomingConnections,
-                           unsigned short socketFamily, const char *hostAddress);
+   bool CreateListenSocket(unsigned short port, unsigned short maxIncomingConnections, unsigned short socketFamily,
+                           const char *hostAddress);
 #endif
 
    // Plugins
@@ -202,8 +200,8 @@ class RAK_DLL_EXPORT TCPInterface {
 
    //	void DeleteRemoteClient(RemoteClient *remoteClient, fd_set *exceptionFD);
    //	void InsertRemoteClient(RemoteClient* remoteClient);
-   __TCPSOCKET__ SocketConnect(const char *host, unsigned short remotePort,
-                               unsigned short socketFamily, const char *bindAddress);
+   __TCPSOCKET__ SocketConnect(const char *host, unsigned short remotePort, unsigned short socketFamily,
+                               const char *bindAddress);
 
    struct ThisPtrPlusSysAddr {
       TCPInterface *tcpInterface;

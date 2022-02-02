@@ -190,8 +190,7 @@ class RAK_DLL_EXPORT FullyConnectedMesh2 : public PluginInterface2 {
    /// target \param[in] additionalData Any additional data you want to add to the
    /// ID_FCM2_VERIFIED_JOIN_ACCEPTED or ID_FCM2_VERIFIED_JOIN_REJECTED messages \sa
    /// WriteVJCUserData()
-   virtual void RespondOnVerifiedJoinCapable(Packet *packet, bool accept,
-                                             BitStream *additionalData);
+   virtual void RespondOnVerifiedJoinCapable(Packet *packet, bool accept, BitStream *additionalData);
 
    /// \brief On ID_FCM2_VERIFIED_JOIN_START, read the SystemAddress and RakNetGUID values of each
    /// system to connect to \code DataStructures::List<SystemAddress> addresses;
@@ -205,9 +204,9 @@ class RAK_DLL_EXPORT FullyConnectedMesh2 : public PluginInterface2 {
    /// and order as \a guids \param[out] guids RakNetGUID values of systems to connect to. List has
    /// the same number and order as \a guids \param[out] userData What was written with
    /// WriteVJSUserData
-   virtual void GetVerifiedJoinRequiredProcessingList(
-       RakNetGUID host, DataStructures::List<SystemAddress> &addresses,
-       DataStructures::List<RakNetGUID> &guids, DataStructures::List<BitStream *> &userData);
+   virtual void GetVerifiedJoinRequiredProcessingList(RakNetGUID host, DataStructures::List<SystemAddress> &addresses,
+                                                      DataStructures::List<RakNetGUID> &guids,
+                                                      DataStructures::List<BitStream *> &userData);
 
    /// \brief On ID_FCM2_VERIFIED_JOIN_ACCEPTED, read additional data passed to
    /// RespondOnVerifiedJoinCapable() \code bool thisSystemAccepted;
@@ -219,9 +218,9 @@ class RAK_DLL_EXPORT FullyConnectedMesh2 : public PluginInterface2 {
    /// system \param[out] systemsAccepted Which system(s) were added with AddParticipant(). If \a
    /// thisSystemAccepted is false, this list will only have length 1 \param[out] additionalData \a
    /// additionalData parameter passed to RespondOnVerifiedJoinCapable()
-   virtual void GetVerifiedJoinAcceptedAdditionalData(
-       Packet *packet, bool *thisSystemAccepted, DataStructures::List<RakNetGUID> &systemsAccepted,
-       BitStream *additionalData);
+   virtual void GetVerifiedJoinAcceptedAdditionalData(Packet *packet, bool *thisSystemAccepted,
+                                                      DataStructures::List<RakNetGUID> &systemsAccepted,
+                                                      BitStream *additionalData);
 
    /// \brief On ID_FCM2_VERIFIED_JOIN_REJECTED, read additional data passed to
    /// RespondOnVerifiedJoinCapable() \details This does not automatically close the connection. The
@@ -269,11 +268,10 @@ class RAK_DLL_EXPORT FullyConnectedMesh2 : public PluginInterface2 {
    virtual void OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                    PI2_LostConnectionReason lostConnectionReason);
    /// \internal
-   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
-                                bool isIncoming);
+   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID, bool isIncoming);
    /// \internal
-   virtual void OnFailedConnectionAttempt(
-       Packet *packet, PI2_FailedConnectionAttemptReason failedConnectionAttemptReason);
+   virtual void OnFailedConnectionAttempt(Packet *packet,
+                                          PI2_FailedConnectionAttemptReason failedConnectionAttemptReason);
 
    /// \internal
    struct FCM2Participant {
@@ -338,11 +336,10 @@ class RAK_DLL_EXPORT FullyConnectedMesh2 : public PluginInterface2 {
    virtual void OnVerifiedJoinAccepted(Packet *packet);
    virtual void OnVerifiedJoinRejected(Packet *packet);
    unsigned int GetJoinsInProgressIndex(RakNetGUID requester) const;
-   void UpdateVerifiedJoinInProgressMember(const AddressOrGUID systemIdentifier,
-                                           RakNetGUID guidToAssign, JoinInProgressState newState);
+   void UpdateVerifiedJoinInProgressMember(const AddressOrGUID systemIdentifier, RakNetGUID guidToAssign,
+                                           JoinInProgressState newState);
    bool ProcessVerifiedJoinInProgressIfCompleted(VerifiedJoinInProgress *vjip);
-   void ReadVerifiedJoinInProgressMember(RakNet::BitStream *bsIn,
-                                         VerifiedJoinInProgressMember *vjipm);
+   void ReadVerifiedJoinInProgressMember(RakNet::BitStream *bsIn, VerifiedJoinInProgressMember *vjipm);
    unsigned int GetVerifiedJoinInProgressMemberIndex(const AddressOrGUID systemIdentifier,
                                                      VerifiedJoinInProgress *vjip);
    void DecomposeJoinCapable(Packet *packet, VerifiedJoinInProgress *vjip);

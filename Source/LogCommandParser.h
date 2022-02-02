@@ -41,9 +41,8 @@ class RAK_DLL_EXPORT LogCommandParser : public CommandParserInterface {
    /// so on. \param[in] transport The transport interface we can use to write to \param[in]
    /// systemAddress The player that sent this command. \param[in] originalString The string that
    /// was actually sent over the network, in case you want to do your own parsing
-   bool OnCommand(const char *command, unsigned numParameters, char **parameterList,
-                  TransportInterface *transport, const SystemAddress &systemAddress,
-                  const char *originalString);
+   bool OnCommand(const char *command, unsigned numParameters, char **parameterList, TransportInterface *transport,
+                  const SystemAddress &systemAddress, const char *originalString);
 
    /// You are responsible for overriding this function and returning a static string, which will
    /// identifier your parser. This should return a static string \return The name that you return.

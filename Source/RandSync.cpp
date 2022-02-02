@@ -80,9 +80,7 @@ bool RakNetRandomSync::DeserializeConstruction(RakNet::BitStream *constructionBi
    return success;
 }
 
-void RakNetRandomSync::Serialize(RakNet::BitStream *outputBitstream) {
-   outputBitstream->Write(callCount);
-}
+void RakNetRandomSync::Serialize(RakNet::BitStream *outputBitstream) { outputBitstream->Write(callCount); }
 
 void RakNetRandomSync::Deserialize(RakNet::BitStream *outputBitstream) {
    uint32_t _callCount;

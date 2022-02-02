@@ -50,8 +50,7 @@ void *(*rakMalloc)(size_t size) = RakNet::_RakMalloc;
 void *(*rakRealloc)(void *p, size_t size) = RakNet::_RakRealloc;
 void (*rakFree)(void *p) = RakNet::_RakFree;
 void *(*rakMalloc_Ex)(size_t size, const char *file, unsigned int line) = RakNet::_RakMalloc_Ex;
-void *(*rakRealloc_Ex)(void *p, size_t size, const char *file,
-                       unsigned int line) = RakNet::_RakRealloc_Ex;
+void *(*rakRealloc_Ex)(void *p, size_t size, const char *file, unsigned int line) = RakNet::_RakRealloc_Ex;
 void (*rakFree_Ex)(void *p, const char *file, unsigned int line) = RakNet::_RakFree_Ex;
 void (*notifyOutOfMemory)(const char *file, const long line) = DefaultOutOfMemoryHandler;
 void *(*dlMallocMMap)(size_t size) = RakNet::_DLMallocMMap;
@@ -68,28 +67,19 @@ void SetMalloc_Ex(void *(*userFunction)(size_t size, const char *file, unsigned 
    rakMalloc_Ex = userFunction;
 }
 
-void SetRealloc_Ex(void *(*userFunction)(void *p, size_t size, const char *file,
-                                         unsigned int line)) {
+void SetRealloc_Ex(void *(*userFunction)(void *p, size_t size, const char *file, unsigned int line)) {
    rakRealloc_Ex = userFunction;
 }
 
-void SetFree_Ex(void (*userFunction)(void *p, const char *file, unsigned int line)) {
-   rakFree_Ex = userFunction;
-}
+void SetFree_Ex(void (*userFunction)(void *p, const char *file, unsigned int line)) { rakFree_Ex = userFunction; }
 
-void SetNotifyOutOfMemory(void (*userFunction)(const char *file, const long line)) {
-   notifyOutOfMemory = userFunction;
-}
+void SetNotifyOutOfMemory(void (*userFunction)(const char *file, const long line)) { notifyOutOfMemory = userFunction; }
 
 void SetDLMallocMMap(void *(*userFunction)(size_t size)) { dlMallocMMap = userFunction; }
 
-void SetDLMallocDirectMMap(void *(*userFunction)(size_t size)) {
-   dlMallocDirectMMap = userFunction;
-}
+void SetDLMallocDirectMMap(void *(*userFunction)(size_t size)) { dlMallocDirectMMap = userFunction; }
 
-void SetDLMallocMUnmap(int (*userFunction)(void *ptr, size_t size)) {
-   dlMallocMUnmap = userFunction;
-}
+void SetDLMallocMUnmap(int (*userFunction)(void *ptr, size_t size)) { dlMallocMUnmap = userFunction; }
 
 void *(*GetMalloc())(size_t size) { return rakMalloc; }
 
@@ -99,9 +89,7 @@ void (*GetFree())(void *p) { return rakFree; }
 
 void *(*GetMalloc_Ex())(size_t size, const char *file, unsigned int line) { return rakMalloc_Ex; }
 
-void *(*GetRealloc_Ex())(void *p, size_t size, const char *file, unsigned int line) {
-   return rakRealloc_Ex;
-}
+void *(*GetRealloc_Ex())(void *p, size_t size, const char *file, unsigned int line) { return rakRealloc_Ex; }
 
 void (*GetFree_Ex())(void *p, const char *file, unsigned int line) { return rakFree_Ex; }
 
@@ -148,9 +136,7 @@ static mspace rakNetFixedHeapMSpace = 0;
 
 void *_DLMalloc(size_t size) { return rak_mspace_malloc(rakNetFixedHeapMSpace, size); }
 
-void *_DLRealloc(void *p, size_t size) {
-   return rak_mspace_realloc(rakNetFixedHeapMSpace, p, size);
-}
+void *_DLRealloc(void *p, size_t size) { return rak_mspace_realloc(rakNetFixedHeapMSpace, p, size); }
 
 void _DLFree(void *p) {
    if (p) rak_mspace_free(rakNetFixedHeapMSpace, p);
@@ -178,8 +164,7 @@ void _DLFree_Ex(void *p, const char *file, unsigned int line) {
 }
 
 void UseRaknetFixedHeap(size_t initialCapacity, void *(*yourMMapFunction)(size_t size),
-                        void *(*yourDirectMMapFunction)(size_t size),
-                        int (*yourMUnmapFunction)(void *p, size_t size)) {
+                        void *(*yourDirectMMapFunction)(size_t size), int (*yourMUnmapFunction)(void *p, size_t size)) {
    SetDLMallocMMap(yourMMapFunction);
    SetDLMallocDirectMMap(yourDirectMMapFunction);
    SetDLMallocMUnmap(yourMUnmapFunction);
@@ -258,8 +243,7 @@ void _DLFree_Ex(void *p, const char *file, unsigned int line) {
 }
 
 void UseRaknetFixedHeap(size_t initialCapacity, void *(*yourMMapFunction)(size_t size),
-                        void *(*yourDirectMMapFunction)(size_t size),
-                        int (*yourMUnmapFunction)(void *p, size_t size)) {
+                        void *(*yourDirectMMapFunction)(size_t size), int (*yourMUnmapFunction)(void *p, size_t size)) {
    (void)initialCapacity;
    (void)yourMMapFunction;
    (void)yourDirectMMapFunction;

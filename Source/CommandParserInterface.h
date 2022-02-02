@@ -53,8 +53,7 @@ class RAK_DLL_EXPORT CommandParserInterface {
    /// \param[in] systemAddress The player that has connected.
    /// \param[in] transport The transport interface that sent us this information.  Can be used to
    /// send messages to this or other players.
-   virtual void OnNewIncomingConnection(const SystemAddress &systemAddress,
-                                        TransportInterface *transport);
+   virtual void OnNewIncomingConnection(const SystemAddress &systemAddress, TransportInterface *transport);
 
    /// \brief A callback for when \a systemAddress has disconnected, either gracefully or forcefully
    /// \param[in] systemAddress The player that has disconnected.
@@ -99,8 +98,7 @@ class RAK_DLL_EXPORT CommandParserInterface {
    /// \param[out] parameterList An array of pointers to characters.  Will hold pointers to
    /// locations inside \a str \param[in] parameterListLength How big the \a parameterList array is
    static void ParseConsoleString(char *str, const char delineator, unsigned char delineatorToggle,
-                                  unsigned *numParameters, char **parameterList,
-                                  unsigned parameterListLength);
+                                  unsigned *numParameters, char **parameterList, unsigned parameterListLength);
 
    /// \internal
    /// Goes through the variable commandList and sends the command portion of each struct
@@ -121,8 +119,7 @@ class RAK_DLL_EXPORT CommandParserInterface {
    /// pointer here so don't deallocate the string. \param[in] commandHelp A pointer to a STATIC
    /// string that has the help information for your command.  I keep a copy of the pointer here so
    /// don't deallocate the string.
-   virtual void RegisterCommand(unsigned char parameterCount, const char *command,
-                                const char *commandHelp);
+   virtual void RegisterCommand(unsigned char parameterCount, const char *command, const char *commandHelp);
 
    /// \brief Just writes a string to the remote system based on the result ( \a res ) of your
    /// operation \details This is not necessary to call, but makes it easier to return results of
@@ -143,8 +140,7 @@ class RAK_DLL_EXPORT CommandParserInterface {
    /// of function calls. \param[in] res The result to write \param[in] command The command that
    /// this result came from \param[in] transport The transport interface that will be written to
    /// \param[in] systemAddress The player this result will be sent to
-   virtual void ReturnResult(const char *command, TransportInterface *transport,
-                             const SystemAddress &systemAddress);
+   virtual void ReturnResult(const char *command, TransportInterface *transport, const SystemAddress &systemAddress);
 
   protected:
    DataStructures::OrderedList<const char *, RegisteredCommand, RegisteredCommandComp> commandList;

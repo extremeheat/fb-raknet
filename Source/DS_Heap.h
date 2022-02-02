@@ -46,8 +46,7 @@ class RAK_DLL_EXPORT Heap {
    void StartSeries(void) { optimizeNextSeriesPush = false; }
    /// If you are going to push a list of items, where the weights of the items on the list are in
    /// order and follow the heap order, PushSeries is faster than Push()
-   void PushSeries(const weight_type &weight, const data_type &data, const char *file,
-                   unsigned int line);
+   void PushSeries(const weight_type &weight, const data_type &data, const char *file, unsigned int line);
    data_type Pop(const unsigned startingIndex);
    data_type Peek(const unsigned startingIndex = 0) const;
    weight_type PeekWeight(const unsigned startingIndex = 0) const;
@@ -75,9 +74,8 @@ Heap<weight_type, data_type, isMaxHeap>::~Heap() {
 }
 
 template <class weight_type, class data_type, bool isMaxHeap>
-void Heap<weight_type, data_type, isMaxHeap>::PushSeries(const weight_type &weight,
-                                                         const data_type &data, const char *file,
-                                                         unsigned int line) {
+void Heap<weight_type, data_type, isMaxHeap>::PushSeries(const weight_type &weight, const data_type &data,
+                                                         const char *file, unsigned int line) {
    if (optimizeNextSeriesPush == false) {
       // If the weight of what we are inserting is greater than / less than in order of the heap of
       // every sibling and sibling of parent, then can optimize next push
@@ -116,8 +114,8 @@ void Heap<weight_type, data_type, isMaxHeap>::PushSeries(const weight_type &weig
 }
 
 template <class weight_type, class data_type, bool isMaxHeap>
-void Heap<weight_type, data_type, isMaxHeap>::Push(const weight_type &weight, const data_type &data,
-                                                   const char *file, unsigned int line) {
+void Heap<weight_type, data_type, isMaxHeap>::Push(const weight_type &weight, const data_type &data, const char *file,
+                                                   unsigned int line) {
    unsigned currentIndex = heap.Size();
    unsigned parentIndex;
    heap.Insert(HeapNode(weight, data), file, line);
@@ -178,8 +176,7 @@ data_type Heap<weight_type, data_type, isMaxHeap>::Pop(const unsigned startingIn
       } else {
          // Swap with the bigger/smaller of the two children and continue
          if (isMaxHeap) {
-            if (heap[leftChild].weight <= currentWeight && heap[rightChild].weight <= currentWeight)
-               return returnValue;
+            if (heap[leftChild].weight <= currentWeight && heap[rightChild].weight <= currentWeight) return returnValue;
 
             if (heap[leftChild].weight > heap[rightChild].weight) {
                Swap(leftChild, currentIndex);
@@ -189,8 +186,7 @@ data_type Heap<weight_type, data_type, isMaxHeap>::Pop(const unsigned startingIn
                currentIndex = rightChild;
             }
          } else {
-            if (heap[leftChild].weight >= currentWeight && heap[rightChild].weight >= currentWeight)
-               return returnValue;
+            if (heap[leftChild].weight >= currentWeight && heap[rightChild].weight >= currentWeight) return returnValue;
 
             if (heap[leftChild].weight < heap[rightChild].weight) {
                Swap(leftChild, currentIndex);
@@ -210,20 +206,18 @@ inline data_type Heap<weight_type, data_type, isMaxHeap>::Peek(const unsigned st
 }
 
 template <class weight_type, class data_type, bool isMaxHeap>
-inline weight_type Heap<weight_type, data_type, isMaxHeap>::PeekWeight(
-    const unsigned startingIndex) const {
+inline weight_type Heap<weight_type, data_type, isMaxHeap>::PeekWeight(const unsigned startingIndex) const {
    return heap[startingIndex].weight;
 }
 
 template <class weight_type, class data_type, bool isMaxHeap>
-void Heap<weight_type, data_type, isMaxHeap>::Clear(bool doNotDeallocateSmallBlocks,
-                                                    const char *file, unsigned int line) {
+void Heap<weight_type, data_type, isMaxHeap>::Clear(bool doNotDeallocateSmallBlocks, const char *file,
+                                                    unsigned int line) {
    heap.Clear(doNotDeallocateSmallBlocks, file, line);
 }
 
 template <class weight_type, class data_type, bool isMaxHeap>
-inline data_type &Heap<weight_type, data_type, isMaxHeap>::operator[](
-    const unsigned int position) const {
+inline data_type &Heap<weight_type, data_type, isMaxHeap>::operator[](const unsigned int position) const {
    return heap[position].data;
 }
 template <class weight_type, class data_type, bool isMaxHeap>

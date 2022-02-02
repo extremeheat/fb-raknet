@@ -29,8 +29,7 @@ void PluginInterface2::SendUnified(const RakNet::BitStream *bitStream, PacketPri
                                    PacketReliability reliability, char orderingChannel,
                                    const AddressOrGUID systemIdentifier, bool broadcast) {
    if (rakPeerInterface) {
-      rakPeerInterface->Send(bitStream, priority, reliability, orderingChannel, systemIdentifier,
-                             broadcast);
+      rakPeerInterface->Send(bitStream, priority, reliability, orderingChannel, systemIdentifier, broadcast);
       return;
    }
 #if _RAKNET_SUPPORT_PacketizedTCP == 1 && _RAKNET_SUPPORT_TCPInterface == 1
@@ -65,8 +64,7 @@ void PluginInterface2::SendUnified(const char *data, const int length, PacketPri
                                    PacketReliability reliability, char orderingChannel,
                                    const AddressOrGUID systemIdentifier, bool broadcast) {
    if (rakPeerInterface) {
-      rakPeerInterface->Send(data, length, priority, reliability, orderingChannel, systemIdentifier,
-                             broadcast);
+      rakPeerInterface->Send(data, length, priority, reliability, orderingChannel, systemIdentifier, broadcast);
       return;
    }
 #if _RAKNET_SUPPORT_PacketizedTCP == 1 && _RAKNET_SUPPORT_TCPInterface == 1
@@ -148,18 +146,17 @@ void PluginInterface2::DeallocPacketUnified(Packet *packet) {
    RakNet::OP_DELETE(packet, _FILE_AND_LINE_);
 }
 
-bool PluginInterface2::SendListUnified(const char **data, const int *lengths,
-                                       const int numParameters, PacketPriority priority,
-                                       PacketReliability reliability, char orderingChannel,
+bool PluginInterface2::SendListUnified(const char **data, const int *lengths, const int numParameters,
+                                       PacketPriority priority, PacketReliability reliability, char orderingChannel,
                                        const AddressOrGUID systemIdentifier, bool broadcast) {
    if (rakPeerInterface) {
-      return rakPeerInterface->SendList(data, lengths, numParameters, priority, reliability,
-                                        orderingChannel, systemIdentifier, broadcast) != 0;
+      return rakPeerInterface->SendList(data, lengths, numParameters, priority, reliability, orderingChannel,
+                                        systemIdentifier, broadcast) != 0;
    }
 #if _RAKNET_SUPPORT_PacketizedTCP == 1 && _RAKNET_SUPPORT_TCPInterface == 1
    else if (tcpInterface) {
-      return tcpInterface->SendList(data, (const unsigned int *)lengths, numParameters,
-                                    systemIdentifier.systemAddress, broadcast);
+      return tcpInterface->SendList(data, (const unsigned int *)lengths, numParameters, systemIdentifier.systemAddress,
+                                    broadcast);
    }
 #endif
 
@@ -185,8 +182,7 @@ bool PluginInterface2::SendListUnified(const char **data, const int *lengths,
          }
       }
 
-      SendUnified(dataAggregate, totalLength, priority, reliability, orderingChannel,
-                  systemIdentifier, broadcast);
+      SendUnified(dataAggregate, totalLength, priority, reliability, orderingChannel, systemIdentifier, broadcast);
       rakFree_Ex(dataAggregate, _FILE_AND_LINE_);
       return true;
    }

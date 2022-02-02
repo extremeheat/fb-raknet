@@ -41,8 +41,7 @@ int defaultMapKeyComparison(const key_type &a, const key_type &b) {
 /// \note IMPORTANT! If you use defaultMapKeyComparison then call IMPLEMENT_DEFAULT_COMPARISON or
 /// you will get an unresolved external linker error.
 template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &) =
-              defaultMapKeyComparison<key_type>>
+          int (*key_comparison_func)(const key_type &, const key_type &) = defaultMapKeyComparison<key_type>>
 class RAK_DLL_EXPORT Map {
   public:
    static void IMPLEMENT_DEFAULT_COMPARISON(void) {
@@ -107,20 +106,17 @@ class RAK_DLL_EXPORT Map {
    bool lastSearchIndexValid;
 };
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
 Map<key_type, data_type, key_comparison_func>::Map() {
    lastSearchIndexValid = false;
 }
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
 Map<key_type, data_type, key_comparison_func>::~Map() {
    Clear();
 }
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
 Map<key_type, data_type, key_comparison_func>::Map(const Map &original_copy) {
    mapNodeList = original_copy.mapNodeList;
    lastSearchIndex = original_copy.lastSearchIndex;
@@ -128,10 +124,9 @@ Map<key_type, data_type, key_comparison_func>::Map(const Map &original_copy) {
    lastSearchIndexValid = original_copy.lastSearchIndexValid;
 }
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
-Map<key_type, data_type, key_comparison_func>
-    &Map<key_type, data_type, key_comparison_func>::operator=(const Map &original_copy) {
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
+Map<key_type, data_type, key_comparison_func> &Map<key_type, data_type, key_comparison_func>::operator=(
+    const Map &original_copy) {
    mapNodeList = original_copy.mapNodeList;
    lastSearchIndex = original_copy.lastSearchIndex;
    lastSearchKey = original_copy.lastSearchKey;
@@ -139,8 +134,7 @@ Map<key_type, data_type, key_comparison_func>
    return *this;
 }
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
 data_type &Map<key_type, data_type, key_comparison_func>::Get(const key_type &key) const {
    if (HasSavedSearchResult(key)) return mapNodeList[lastSearchIndex].mapNodeData;
 
@@ -152,8 +146,7 @@ data_type &Map<key_type, data_type, key_comparison_func>::Get(const key_type &ke
    return mapNodeList[index].mapNodeData;
 }
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
 unsigned Map<key_type, data_type, key_comparison_func>::GetIndexAtKey(const key_type &key) {
    if (HasSavedSearchResult(key)) return lastSearchIndex;
 
@@ -167,15 +160,13 @@ unsigned Map<key_type, data_type, key_comparison_func>::GetIndexAtKey(const key_
    return index;
 }
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
 void Map<key_type, data_type, key_comparison_func>::RemoveAtIndex(const unsigned index) {
    mapNodeList.RemoveAtIndex(index);
    lastSearchIndexValid = false;
 }
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
 data_type Map<key_type, data_type, key_comparison_func>::Pop(const key_type &key) {
    bool objectExists;
    unsigned index;
@@ -191,10 +182,8 @@ data_type Map<key_type, data_type, key_comparison_func>::Pop(const key_type &key
    return tmp;
 }
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
-void Map<key_type, data_type, key_comparison_func>::Set(const key_type &key,
-                                                        const data_type &data) {
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
+void Map<key_type, data_type, key_comparison_func>::Set(const key_type &key, const data_type &data) {
    bool objectExists;
    unsigned index;
 
@@ -213,10 +202,8 @@ void Map<key_type, data_type, key_comparison_func>::Set(const key_type &key,
    }
 }
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
-void Map<key_type, data_type, key_comparison_func>::SetExisting(const key_type &key,
-                                                                const data_type &data) {
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
+void Map<key_type, data_type, key_comparison_func>::SetExisting(const key_type &key, const data_type &data) {
    bool objectExists;
    unsigned index;
 
@@ -231,10 +218,8 @@ void Map<key_type, data_type, key_comparison_func>::SetExisting(const key_type &
    mapNodeList[index].mapNodeData = data;
 }
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
-void Map<key_type, data_type, key_comparison_func>::SetNew(const key_type &key,
-                                                           const data_type &data) {
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
+void Map<key_type, data_type, key_comparison_func>::SetNew(const key_type &key, const data_type &data) {
 #ifdef _DEBUG
    bool objectExists;
    mapNodeList.GetIndexFromKey(key, &objectExists);
@@ -243,8 +228,7 @@ void Map<key_type, data_type, key_comparison_func>::SetNew(const key_type &key,
    SaveLastSearch(key, mapNodeList.Insert(key, MapNode(key, data), true, _FILE_AND_LINE_));
 }
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
 bool Map<key_type, data_type, key_comparison_func>::Has(const key_type &key) const {
    if (HasSavedSearchResult(key)) return true;
 
@@ -255,8 +239,7 @@ bool Map<key_type, data_type, key_comparison_func>::Has(const key_type &key) con
    return objectExists;
 }
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
 bool Map<key_type, data_type, key_comparison_func>::Delete(const key_type &key) {
    if (HasSavedSearchResult(key)) {
       lastSearchIndexValid = false;
@@ -275,37 +258,29 @@ bool Map<key_type, data_type, key_comparison_func>::Delete(const key_type &key) 
       return false;
 }
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
 void Map<key_type, data_type, key_comparison_func>::Clear(void) {
    lastSearchIndexValid = false;
    mapNodeList.Clear(false, _FILE_AND_LINE_);
 }
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
-data_type &Map<key_type, data_type, key_comparison_func>::operator[](
-    const unsigned int position) const {
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
+data_type &Map<key_type, data_type, key_comparison_func>::operator[](const unsigned int position) const {
    return mapNodeList[position].mapNodeData;
 }
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
-key_type Map<key_type, data_type, key_comparison_func>::GetKeyAtIndex(
-    const unsigned int position) const {
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
+key_type Map<key_type, data_type, key_comparison_func>::GetKeyAtIndex(const unsigned int position) const {
    return mapNodeList[position].mapNodeKey;
 }
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
 unsigned Map<key_type, data_type, key_comparison_func>::Size(void) const {
    return mapNodeList.Size();
 }
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
-void Map<key_type, data_type, key_comparison_func>::SaveLastSearch(const key_type &key,
-                                                                   const unsigned index) const {
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
+void Map<key_type, data_type, key_comparison_func>::SaveLastSearch(const key_type &key, const unsigned index) const {
    (void)key;
    (void)index;
 
@@ -316,10 +291,8 @@ void Map<key_type, data_type, key_comparison_func>::SaveLastSearch(const key_typ
    */
 }
 
-template <class key_type, class data_type,
-          int (*key_comparison_func)(const key_type &, const key_type &)>
-bool Map<key_type, data_type, key_comparison_func>::HasSavedSearchResult(
-    const key_type &key) const {
+template <class key_type, class data_type, int (*key_comparison_func)(const key_type &, const key_type &)>
+bool Map<key_type, data_type, key_comparison_func>::HasSavedSearchResult(const key_type &key) const {
    (void)key;
 
    // Not threadsafe!

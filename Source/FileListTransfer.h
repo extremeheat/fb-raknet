@@ -74,8 +74,7 @@ class RAK_DLL_EXPORT FileListTransfer : public PluginInterface2 {
    /// which should be passed as the \a setID value to the Send() call on the other system.  This
    /// value will be returned in the callback and is unique per file set.  Returns 65535 on failure
    /// (not connected to sender)
-   unsigned short SetupReceive(FileListTransferCBInterface *handler, bool deleteHandler,
-                               SystemAddress allowedSender);
+   unsigned short SetupReceive(FileListTransferCBInterface *handler, bool deleteHandler, SystemAddress allowedSender);
 
    /// \brief Send the FileList structure to another system, which must have previously called
    /// SetupReceive(). \param[in] fileList A list of files.  The data contained in FileList::data
@@ -88,9 +87,8 @@ class RAK_DLL_EXPORT FileListTransfer : public PluginInterface2 {
    /// data, _incrementalReadInterface will be used to read the file in chunks of size \a chunkSize
    /// \param[in] _chunkSize How large of a block of a file to read/send at once. Large values use
    /// more memory but transfer slightly faster.
-   void Send(FileList *fileList, RakNet::RakPeerInterface *rakPeer, SystemAddress recipient,
-             unsigned short setID, PacketPriority priority, char orderingChannel,
-             IncrementalReadInterface *_incrementalReadInterface = 0,
+   void Send(FileList *fileList, RakNet::RakPeerInterface *rakPeer, SystemAddress recipient, unsigned short setID,
+             PacketPriority priority, char orderingChannel, IncrementalReadInterface *_incrementalReadInterface = 0,
              unsigned int _chunkSize = 262144 * 4 * 16);
 
    /// Return number of files waiting to go out to a particular address
@@ -181,8 +179,7 @@ class RAK_DLL_EXPORT FileListTransfer : public PluginInterface2 {
 
    ThreadPool<ThreadData, int> threadPool;
 
-   friend int SendIRIToAddressCB(FileListTransfer::ThreadData threadData, bool *returnOutput,
-                                 void *perThreadData);
+   friend int SendIRIToAddressCB(FileListTransfer::ThreadData threadData, bool *returnOutput, void *perThreadData);
 };
 
 }  // namespace RakNet

@@ -64,8 +64,7 @@ struct RAK_DLL_EXPORT ThreadPool {
    /// was returned, you can iterate through outputQueue and deallocate it there. \param[in]
    /// workerThreadCallback The function to call from the thread \param[in] inputData The parameter
    /// to pass to \a userCallback
-   void AddInput(OutputType (*workerThreadCallback)(InputType, bool *returnOutput,
-                                                    void *perThreadData),
+   void AddInput(OutputType (*workerThreadCallback)(InputType, bool *returnOutput, void *perThreadData),
                  InputType inputData);
 
    /// Adds to the output queue
@@ -318,8 +317,7 @@ ThreadPool<InputType, OutputType>::~ThreadPool() {
    Clear();
 }
 template <class InputType, class OutputType>
-bool ThreadPool<InputType, OutputType>::StartThreads(int numThreads, int stackSize,
-                                                     void *(*_perThreadDataFactory)(),
+bool ThreadPool<InputType, OutputType>::StartThreads(int numThreads, int stackSize, void *(*_perThreadDataFactory)(),
                                                      void (*_perThreadDataDestructor)(void *)) {
    (void)stackSize;
 
@@ -370,8 +368,7 @@ bool ThreadPool<InputType, OutputType>::StartThreads(int numThreads, int stackSi
    return true;
 }
 template <class InputType, class OutputType>
-void ThreadPool<InputType, OutputType>::SetThreadDataInterface(ThreadDataInterface *tdi,
-                                                               void *context) {
+void ThreadPool<InputType, OutputType>::SetThreadDataInterface(ThreadDataInterface *tdi, void *context) {
    threadDataInterface = tdi;
    tdiContext = context;
 }
@@ -405,9 +402,9 @@ void ThreadPool<InputType, OutputType>::StopThreads(void) {
    // #endif
 }
 template <class InputType, class OutputType>
-void ThreadPool<InputType, OutputType>::AddInput(
-    OutputType (*workerThreadCallback)(InputType, bool *returnOutput, void *perThreadData),
-    InputType inputData) {
+void ThreadPool<InputType, OutputType>::AddInput(OutputType (*workerThreadCallback)(InputType, bool *returnOutput,
+                                                                                    void *perThreadData),
+                                                 InputType inputData) {
    inputQueueMutex.Lock();
    inputQueue.Push(inputData, _FILE_AND_LINE_);
    inputFunctionQueue.Push(workerThreadCallback, _FILE_AND_LINE_);

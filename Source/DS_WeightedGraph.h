@@ -55,11 +55,10 @@ class RAK_DLL_EXPORT WeightedGraph {
    bool HasConnection(const node_type &node1, const node_type &node2);
    void Print(void);
    void Clear(void);
-   bool GetShortestPath(DataStructures::List<node_type> &path, node_type startNode,
-                        node_type endNode, weight_type INFINITE_WEIGHT);
-   bool GetSpanningTree(DataStructures::Tree<node_type> &outTree,
-                        DataStructures::List<node_type> *inputNodes, node_type startNode,
+   bool GetShortestPath(DataStructures::List<node_type> &path, node_type startNode, node_type endNode,
                         weight_type INFINITE_WEIGHT);
+   bool GetSpanningTree(DataStructures::Tree<node_type> &outTree, DataStructures::List<node_type> *inputNodes,
+                        node_type startNode, weight_type INFINITE_WEIGHT);
    unsigned GetNodeCount(void) const;
    unsigned GetConnectionCount(unsigned nodeIndex) const;
    void GetConnectionAtIndex(unsigned nodeIndex, unsigned connectionIndex, node_type &outNode,
@@ -101,41 +100,37 @@ WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::~WeightedGraph() {
 }
 
 template <class node_type, class weight_type, bool allow_unlinkedNodes>
-WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::WeightedGraph(
-    const WeightedGraph &original_copy) {
+WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::WeightedGraph(const WeightedGraph &original_copy) {
    adjacencyLists = original_copy.adjacencyLists;
 
    isValidPath = original_copy.isValidPath;
    if (isValidPath) {
       rootNode = original_copy.rootNode;
       costMatrixIndices = original_copy.costMatrixIndices;
-      costMatrix = RakNet::OP_NEW_ARRAY<weight_type>(
-          costMatrixIndices.Size() * costMatrixIndices.Size(), _FILE_AND_LINE_);
+      costMatrix =
+          RakNet::OP_NEW_ARRAY<weight_type>(costMatrixIndices.Size() * costMatrixIndices.Size(), _FILE_AND_LINE_);
       leastNodeArray = RakNet::OP_NEW_ARRAY<node_type>(costMatrixIndices.Size(), _FILE_AND_LINE_);
       memcpy(costMatrix, original_copy.costMatrix,
              costMatrixIndices.Size() * costMatrixIndices.Size() * sizeof(weight_type));
-      memcpy(leastNodeArray, original_copy.leastNodeArray,
-             costMatrixIndices.Size() * sizeof(weight_type));
+      memcpy(leastNodeArray, original_copy.leastNodeArray, costMatrixIndices.Size() * sizeof(weight_type));
    }
 }
 
 template <class node_type, class weight_type, bool allow_unlinkedNodes>
 WeightedGraph<node_type, weight_type, allow_unlinkedNodes>
-    &WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::operator=(
-        const WeightedGraph &original_copy) {
+    &WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::operator=(const WeightedGraph &original_copy) {
    adjacencyLists = original_copy.adjacencyLists;
 
    isValidPath = original_copy.isValidPath;
    if (isValidPath) {
       rootNode = original_copy.rootNode;
       costMatrixIndices = original_copy.costMatrixIndices;
-      costMatrix = RakNet::OP_NEW_ARRAY<weight_type>(
-          costMatrixIndices.Size() * costMatrixIndices.Size(), _FILE_AND_LINE_);
+      costMatrix =
+          RakNet::OP_NEW_ARRAY<weight_type>(costMatrixIndices.Size() * costMatrixIndices.Size(), _FILE_AND_LINE_);
       leastNodeArray = RakNet::OP_NEW_ARRAY<node_type>(costMatrixIndices.Size(), _FILE_AND_LINE_);
       memcpy(costMatrix, original_copy.costMatrix,
              costMatrixIndices.Size() * costMatrixIndices.Size() * sizeof(weight_type));
-      memcpy(leastNodeArray, original_copy.leastNodeArray,
-             costMatrixIndices.Size() * sizeof(weight_type));
+      memcpy(leastNodeArray, original_copy.leastNodeArray, costMatrixIndices.Size() * sizeof(weight_type));
    }
 
    return *this;
@@ -143,8 +138,7 @@ WeightedGraph<node_type, weight_type, allow_unlinkedNodes>
 
 template <class node_type, class weight_type, bool allow_unlinkedNodes>
 void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::AddNode(const node_type &node) {
-   adjacencyLists.SetNew(
-       node, RakNet::OP_NEW<DataStructures::Map<node_type, weight_type>>(_FILE_AND_LINE_));
+   adjacencyLists.SetNew(node, RakNet::OP_NEW<DataStructures::Map<node_type, weight_type>>(_FILE_AND_LINE_));
 }
 
 template <class node_type, class weight_type, bool allow_unlinkedNodes>
@@ -172,16 +166,17 @@ void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::RemoveNode(cons
 }
 
 template <class node_type, class weight_type, bool allow_unlinkedNodes>
-bool WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::HasConnection(
-    const node_type &node1, const node_type &node2) {
+bool WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::HasConnection(const node_type &node1,
+                                                                               const node_type &node2) {
    if (node1 == node2) return false;
    if (adjacencyLists.Has(node1) == false) return false;
    return adjacencyLists.Get(node1)->Has(node2);
 }
 
 template <class node_type, class weight_type, bool allow_unlinkedNodes>
-void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::AddConnection(
-    const node_type &node1, const node_type &node2, weight_type weight) {
+void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::AddConnection(const node_type &node1,
+                                                                               const node_type &node2,
+                                                                               weight_type weight) {
    if (node1 == node2) return;
 
    if (adjacencyLists.Has(node1) == false) AddNode(node1);
@@ -191,8 +186,8 @@ void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::AddConnection(
 }
 
 template <class node_type, class weight_type, bool allow_unlinkedNodes>
-void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::RemoveConnection(
-    const node_type &node1, const node_type &node2) {
+void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::RemoveConnection(const node_type &node1,
+                                                                                  const node_type &node2) {
    adjacencyLists.Get(node2)->Delete(node1);
    adjacencyLists.Get(node1)->Delete(node2);
 
@@ -213,17 +208,16 @@ void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::RemoveConnectio
 template <class node_type, class weight_type, bool allow_unlinkedNodes>
 void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::Clear(void) {
    unsigned i;
-   for (i = 0; i < adjacencyLists.Size(); i++)
-      RakNet::OP_DELETE(adjacencyLists[i], _FILE_AND_LINE_);
+   for (i = 0; i < adjacencyLists.Size(); i++) RakNet::OP_DELETE(adjacencyLists[i], _FILE_AND_LINE_);
    adjacencyLists.Clear();
 
    ClearDijkstra();
 }
 
 template <class node_type, class weight_type, bool allow_unlinkedNodes>
-bool WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GetShortestPath(
-    DataStructures::List<node_type> &path, node_type startNode, node_type endNode,
-    weight_type INFINITE_WEIGHT) {
+bool WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GetShortestPath(DataStructures::List<node_type> &path,
+                                                                                 node_type startNode, node_type endNode,
+                                                                                 weight_type INFINITE_WEIGHT) {
    path.Clear(false, _FILE_AND_LINE_);
    if (startNode == endNode) {
       path.Insert(startNode, _FILE_AND_LINE_);
@@ -289,8 +283,7 @@ bool WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GetShortestPath
 }
 
 template <class node_type, class weight_type, bool allow_unlinkedNodes>
-node_type WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GetNodeAtIndex(
-    unsigned nodeIndex) const {
+node_type WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GetNodeAtIndex(unsigned nodeIndex) const {
    return adjacencyLists.GetKeyAtIndex(nodeIndex);
 }
 
@@ -300,23 +293,23 @@ unsigned WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GetNodeCoun
 }
 
 template <class node_type, class weight_type, bool allow_unlinkedNodes>
-unsigned WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GetConnectionCount(
-    unsigned nodeIndex) const {
+unsigned WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GetConnectionCount(unsigned nodeIndex) const {
    return adjacencyLists[nodeIndex]->Size();
 }
 
 template <class node_type, class weight_type, bool allow_unlinkedNodes>
-void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GetConnectionAtIndex(
-    unsigned nodeIndex, unsigned connectionIndex, node_type &outNode,
-    weight_type &outWeight) const {
+void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GetConnectionAtIndex(unsigned nodeIndex,
+                                                                                      unsigned connectionIndex,
+                                                                                      node_type &outNode,
+                                                                                      weight_type &outWeight) const {
    outWeight = adjacencyLists[nodeIndex]->operator[](connectionIndex);
    outNode = adjacencyLists[nodeIndex]->GetKeyAtIndex(connectionIndex);
 }
 
 template <class node_type, class weight_type, bool allow_unlinkedNodes>
 bool WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GetSpanningTree(
-    DataStructures::Tree<node_type> &outTree, DataStructures::List<node_type> *inputNodes,
-    node_type startNode, weight_type INFINITE_WEIGHT) {
+    DataStructures::Tree<node_type> &outTree, DataStructures::List<node_type> *inputNodes, node_type startNode,
+    weight_type INFINITE_WEIGHT) {
    // Find the shortest path from the start node to each of the input nodes.  Add this path to a new
    // WeightedGraph if the result is reachable
    DataStructures::List<node_type> path;
@@ -374,12 +367,11 @@ bool WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GetSpanningTree
 }
 
 template <class node_type, class weight_type, bool allow_unlinkedNodes>
-void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GenerateDisjktraMatrix(
-    node_type startNode, weight_type INFINITE_WEIGHT) {
+void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GenerateDisjktraMatrix(node_type startNode,
+                                                                                        weight_type INFINITE_WEIGHT) {
    if (adjacencyLists.Size() == 0) return;
 
-   costMatrix = RakNet::OP_NEW_ARRAY<weight_type>(adjacencyLists.Size() * adjacencyLists.Size(),
-                                                  _FILE_AND_LINE_);
+   costMatrix = RakNet::OP_NEW_ARRAY<weight_type>(adjacencyLists.Size() * adjacencyLists.Size(), _FILE_AND_LINE_);
    leastNodeArray = RakNet::OP_NEW_ARRAY<node_type>(adjacencyLists.Size(), _FILE_AND_LINE_);
 
    node_type currentNode;
@@ -394,11 +386,10 @@ void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GenerateDisjktr
    for (col = 0; col < adjacencyLists.Size(); col++) {
       // This should be already sorted, so it's a bit inefficient to do an insertion sort, but what
       // the heck
-      costMatrixIndices.Insert(adjacencyLists.GetKeyAtIndex(col), adjacencyLists.GetKeyAtIndex(col),
-                               true, _FILE_AND_LINE_);
+      costMatrixIndices.Insert(adjacencyLists.GetKeyAtIndex(col), adjacencyLists.GetKeyAtIndex(col), true,
+                               _FILE_AND_LINE_);
    }
-   for (col = 0; col < adjacencyLists.Size() * adjacencyLists.Size(); col++)
-      costMatrix[col] = INFINITE_WEIGHT;
+   for (col = 0; col < adjacencyLists.Size() * adjacencyLists.Size(); col++) costMatrix[col] = INFINITE_WEIGHT;
    currentNode = startNode;
    row = 0;
    currentNodeWeight = 0;
@@ -407,8 +398,7 @@ void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GenerateDisjktr
    // Clear the starting node column
    if (adjacencyLists.Size()) {
       adjacentIndex = adjacencyLists.GetIndexAtKey(startNode);
-      for (row2 = 0; row2 < adjacencyLists.Size(); row2++)
-         costMatrix[row2 * adjacencyLists.Size() + adjacentIndex] = 0;
+      for (row2 = 0; row2 < adjacencyLists.Size(); row2++) costMatrix[row2 * adjacencyLists.Size() + adjacentIndex] = 0;
    }
 
    while (row < adjacencyLists.Size() - 1) {
@@ -424,8 +414,7 @@ void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GenerateDisjktr
          if (currentNodeWeight + edgeWeight < adjacentNodeWeight) {
             // Update the weight for the adjacent node
             for (row2 = row; row2 < adjacencyLists.Size(); row2++)
-               costMatrix[row2 * adjacencyLists.Size() + adjacentIndex] =
-                   currentNodeWeight + edgeWeight;
+               costMatrix[row2 * adjacencyLists.Size() + adjacentIndex] = currentNodeWeight + edgeWeight;
             openSet.Set(adjacentKey, currentNodeWeight + edgeWeight);
          }
       }
@@ -495,8 +484,7 @@ void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::Print(void) {
    unsigned i, j;
    for (i = 0; i < adjacencyLists.Size(); i++) {
       // RAKNET_DEBUG_PRINTF("%i connected to ", i);
-      RAKNET_DEBUG_PRINTF("%s connected to ",
-                          adjacencyLists.GetKeyAtIndex(i).systemAddress.ToString());
+      RAKNET_DEBUG_PRINTF("%s connected to ", adjacencyLists.GetKeyAtIndex(i).systemAddress.ToString());
 
       if (adjacencyLists[i]->Size() == 0)
          RAKNET_DEBUG_PRINTF("<Empty>");
@@ -505,8 +493,7 @@ void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::Print(void) {
             //	RAKNET_DEBUG_PRINTF("%i (%.2f) ",
             // adjacencyLists.GetIndexAtKey(adjacencyLists[i]->GetKeyAtIndex(j)), (float)
             // adjacencyLists[i]->operator[](j) );
-            RAKNET_DEBUG_PRINTF("%s (%.2f) ",
-                                adjacencyLists[i]->GetKeyAtIndex(j).systemAddress.ToString(),
+            RAKNET_DEBUG_PRINTF("%s (%.2f) ", adjacencyLists[i]->GetKeyAtIndex(j).systemAddress.ToString(),
                                 (float)adjacencyLists[i]->operator[](j));
       }
 

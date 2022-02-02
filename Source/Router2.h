@@ -101,8 +101,8 @@ class RAK_DLL_EXPORT Router2 : public PluginInterface2 {
    virtual void Update(void);
    virtual void OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                    PI2_LostConnectionReason lostConnectionReason);
-   virtual void OnFailedConnectionAttempt(
-       Packet *packet, PI2_FailedConnectionAttemptReason failedConnectionAttemptReason);
+   virtual void OnFailedConnectionAttempt(Packet *packet,
+                                          PI2_FailedConnectionAttemptReason failedConnectionAttemptReason);
    virtual void OnRakPeerShutdown(void);
 
    enum Router2RequestStates {
@@ -165,8 +165,8 @@ class RAK_DLL_EXPORT Router2 : public PluginInterface2 {
    void OnMiniPunchReplyBounce(Packet *packet);
    bool OnForwardingSuccess(Packet *packet);
    int GetLargestPingAmongConnectedSystems(void) const;
-   void ReturnToUser(MessageID messageId, RakNetGUID endpointGuid,
-                     const SystemAddress &systemAddress, bool wasGeneratedLocally);
+   void ReturnToUser(MessageID messageId, RakNetGUID endpointGuid, const SystemAddress &systemAddress,
+                     bool wasGeneratedLocally);
    bool ConnectInternal(RakNetGUID endpointGuid, bool returnConnectionLostOnFailure);
 
    UDPForwarder *udpForwarder;
@@ -186,8 +186,7 @@ class RAK_DLL_EXPORT Router2 : public PluginInterface2 {
    void SendForwardingSuccess(MessageID messageId, RakNetGUID sourceGuid, RakNetGUID endpointGuid,
                               unsigned short sourceToDstPort);
    void SendOOBFromRakNetPort(OutOfBandIdentifiers oob, BitStream *extraData, SystemAddress sa);
-   void SendOOBFromSpecifiedSocket(OutOfBandIdentifiers oob, SystemAddress sa,
-                                   __UDPSOCKET__ socket);
+   void SendOOBFromSpecifiedSocket(OutOfBandIdentifiers oob, SystemAddress sa, __UDPSOCKET__ socket);
    void SendOOBMessages(MiniPunchRequest *mpr);
 
    Router2DebugInterface *debugInterface;

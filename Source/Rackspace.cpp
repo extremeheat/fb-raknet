@@ -34,8 +34,7 @@ void Rackspace::RemoveEventCallback(Rackspace2EventCallback *callback) {
 void Rackspace::ClearEventCallbacks(void) { eventCallbacks.Clear(true, _FILE_AND_LINE_); }
 
 SystemAddress Rackspace::Authenticate(TCPInterface *_tcpInterface, const char *_authenticationURL,
-                                      const char *_rackspaceCloudUsername,
-                                      const char *_apiAccessKey) {
+                                      const char *_rackspaceCloudUsername, const char *_apiAccessKey) {
    unsigned int index = GetOperationOfTypeIndex(RO_CONNECT_AND_AUTHENTICATE);
    if (index != (unsigned int)-1) {
       // In progress
@@ -57,8 +56,7 @@ SystemAddress Rackspace::Authenticate(TCPInterface *_tcpInterface, const char *_
    ro.connectionAddress = tcpInterface->Connect(_authenticationURL, 443, true);
    if (ro.connectionAddress == UNASSIGNED_SYSTEM_ADDRESS) {
       for (i = 0; i < eventCallbacks.Size(); i++)
-         eventCallbacks[i]->OnConnectionAttemptFailure(RO_CONNECT_AND_AUTHENTICATE,
-                                                       _authenticationURL);
+         eventCallbacks[i]->OnConnectionAttemptFailure(RO_CONNECT_AND_AUTHENTICATE, _authenticationURL);
 
       return UNASSIGNED_SYSTEM_ADDRESS;
    }
@@ -73,8 +71,7 @@ SystemAddress Rackspace::Authenticate(TCPInterface *_tcpInterface, const char *_
        "X-Auth-User: %s\n"
        "X-Auth-Key: %s\n\n",
        _authenticationURL, _rackspaceCloudUsername, _apiAccessKey);
-   tcpInterface->Send(command.C_String(), (unsigned int)command.GetLength(), ro.connectionAddress,
-                      false);
+   tcpInterface->Send(command.C_String(), (unsigned int)command.GetLength(), ro.connectionAddress, false);
 
    operations.Insert(ro, _FILE_AND_LINE_);
    return ro.connectionAddress;
@@ -118,8 +115,8 @@ const char *Rackspace::EventTypeToString(RackspaceEventType eventType) {
    return "Unknown event type (bug)";
 }
 
-void Rackspace::AddOperation(RackspaceOperationType type, RakNet::RakString httpCommand,
-                             RakNet::RakString operation, RakNet::RakString xml) {
+void Rackspace::AddOperation(RackspaceOperationType type, RakNet::RakString httpCommand, RakNet::RakString operation,
+                             RakNet::RakString xml) {
    RackspaceOperation ro;
    ro.type = type;
    ro.httpCommand = httpCommand;
@@ -138,8 +135,7 @@ void Rackspace::ListServersWithDetails(void) {
    AddOperation(RO_LIST_SERVERS_WITH_DETAILS, "GET", "servers/detail", "");
 }
 
-void Rackspace::CreateServer(RakNet::RakString name, RakNet::RakString imageId,
-                             RakNet::RakString flavorId) {
+void Rackspace::CreateServer(RakNet::RakString name, RakNet::RakString imageId, RakNet::RakString flavorId) {
    RakNet::RakString xml(
        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
        "<server xmlns=\"http://docs.rackspacecloud.com/servers/api/v1.0\" "
@@ -150,8 +146,7 @@ void Rackspace::CreateServer(RakNet::RakString name, RakNet::RakString imageId,
 }
 
 void Rackspace::GetServerDetails(RakNet::RakString serverId) {
-   AddOperation(RO_GET_SERVER_DETAILS, "GET", RakNet::RakString("servers/%s", serverId.C_String()),
-                "");
+   AddOperation(RO_GET_SERVER_DETAILS, "GET", RakNet::RakString("servers/%s", serverId.C_String()), "");
 }
 
 void Rackspace::UpdateServerNameOrPassword(RakNet::RakString serverId, RakNet::RakString newName,
@@ -161,35 +156,27 @@ void Rackspace::UpdateServerNameOrPassword(RakNet::RakString serverId, RakNet::R
        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
        "<server xmlns=\"http://docs.rackspacecloud.com/servers/api/v1.0\"");
    if (newName.IsEmpty() == false) xml += RakNet::RakString(" name=\"%s\"", newName.C_String());
-   if (newPassword.IsEmpty() == false)
-      xml += RakNet::RakString(" adminPass=\"%s\"", newPassword.C_String());
+   if (newPassword.IsEmpty() == false) xml += RakNet::RakString(" adminPass=\"%s\"", newPassword.C_String());
    xml += " />";
-   AddOperation(RO_UPDATE_SERVER_NAME_OR_PASSWORD, "PUT",
-                RakNet::RakString("servers/%s", serverId.C_String()), xml);
+   AddOperation(RO_UPDATE_SERVER_NAME_OR_PASSWORD, "PUT", RakNet::RakString("servers/%s", serverId.C_String()), xml);
 }
 
 void Rackspace::DeleteServer(RakNet::RakString serverId) {
-   AddOperation(RO_DELETE_SERVER, "DELETE", RakNet::RakString("servers/%s", serverId.C_String()),
-                "");
+   AddOperation(RO_DELETE_SERVER, "DELETE", RakNet::RakString("servers/%s", serverId.C_String()), "");
 }
 
 void Rackspace::ListServerAddresses(RakNet::RakString serverId) {
-   AddOperation(RO_LIST_SERVER_ADDRESSES, "GET",
-                RakNet::RakString("servers/%s/ips", serverId.C_String()), "");
+   AddOperation(RO_LIST_SERVER_ADDRESSES, "GET", RakNet::RakString("servers/%s/ips", serverId.C_String()), "");
 }
 
 void Rackspace::ShareServerAddress(RakNet::RakString serverId, RakNet::RakString ipAddress) {
-   AddOperation(
-       RO_SHARE_SERVER_ADDRESS, "PUT",
-       RakNet::RakString("servers/%s/ips/public/%s", serverId.C_String(), ipAddress.C_String()),
-       "");
+   AddOperation(RO_SHARE_SERVER_ADDRESS, "PUT",
+                RakNet::RakString("servers/%s/ips/public/%s", serverId.C_String(), ipAddress.C_String()), "");
 }
 
 void Rackspace::DeleteServerAddress(RakNet::RakString serverId, RakNet::RakString ipAddress) {
-   AddOperation(
-       RO_DELETE_SERVER_ADDRESS, "DELETE",
-       RakNet::RakString("servers/%s/ips/public/%s", serverId.C_String(), ipAddress.C_String()),
-       "");
+   AddOperation(RO_DELETE_SERVER_ADDRESS, "DELETE",
+                RakNet::RakString("servers/%s/ips/public/%s", serverId.C_String(), ipAddress.C_String()), "");
 }
 
 void Rackspace::RebootServer(RakNet::RakString serverId, RakNet::RakString rebootType) {
@@ -199,8 +186,7 @@ void Rackspace::RebootServer(RakNet::RakString serverId, RakNet::RakString reboo
        "/>",
        rebootType.C_String());
 
-   AddOperation(RO_REBOOT_SERVER, "POST",
-                RakNet::RakString("servers/%s/action", serverId.C_String()), xml);
+   AddOperation(RO_REBOOT_SERVER, "POST", RakNet::RakString("servers/%s/action", serverId.C_String()), xml);
 }
 
 void Rackspace::RebuildServer(RakNet::RakString serverId, RakNet::RakString imageId) {
@@ -210,8 +196,7 @@ void Rackspace::RebuildServer(RakNet::RakString serverId, RakNet::RakString imag
        "/>",
        imageId.C_String());
 
-   AddOperation(RO_REBUILD_SERVER, "POST",
-                RakNet::RakString("servers/%s/action", serverId.C_String()), xml);
+   AddOperation(RO_REBUILD_SERVER, "POST", RakNet::RakString("servers/%s/action", serverId.C_String()), xml);
 }
 
 void Rackspace::ResizeServer(RakNet::RakString serverId, RakNet::RakString flavorId) {
@@ -221,8 +206,7 @@ void Rackspace::ResizeServer(RakNet::RakString serverId, RakNet::RakString flavo
        "/>",
        flavorId.C_String());
 
-   AddOperation(RO_RESIZE_SERVER, "POST",
-                RakNet::RakString("servers/%s/action", serverId.C_String()), xml);
+   AddOperation(RO_RESIZE_SERVER, "POST", RakNet::RakString("servers/%s/action", serverId.C_String()), xml);
 }
 
 void Rackspace::ConfirmResizedServer(RakNet::RakString serverId) {
@@ -230,8 +214,7 @@ void Rackspace::ConfirmResizedServer(RakNet::RakString serverId) {
        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
        "<confirmResize xmlns=\"http://docs.rackspacecloud.com/servers/api/v1.0\" "
        "/>");
-   AddOperation(RO_CONFIRM_RESIZED_SERVER, "POST",
-                RakNet::RakString("servers/%s/action", serverId.C_String()), xml);
+   AddOperation(RO_CONFIRM_RESIZED_SERVER, "POST", RakNet::RakString("servers/%s/action", serverId.C_String()), xml);
 }
 
 void Rackspace::RevertResizedServer(RakNet::RakString serverId) {
@@ -239,15 +222,13 @@ void Rackspace::RevertResizedServer(RakNet::RakString serverId) {
        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
        "<revertResize xmlns=\"http://docs.rackspacecloud.com/servers/api/v1.0\" "
        "/>");
-   AddOperation(RO_REVERT_RESIZED_SERVER, "POST",
-                RakNet::RakString("servers/%s/action", serverId.C_String()), xml);
+   AddOperation(RO_REVERT_RESIZED_SERVER, "POST", RakNet::RakString("servers/%s/action", serverId.C_String()), xml);
 }
 
 void Rackspace::ListFlavors(void) { AddOperation(RO_LIST_FLAVORS, "GET", "flavors", ""); }
 
 void Rackspace::GetFlavorDetails(RakNet::RakString flavorId) {
-   AddOperation(RO_GET_FLAVOR_DETAILS, "GET", RakNet::RakString("flavors/%s", flavorId.C_String()),
-                "");
+   AddOperation(RO_GET_FLAVOR_DETAILS, "GET", RakNet::RakString("flavors/%s", flavorId.C_String()), "");
 }
 
 void Rackspace::ListImages(void) { AddOperation(RO_LIST_IMAGES, "GET", "images", ""); }
@@ -264,17 +245,14 @@ void Rackspace::CreateImage(RakNet::RakString serverId, RakNet::RakString imageN
 }
 
 void Rackspace::GetImageDetails(RakNet::RakString imageId) {
-   AddOperation(RO_GET_IMAGE_DETAILS, "GET", RakNet::RakString("images/%s", imageId.C_String()),
-                "");
+   AddOperation(RO_GET_IMAGE_DETAILS, "GET", RakNet::RakString("images/%s", imageId.C_String()), "");
 }
 
 void Rackspace::DeleteImage(RakNet::RakString imageId) {
    AddOperation(RO_DELETE_IMAGE, "DELETE", RakNet::RakString("images/%s", imageId.C_String()), "");
 }
 
-void Rackspace::ListSharedIPGroups(void) {
-   AddOperation(RO_LIST_SHARED_IP_GROUPS, "GET", "shared_ip_groups", "");
-}
+void Rackspace::ListSharedIPGroups(void) { AddOperation(RO_LIST_SHARED_IP_GROUPS, "GET", "shared_ip_groups", ""); }
 
 void Rackspace::ListSharedIPGroupsWithDetails(void) {
    AddOperation(RO_LIST_SHARED_IP_GROUPS_WITH_DETAILS, "GET", "shared_ip_groups/detail", "");
@@ -293,13 +271,12 @@ void Rackspace::CreateSharedIPGroup(RakNet::RakString name, RakNet::RakString op
 }
 
 void Rackspace::GetSharedIPGroupDetails(RakNet::RakString groupId) {
-   AddOperation(RO_GET_SHARED_IP_GROUP_DETAILS, "GET",
-                RakNet::RakString("shared_ip_groups/%s", groupId.C_String()), "");
+   AddOperation(RO_GET_SHARED_IP_GROUP_DETAILS, "GET", RakNet::RakString("shared_ip_groups/%s", groupId.C_String()),
+                "");
 }
 
 void Rackspace::DeleteSharedIPGroup(RakNet::RakString groupId) {
-   AddOperation(RO_DELETE_SHARED_IP_GROUP, "DELETE",
-                RakNet::RakString("shared_ip_groups/%s", groupId.C_String()), "");
+   AddOperation(RO_DELETE_SHARED_IP_GROUP, "DELETE", RakNet::RakString("shared_ip_groups/%s", groupId.C_String()), "");
 }
 
 void Rackspace::OnClosedConnection(SystemAddress systemAddress) {
@@ -324,9 +301,7 @@ void Rackspace::OnClosedConnection(SystemAddress systemAddress) {
          result = strstr((char *)packetData, "HTTP/1.1 ");
          if (result != 0) {
             result += strlen("HTTP/1.1 ");
-            for (i = 0;
-                 i < sizeof(resultCodeStr) - 1 && result[i] && result[i] >= '0' && result[i] <= '9';
-                 i++)
+            for (i = 0; i < sizeof(resultCodeStr) - 1 && result[i] && result[i] >= '0' && result[i] <= '9'; i++)
                resultCodeStr[i] = result[i];
             resultCodeStr[i] = 0;
             resultCodeInt = atoi(resultCodeStr);
@@ -387,8 +362,7 @@ void Rackspace::OnClosedConnection(SystemAddress systemAddress) {
                if (rackspaceEventType == RET_Success_204) {
                   RakNet::RakString header;
                   ReadLine(packetData, "X-Server-Management-Url: ", serverManagementURL);
-                  serverManagementURL.SplitURI(header, serverManagementDomain,
-                                               serverManagementPath);
+                  serverManagementURL.SplitURI(header, serverManagementDomain, serverManagementPath);
                   ReadLine(packetData, "X-Storage-Url: ", storageURL);
                   storageURL.SplitURI(header, storageDomain, storagePath);
                   ReadLine(packetData, "X-CDN-Management-Url: ", cdnManagementURL);
@@ -413,40 +387,34 @@ void Rackspace::OnClosedConnection(SystemAddress systemAddress) {
                }
 
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnAuthenticationResult(rackspaceEventType,
-                                                            (const char *)packetData);
+                  eventCallbacks[i]->OnAuthenticationResult(rackspaceEventType, (const char *)packetData);
 
                break;
             }
             case RO_LIST_SERVERS: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnListServersResult(rackspaceEventType,
-                                                         (const char *)packetData);
+                  eventCallbacks[i]->OnListServersResult(rackspaceEventType, (const char *)packetData);
                break;
             }
             case RO_LIST_SERVERS_WITH_DETAILS: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnListServersWithDetailsResult(rackspaceEventType,
-                                                                    (const char *)packetData);
+                  eventCallbacks[i]->OnListServersWithDetailsResult(rackspaceEventType, (const char *)packetData);
                break;
             }
             case RO_CREATE_SERVER: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnCreateServerResult(rackspaceEventType,
-                                                          (const char *)packetData);
+                  eventCallbacks[i]->OnCreateServerResult(rackspaceEventType, (const char *)packetData);
                break;
             }
 
             case RO_GET_SERVER_DETAILS: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnGetServerDetails(rackspaceEventType,
-                                                        (const char *)packetData);
+                  eventCallbacks[i]->OnGetServerDetails(rackspaceEventType, (const char *)packetData);
                break;
             }
             case RO_UPDATE_SERVER_NAME_OR_PASSWORD: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnUpdateServerNameOrPassword(rackspaceEventType,
-                                                                  (const char *)packetData);
+                  eventCallbacks[i]->OnUpdateServerNameOrPassword(rackspaceEventType, (const char *)packetData);
                break;
             }
             case RO_DELETE_SERVER: {
@@ -456,20 +424,17 @@ void Rackspace::OnClosedConnection(SystemAddress systemAddress) {
             }
             case RO_LIST_SERVER_ADDRESSES: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnListServerAddresses(rackspaceEventType,
-                                                           (const char *)packetData);
+                  eventCallbacks[i]->OnListServerAddresses(rackspaceEventType, (const char *)packetData);
                break;
             }
             case RO_SHARE_SERVER_ADDRESS: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnShareServerAddress(rackspaceEventType,
-                                                          (const char *)packetData);
+                  eventCallbacks[i]->OnShareServerAddress(rackspaceEventType, (const char *)packetData);
                break;
             }
             case RO_DELETE_SERVER_ADDRESS: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnDeleteServerAddress(rackspaceEventType,
-                                                           (const char *)packetData);
+                  eventCallbacks[i]->OnDeleteServerAddress(rackspaceEventType, (const char *)packetData);
                break;
             }
             case RO_REBOOT_SERVER: {
@@ -489,81 +454,68 @@ void Rackspace::OnClosedConnection(SystemAddress systemAddress) {
             }
             case RO_CONFIRM_RESIZED_SERVER: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnConfirmResizedServer(rackspaceEventType,
-                                                            (const char *)packetData);
+                  eventCallbacks[i]->OnConfirmResizedServer(rackspaceEventType, (const char *)packetData);
                break;
             }
             case RO_REVERT_RESIZED_SERVER: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnRevertResizedServer(rackspaceEventType,
-                                                           (const char *)packetData);
+                  eventCallbacks[i]->OnRevertResizedServer(rackspaceEventType, (const char *)packetData);
                break;
             }
 
             case RO_LIST_FLAVORS: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnListFlavorsResult(rackspaceEventType,
-                                                         (const char *)packetData);
+                  eventCallbacks[i]->OnListFlavorsResult(rackspaceEventType, (const char *)packetData);
                break;
             }
             case RO_GET_FLAVOR_DETAILS: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnGetFlavorDetailsResult(rackspaceEventType,
-                                                              (const char *)packetData);
+                  eventCallbacks[i]->OnGetFlavorDetailsResult(rackspaceEventType, (const char *)packetData);
                break;
             }
             case RO_LIST_IMAGES: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnListImagesResult(rackspaceEventType,
-                                                        (const char *)packetData);
+                  eventCallbacks[i]->OnListImagesResult(rackspaceEventType, (const char *)packetData);
                break;
             }
             case RO_CREATE_IMAGE: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnCreateImageResult(rackspaceEventType,
-                                                         (const char *)packetData);
+                  eventCallbacks[i]->OnCreateImageResult(rackspaceEventType, (const char *)packetData);
                break;
             }
             case RO_GET_IMAGE_DETAILS: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnGetImageDetailsResult(rackspaceEventType,
-                                                             (const char *)packetData);
+                  eventCallbacks[i]->OnGetImageDetailsResult(rackspaceEventType, (const char *)packetData);
                break;
             }
             case RO_DELETE_IMAGE: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnDeleteImageResult(rackspaceEventType,
-                                                         (const char *)packetData);
+                  eventCallbacks[i]->OnDeleteImageResult(rackspaceEventType, (const char *)packetData);
                break;
             }
             case RO_LIST_SHARED_IP_GROUPS: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnListSharedIPGroups(rackspaceEventType,
-                                                          (const char *)packetData);
+                  eventCallbacks[i]->OnListSharedIPGroups(rackspaceEventType, (const char *)packetData);
                break;
             }
             case RO_LIST_SHARED_IP_GROUPS_WITH_DETAILS: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnListSharedIPGroupsWithDetails(rackspaceEventType,
-                                                                     (const char *)packetData);
+                  eventCallbacks[i]->OnListSharedIPGroupsWithDetails(rackspaceEventType, (const char *)packetData);
                break;
             }
             case RO_CREATE_SHARED_IP_GROUP: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnCreateSharedIPGroup(rackspaceEventType,
-                                                           (const char *)packetData);
+                  eventCallbacks[i]->OnCreateSharedIPGroup(rackspaceEventType, (const char *)packetData);
                break;
             }
             case RO_GET_SHARED_IP_GROUP_DETAILS: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnGetSharedIPGroupDetails(rackspaceEventType,
-                                                               (const char *)packetData);
+                  eventCallbacks[i]->OnGetSharedIPGroupDetails(rackspaceEventType, (const char *)packetData);
                break;
             }
             case RO_DELETE_SHARED_IP_GROUP: {
                for (i = 0; i < eventCallbacks.Size(); i++)
-                  eventCallbacks[i]->OnDeleteSharedIPGroup(rackspaceEventType,
-                                                           (const char *)packetData);
+                  eventCallbacks[i]->OnDeleteSharedIPGroup(rackspaceEventType, (const char *)packetData);
                break;
             }
             default:
@@ -608,8 +560,7 @@ bool Rackspace::ExecuteOperation(RackspaceOperation &ro) {
 
    // printf(command.C_String());
 
-   tcpInterface->Send(command.C_String(), (unsigned int)command.GetLength(), ro.connectionAddress,
-                      false);
+   tcpInterface->Send(command.C_String(), (unsigned int)command.GetLength(), ro.connectionAddress, false);
    return true;
 }
 

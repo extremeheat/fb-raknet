@@ -100,8 +100,7 @@ class RAK_DLL_EXPORT FileListProgress {
    /// \param[in] done If this file is now done with this push
    /// \param[in] targetSystem Who we are sending to
    virtual void OnFilePush(const char *fileName, unsigned int fileLengthBytes, unsigned int offset,
-                           unsigned int bytesBeingSent, bool done, SystemAddress targetSystem,
-                           unsigned short setId) {
+                           unsigned int bytesBeingSent, bool done, SystemAddress targetSystem, unsigned short setId) {
       (void)fileName;
       (void)fileLengthBytes;
       (void)offset;
@@ -162,9 +161,8 @@ class RAK_DLL_EXPORT FileList {
    /// \param[in] writeData Write the contents of each file
    /// \param[in] recursive Whether or not to visit subdirectories
    /// \param[in] context User defined byte to store with each file. Use for whatever you want.
-   void AddFilesFromDirectory(const char *applicationDirectory, const char *subDirectory,
-                              bool writeHash, bool writeData, bool recursive,
-                              FileListNodeContext context);
+   void AddFilesFromDirectory(const char *applicationDirectory, const char *subDirectory, bool writeHash,
+                              bool writeData, bool recursive, FileListNodeContext context);
 
    /// Deallocate all memory
    void Clear(void);
@@ -198,8 +196,7 @@ class RAK_DLL_EXPORT FileList {
    /// that we need to match input \param[in] dirSubset If the filename does not start with this
    /// path, just skip this file. \param[in] remoteSubdir Remove this from the filenames of \a input
    /// when comparing to existing filenames.
-   void GetDeltaToCurrent(FileList *input, FileList *output, const char *dirSubset,
-                          const char *remoteSubdir);
+   void GetDeltaToCurrent(FileList *input, FileList *output, const char *dirSubset, const char *remoteSubdir);
 
    /// \brief Assuming FileList contains a list of filenames presumably without data, read the data
    /// for these filenames \param[in] applicationDirectory Prepend this path to each filename.
@@ -209,8 +206,8 @@ class RAK_DLL_EXPORT FileList {
    /// of the file data. The first SHA1_LENGTH bytes will contain the hash if \a writeFileHash is
    /// true \param[in] removeUnknownFiles If a file does not exist on disk but is in the file list,
    /// remove it from the file list?
-   void PopulateDataFromDisk(const char *applicationDirectory, bool writeFileData,
-                             bool writeFileHash, bool removeUnknownFiles);
+   void PopulateDataFromDisk(const char *applicationDirectory, bool writeFileData, bool writeFileHash,
+                             bool removeUnknownFiles);
 
    /// By default, GetDeltaToCurrent tags files as non-references, meaning they are assumed to be
    /// populated later This tags all files as references, required for IncrementalReadInterface to
@@ -230,9 +227,9 @@ class RAK_DLL_EXPORT FileList {
    /// \param[in] isAReference Means that this is just a reference to a file elsewhere - does not
    /// actually have any data \param[in] takeDataPointer If true, do not allocate dataLength. Just
    /// take the pointer passed to the \a data parameter
-   void AddFile(const char *filename, const char *fullPathToFile, const char *data,
-                const unsigned dataLength, const unsigned fileLength, FileListNodeContext context,
-                bool isAReference = false, bool takeDataPointer = false);
+   void AddFile(const char *filename, const char *fullPathToFile, const char *data, const unsigned dataLength,
+                const unsigned fileLength, FileListNodeContext context, bool isAReference = false,
+                bool takeDataPointer = false);
 
    /// \brief Add a file, reading it from disk.
    /// \param[in] filepath Complete path to the file, including the filename itself

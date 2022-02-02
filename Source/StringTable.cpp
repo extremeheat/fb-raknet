@@ -21,9 +21,7 @@ using namespace RakNet;
 StringTable *StringTable::instance = 0;
 int StringTable::referenceCount = 0;
 
-int RakNet::StrAndBoolComp(char *const &key, const StrAndBool &data) {
-   return strcmp(key, (const char *)data.str);
-}
+int RakNet::StrAndBoolComp(char *const &key, const StrAndBool &data) { return strcmp(key, (const char *)data.str); }
 
 StringTable::StringTable() {}
 
@@ -117,7 +115,6 @@ void StringTable::LogStringNotFound(const char *strName) {
    (void)strName;
 
 #ifdef _DEBUG
-   RAKNET_DEBUG_PRINTF("Efficiency Warning! Unregistered String %s sent to StringTable.\n",
-                       strName);
+   RAKNET_DEBUG_PRINTF("Efficiency Warning! Unregistered String %s sent to StringTable.\n", strName);
 #endif
 }

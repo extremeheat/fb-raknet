@@ -112,20 +112,17 @@ class RAK_DLL_EXPORT CloudClient : public PluginInterface2 {
    /// this, first Unsubscribe() from all systems, and call Get() with the \a specificSystems
    /// parameter explicilty listing the systems you want to subscribe to.
    virtual void Unsubscribe(DataStructures::List<CloudKey> &keys, RakNetGUID systemIdentifier);
-   virtual void Unsubscribe(DataStructures::List<CloudKey> &keys,
-                            DataStructures::List<RakNetGUID> &specificSystems,
+   virtual void Unsubscribe(DataStructures::List<CloudKey> &keys, DataStructures::List<RakNetGUID> &specificSystems,
                             RakNetGUID systemIdentifier);
    virtual void Unsubscribe(DataStructures::List<CloudKey> &keys,
-                            DataStructures::List<CloudQueryRow *> &specificSystems,
-                            RakNetGUID systemIdentifier);
+                            DataStructures::List<CloudQueryRow *> &specificSystems, RakNetGUID systemIdentifier);
 
    /// \brief Call this when you get ID_CLOUD_GET_RESPONSE
    /// If \a callback or \a allocator are 0, the default callbacks passed to SetDefaultCallbacks()
    /// are used \param[in] packet Packet structure returned from RakPeerInterface \param[in]
    /// _callback Callback to be called from the function containing output parameters. If 0, default
    /// is used. \param[in] _allocator Allocator to be used to allocate data. If 0, default is used.
-   virtual void OnGetReponse(Packet *packet, CloudClientCallback *_callback = 0,
-                             CloudAllocator *_allocator = 0);
+   virtual void OnGetReponse(Packet *packet, CloudClientCallback *_callback = 0, CloudAllocator *_allocator = 0);
 
    /// \brief Call this when you get ID_CLOUD_GET_RESPONSE
    /// Different form of OnGetReponse that returns to a structure that you pass, instead of using a
@@ -134,8 +131,7 @@ class RAK_DLL_EXPORT CloudClient : public PluginInterface2 {
    /// pointer to a structure that will be filled out with data \param[in] packet Packet structure
    /// returned from RakPeerInterface \param[in] _allocator Allocator to be used to allocate data.
    /// If 0, default is used.
-   virtual void OnGetReponse(CloudQueryResult *cloudQueryResult, Packet *packet,
-                             CloudAllocator *_allocator = 0);
+   virtual void OnGetReponse(CloudQueryResult *cloudQueryResult, Packet *packet, CloudAllocator *_allocator = 0);
 
    /// \brief Call this when you get ID_CLOUD_SUBSCRIPTION_NOTIFICATION
    /// If \a callback or \a allocator are 0, the default callbacks passed to SetDefaultCallbacks()

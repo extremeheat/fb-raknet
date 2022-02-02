@@ -12,9 +12,7 @@
 
 #include "RakMemoryOverride.h"
 
-const char *Base64Map(void) {
-   return "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-}
+const char *Base64Map(void) { return "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"; }
 
 const char *base64Map = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
@@ -40,8 +38,7 @@ int Base64Encoding(const unsigned char *inputData, int dataLength, char *outputD
 
       // Remaining 2 bits from first byte, placed in position, and 4 high bits from the second byte,
       // masked to ignore bits 7,8
-      outputData[outputOffset++] =
-          base64Map[((inputData[j * 3 + 0] << 4) | (inputData[j * 3 + 1] >> 4)) & 63];
+      outputData[outputOffset++] = base64Map[((inputData[j * 3 + 0] << 4) | (inputData[j * 3 + 1] >> 4)) & 63];
       if ((++charCount % 76) == 0) {
          outputData[outputOffset++] = '\r';
          outputData[outputOffset++] = '\n';
@@ -51,8 +48,7 @@ int Base64Encoding(const unsigned char *inputData, int dataLength, char *outputD
       // 4 low bits from the second byte and the two high bits from the third byte, masked to ignore
       // bits 7,8
       outputData[outputOffset++] =
-          base64Map[((inputData[j * 3 + 1] << 2) | (inputData[j * 3 + 2] >> 6)) &
-                    63];  // Third 6 bits
+          base64Map[((inputData[j * 3 + 1] << 2) | (inputData[j * 3 + 2] >> 6)) & 63];  // Third 6 bits
       if ((++charCount % 76) == 0) {
          outputData[outputOffset++] = '\r';
          outputData[outputOffset++] = '\n';
@@ -79,8 +75,7 @@ int Base64Encoding(const unsigned char *inputData, int dataLength, char *outputD
 
       // Remaining 2 bits from first byte, placed in position, and 4 high bits from the second byte,
       // masked to ignore bits 7,8
-      outputData[outputOffset++] =
-          base64Map[((inputData[j * 3 + 0] << 4) | (inputData[j * 3 + 1] >> 4)) & 63];
+      outputData[outputOffset++] = base64Map[((inputData[j * 3 + 0] << 4) | (inputData[j * 3 + 1] >> 4)) & 63];
       if ((++charCount % 76) == 0) {
          outputData[outputOffset++] = '\r';
          outputData[outputOffset++] = '\n';
@@ -103,8 +98,7 @@ int Base64Encoding(const unsigned char *inputData, int dataLength, char *outputD
 
       // Remaining 2 bits from first byte, placed in position, and 4 high bits from the second byte,
       // masked to ignore bits 7,8
-      outputData[outputOffset++] =
-          base64Map[((inputData[j * 3 + 0] << 4) | (inputData[j * 3 + 1] >> 4)) & 63];
+      outputData[outputOffset++] = base64Map[((inputData[j * 3 + 0] << 4) | (inputData[j * 3 + 1] >> 4)) & 63];
       if ((++charCount % 76) == 0) {
          outputData[outputOffset++] = '\r';
          outputData[outputOffset++] = '\n';

@@ -132,8 +132,7 @@ void HTTPConnection::Update(void) {
                 "\r\n"
                 "%s",
                 currentProcessingCommand.remotePath.C_String(), host.C_String(), port,
-                currentProcessingCommand.contentType.C_String(),
-                (unsigned)currentProcessingCommand.data.GetLength(),
+                currentProcessingCommand.contentType.C_String(), (unsigned)currentProcessingCommand.data.GetLength(),
                 currentProcessingCommand.data.C_String());
          } else {
             // request.Set("GET %s\r\n", host.C_String());
@@ -198,8 +197,7 @@ void HTTPConnection::ProcessTCPPacket(Packet *packet) {
       //	printf((const char*) packet->data);
       //	printf("\n");
 
-      RakAssert(strlen((char *)packet->data) ==
-                packet->length);  // otherwise it contains Null bytes
+      RakAssert(strlen((char *)packet->data) == packet->length);  // otherwise it contains Null bytes
 
       const char *start_of_body = strstr(incomingData, "\r\n\r\n");
 

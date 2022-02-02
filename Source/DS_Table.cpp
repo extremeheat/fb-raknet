@@ -205,8 +205,7 @@ Table::ColumnDescriptor::ColumnDescriptor() {}
 
 Table::ColumnDescriptor::~ColumnDescriptor() {}
 
-Table::ColumnDescriptor::ColumnDescriptor(const char cn[_TABLE_MAX_COLUMN_NAME_LENGTH],
-                                          ColumnType ct) {
+Table::ColumnDescriptor::ColumnDescriptor(const char cn[_TABLE_MAX_COLUMN_NAME_LENGTH], ColumnType ct) {
    columnType = ct;
    strcpy(columnName, cn);
 }
@@ -234,8 +233,7 @@ Table::Table() {}
 
 Table::~Table() { Clear(); }
 
-unsigned Table::AddColumn(const char columnName[_TABLE_MAX_COLUMN_NAME_LENGTH],
-                          ColumnType columnType) {
+unsigned Table::AddColumn(const char columnName[_TABLE_MAX_COLUMN_NAME_LENGTH], ColumnType columnType) {
    if (columnName[0] == 0) return (unsigned)-1;
 
    // Add this column.
@@ -314,8 +312,8 @@ Table::Row *Table::AddRow(unsigned rowId, DataStructures::List<Cell> &initialCel
       if (rowIndex < initialCellValues.Size() && initialCellValues[rowIndex].isEmpty == false) {
          Table::Cell *c;
          c = RakNet::OP_NEW<Table::Cell>(_FILE_AND_LINE_);
-         c->SetByType(initialCellValues[rowIndex].i, initialCellValues[rowIndex].c,
-                      initialCellValues[rowIndex].ptr, columns[rowIndex].columnType);
+         c->SetByType(initialCellValues[rowIndex].i, initialCellValues[rowIndex].c, initialCellValues[rowIndex].ptr,
+                      columns[rowIndex].columnType);
          newRow->cells.Insert(c, _FILE_AND_LINE_);
       } else
          newRow->cells.Insert(RakNet::OP_NEW<Table::Cell>(_FILE_AND_LINE_), _FILE_AND_LINE_);
@@ -324,19 +322,17 @@ Table::Row *Table::AddRow(unsigned rowId, DataStructures::List<Cell> &initialCel
    return newRow;
 }
 
-Table::Row *Table::AddRow(unsigned rowId, DataStructures::List<Cell *> &initialCellValues,
-                          bool copyCells) {
+Table::Row *Table::AddRow(unsigned rowId, DataStructures::List<Cell *> &initialCellValues, bool copyCells) {
    Row *newRow = RakNet::OP_NEW<Row>(_FILE_AND_LINE_);
    unsigned rowIndex;
    for (rowIndex = 0; rowIndex < columns.Size(); rowIndex++) {
       if (rowIndex < initialCellValues.Size() && initialCellValues[rowIndex] &&
           initialCellValues[rowIndex]->isEmpty == false) {
          if (copyCells == false)
-            newRow->cells.Insert(
-                RakNet::OP_NEW_4<Table::Cell>(
-                    _FILE_AND_LINE_, initialCellValues[rowIndex]->i, initialCellValues[rowIndex]->c,
-                    initialCellValues[rowIndex]->ptr, columns[rowIndex].columnType),
-                _FILE_AND_LINE_);
+            newRow->cells.Insert(RakNet::OP_NEW_4<Table::Cell>(
+                                     _FILE_AND_LINE_, initialCellValues[rowIndex]->i, initialCellValues[rowIndex]->c,
+                                     initialCellValues[rowIndex]->ptr, columns[rowIndex].columnType),
+                                 _FILE_AND_LINE_);
          else {
             Table::Cell *c = RakNet::OP_NEW<Table::Cell>(_FILE_AND_LINE_);
             newRow->cells.Insert(c, _FILE_AND_LINE_);
@@ -349,18 +345,16 @@ Table::Row *Table::AddRow(unsigned rowId, DataStructures::List<Cell *> &initialC
    return newRow;
 }
 
-Table::Row *Table::AddRowColumns(unsigned rowId, Row *row,
-                                 DataStructures::List<unsigned> columnIndices) {
+Table::Row *Table::AddRowColumns(unsigned rowId, Row *row, DataStructures::List<unsigned> columnIndices) {
    Row *newRow = RakNet::OP_NEW<Row>(_FILE_AND_LINE_);
    unsigned columnIndex;
    for (columnIndex = 0; columnIndex < columnIndices.Size(); columnIndex++) {
       if (row->cells[columnIndices[columnIndex]]->isEmpty == false) {
-         newRow->cells.Insert(
-             RakNet::OP_NEW_4<Table::Cell>(
-                 _FILE_AND_LINE_, row->cells[columnIndices[columnIndex]]->i,
-                 row->cells[columnIndices[columnIndex]]->c,
-                 row->cells[columnIndices[columnIndex]]->ptr, columns[columnIndex].columnType),
-             _FILE_AND_LINE_);
+         newRow->cells.Insert(RakNet::OP_NEW_4<Table::Cell>(_FILE_AND_LINE_, row->cells[columnIndices[columnIndex]]->i,
+                                                            row->cells[columnIndices[columnIndex]]->c,
+                                                            row->cells[columnIndices[columnIndex]]->ptr,
+                                                            columns[columnIndex].columnType),
+                              _FILE_AND_LINE_);
       } else {
          newRow->cells.Insert(RakNet::OP_NEW<Table::Cell>(_FILE_AND_LINE_), _FILE_AND_LINE_);
       }
@@ -380,8 +374,7 @@ bool Table::RemoveRow(unsigned rowId) {
 
 void Table::RemoveRows(Table *tableContainingRowIDs) {
    unsigned i;
-   DataStructures::Page<unsigned, Row *, _TABLE_BPLUS_TREE_ORDER> *cur =
-       tableContainingRowIDs->GetRows().GetListHead();
+   DataStructures::Page<unsigned, Row *, _TABLE_BPLUS_TREE_ORDER> *cur = tableContainingRowIDs->GetRows().GetListHead();
    while (cur) {
       for (i = 0; i < (unsigned)cur->size; i++) {
          rows.Delete(cur->keys[i]);
@@ -475,8 +468,7 @@ void Table::GetCellValueByIndex(unsigned rowIndex, unsigned columnIndex, char *o
    }
 }
 
-void Table::GetCellValueByIndex(unsigned rowIndex, unsigned columnIndex, char *output,
-                                int *outputLength) {
+void Table::GetCellValueByIndex(unsigned rowIndex, unsigned columnIndex, char *output, int *outputLength) {
    RakAssert(columns[columnIndex].columnType == BINARY);
 
    Row *row = GetRowByIndex(rowIndex, 0);
@@ -517,9 +509,8 @@ Table::Row *Table::GetRowByIndex(unsigned rowIndex, unsigned *key) const {
    return 0;
 }
 
-void Table::QueryTable(unsigned *columnIndicesSubset, unsigned numColumnSubset,
-                       FilterQuery *inclusionFilters, unsigned numInclusionFilters,
-                       unsigned *rowIds, unsigned numRowIDs, Table *result) {
+void Table::QueryTable(unsigned *columnIndicesSubset, unsigned numColumnSubset, FilterQuery *inclusionFilters,
+                       unsigned numInclusionFilters, unsigned *rowIds, unsigned numRowIDs, Table *result) {
    unsigned i;
    DataStructures::List<unsigned> columnIndicesToReturn;
 
@@ -538,8 +529,7 @@ void Table::QueryTable(unsigned *columnIndicesSubset, unsigned numColumnSubset,
    if (columnIndicesToReturn.Size() == 0) return;  // No valid columns specified
 
    for (i = 0; i < columnIndicesToReturn.Size(); i++) {
-      result->AddColumn(columns[columnIndicesToReturn[i]].columnName,
-                        columns[columnIndicesToReturn[i]].columnType);
+      result->AddColumn(columns[columnIndicesToReturn[i]].columnName, columns[columnIndicesToReturn[i]].columnType);
    }
 
    // Get the column indices of the filter queries.
@@ -560,8 +550,8 @@ void Table::QueryTable(unsigned *columnIndicesSubset, unsigned numColumnSubset,
       DataStructures::Page<unsigned, Row *, _TABLE_BPLUS_TREE_ORDER> *cur = rows.GetListHead();
       while (cur) {
          for (i = 0; i < (unsigned)cur->size; i++) {
-            QueryRow(inclusionFilterColumnIndices, columnIndicesToReturn, cur->keys[i],
-                     cur->data[i], inclusionFilters, result);
+            QueryRow(inclusionFilterColumnIndices, columnIndicesToReturn, cur->keys[i], cur->data[i], inclusionFilters,
+                     result);
          }
          cur = cur->next;
       }
@@ -570,16 +560,15 @@ void Table::QueryTable(unsigned *columnIndicesSubset, unsigned numColumnSubset,
       Row *row;
       for (i = 0; i < numRowIDs; i++) {
          if (rows.Get(rowIds[i], row)) {
-            QueryRow(inclusionFilterColumnIndices, columnIndicesToReturn, rowIds[i], row,
-                     inclusionFilters, result);
+            QueryRow(inclusionFilterColumnIndices, columnIndicesToReturn, rowIds[i], row, inclusionFilters, result);
          }
       }
    }
 }
 
 void Table::QueryRow(DataStructures::List<unsigned> &inclusionFilterColumnIndices,
-                     DataStructures::List<unsigned> &columnIndicesToReturn, unsigned key,
-                     Table::Row *row, FilterQuery *inclusionFilters, Table *result) {
+                     DataStructures::List<unsigned> &columnIndicesToReturn, unsigned key, Table::Row *row,
+                     FilterQuery *inclusionFilters, Table *result) {
    bool pass = false;
    unsigned columnIndex;
    unsigned j;
@@ -603,8 +592,7 @@ void Table::QueryRow(DataStructures::List<unsigned> &inclusionFilterColumnIndice
                         pass = row->cells[columnIndex]->i == inclusionFilters[j].cellValue->i;
                         break;
                      case STRING:
-                        pass = strcmp(row->cells[columnIndex]->c,
-                                      inclusionFilters[j].cellValue->c) == 0;
+                        pass = strcmp(row->cells[columnIndex]->c, inclusionFilters[j].cellValue->c) == 0;
                         break;
                      case BINARY:
                         pass = row->cells[columnIndex]->i == inclusionFilters[j].cellValue->i &&
@@ -622,8 +610,7 @@ void Table::QueryRow(DataStructures::List<unsigned> &inclusionFilterColumnIndice
                         pass = row->cells[columnIndex]->i != inclusionFilters[j].cellValue->i;
                         break;
                      case STRING:
-                        pass = strcmp(row->cells[columnIndex]->c,
-                                      inclusionFilters[j].cellValue->c) != 0;
+                        pass = strcmp(row->cells[columnIndex]->c, inclusionFilters[j].cellValue->c) != 0;
                         break;
                      case BINARY:
                         pass = row->cells[columnIndex]->i == inclusionFilters[j].cellValue->i &&
@@ -641,8 +628,7 @@ void Table::QueryRow(DataStructures::List<unsigned> &inclusionFilterColumnIndice
                         pass = row->cells[columnIndex]->i > inclusionFilters[j].cellValue->i;
                         break;
                      case STRING:
-                        pass = strcmp(row->cells[columnIndex]->c,
-                                      inclusionFilters[j].cellValue->c) > 0;
+                        pass = strcmp(row->cells[columnIndex]->c, inclusionFilters[j].cellValue->c) > 0;
                         break;
                      case BINARY:
                         break;
@@ -657,8 +643,7 @@ void Table::QueryRow(DataStructures::List<unsigned> &inclusionFilterColumnIndice
                         pass = row->cells[columnIndex]->i >= inclusionFilters[j].cellValue->i;
                         break;
                      case STRING:
-                        pass = strcmp(row->cells[columnIndex]->c,
-                                      inclusionFilters[j].cellValue->c) >= 0;
+                        pass = strcmp(row->cells[columnIndex]->c, inclusionFilters[j].cellValue->c) >= 0;
                         break;
                      case BINARY:
                         break;
@@ -673,8 +658,7 @@ void Table::QueryRow(DataStructures::List<unsigned> &inclusionFilterColumnIndice
                         pass = row->cells[columnIndex]->i < inclusionFilters[j].cellValue->i;
                         break;
                      case STRING:
-                        pass = strcmp(row->cells[columnIndex]->c,
-                                      inclusionFilters[j].cellValue->c) < 0;
+                        pass = strcmp(row->cells[columnIndex]->c, inclusionFilters[j].cellValue->c) < 0;
                         break;
                      case BINARY:
                         break;
@@ -689,8 +673,7 @@ void Table::QueryRow(DataStructures::List<unsigned> &inclusionFilterColumnIndice
                         pass = row->cells[columnIndex]->i <= inclusionFilters[j].cellValue->i;
                         break;
                      case STRING:
-                        pass = strcmp(row->cells[columnIndex]->c,
-                                      inclusionFilters[j].cellValue->c) <= 0;
+                        pass = strcmp(row->cells[columnIndex]->c, inclusionFilters[j].cellValue->c) <= 0;
                         break;
                      case BINARY:
                         break;
@@ -730,21 +713,18 @@ static Table::SortQuery *_sortQueries;
 static unsigned _numSortQueries;
 static DataStructures::List<unsigned> *_columnIndices;
 static DataStructures::List<Table::ColumnDescriptor> *_columns;
-int RowSort(
-    Table::Row *const &first,
-    Table::Row *const &second)  // first is the one inserting, second is the one already there.
+int RowSort(Table::Row *const &first,
+            Table::Row *const &second)  // first is the one inserting, second is the one already there.
 {
    unsigned i, columnIndex;
    for (i = 0; i < _numSortQueries; i++) {
       columnIndex = (*_columnIndices)[i];
       if (columnIndex == (unsigned)-1) continue;
 
-      if (first->cells[columnIndex]->isEmpty == true &&
-          second->cells[columnIndex]->isEmpty == false)
+      if (first->cells[columnIndex]->isEmpty == true && second->cells[columnIndex]->isEmpty == false)
          return 1;  // Empty cells always go at the end
 
-      if (first->cells[columnIndex]->isEmpty == false &&
-          second->cells[columnIndex]->isEmpty == true)
+      if (first->cells[columnIndex]->isEmpty == false && second->cells[columnIndex]->isEmpty == true)
          return -1;  // Empty cells always go at the end
 
       if (_sortQueries[i].operation == Table::QS_INCREASING_ORDER) {
@@ -782,8 +762,7 @@ void Table::SortTable(Table::SortQuery *sortQueries, unsigned numSortQueries, Ta
    bool anyValid = false;
 
    for (i = 0; i < numSortQueries; i++) {
-      if (sortQueries[i].columnIndex < columns.Size() &&
-          columns[sortQueries[i].columnIndex].columnType != BINARY) {
+      if (sortQueries[i].columnIndex < columns.Size() && columns[sortQueries[i].columnIndex].columnType != BINARY) {
          columnIndices.Insert(sortQueries[i].columnIndex, _FILE_AND_LINE_);
          anyValid = true;
       } else
@@ -911,13 +890,11 @@ void Table::Clear(void) {
 
 const List<Table::ColumnDescriptor> &Table::GetColumns(void) const { return columns; }
 
-const DataStructures::BPlusTree<unsigned, Table::Row *, _TABLE_BPLUS_TREE_ORDER> &Table::GetRows(
-    void) const {
+const DataStructures::BPlusTree<unsigned, Table::Row *, _TABLE_BPLUS_TREE_ORDER> &Table::GetRows(void) const {
    return rows;
 }
 
-DataStructures::Page<unsigned, DataStructures::Table::Row *, _TABLE_BPLUS_TREE_ORDER>
-    *Table::GetListHead(void) {
+DataStructures::Page<unsigned, DataStructures::Table::Row *, _TABLE_BPLUS_TREE_ORDER> *Table::GetListHead(void) {
    return rows.GetListHead();
 }
 
@@ -955,11 +932,9 @@ Table &Table::operator=(const Table &input) {
    Clear();
 
    unsigned int i;
-   for (i = 0; i < input.GetColumnCount(); i++)
-      AddColumn(input.ColumnName(i), input.GetColumnType(i));
+   for (i = 0; i < input.GetColumnCount(); i++) AddColumn(input.ColumnName(i), input.GetColumnType(i));
 
-   DataStructures::Page<unsigned, Row *, _TABLE_BPLUS_TREE_ORDER> *cur =
-       input.GetRows().GetListHead();
+   DataStructures::Page<unsigned, Row *, _TABLE_BPLUS_TREE_ORDER> *cur = input.GetRows().GetListHead();
    while (cur) {
       for (i = 0; i < (unsigned int)cur->size; i++) {
          AddRow(cur->keys[i], cur->data[i]->cells, false);

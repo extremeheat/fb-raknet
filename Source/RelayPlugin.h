@@ -93,8 +93,7 @@ class RAK_DLL_EXPORT RelayPlugin : public PluginInterface2 {
    /// ignored \param[in] key A string to identify out system. Passed to \a key on
    /// AddParticipantOnServer() \param[in] relayPluginServerGuid the RakNetGUID of the system
    /// running RelayPlugin
-   void AddParticipantRequestFromClient(const RakString &key,
-                                        const RakNetGUID &relayPluginServerGuid);
+   void AddParticipantRequestFromClient(const RakString &key, const RakNetGUID &relayPluginServerGuid);
 
    /// \brief Remove yourself as a participant
    void RemoveParticipantRequestFromClient(const RakNetGUID &relayPluginServerGuid);
@@ -108,12 +107,11 @@ class RAK_DLL_EXPORT RelayPlugin : public PluginInterface2 {
    /// \param[in] reliability See the parameter of the same name in RakPeerInterface::Send()
    /// \param[in] orderingChannel See the parameter of the same name in RakPeerInterface::Send()
    void SendToParticipant(const RakNetGUID &relayPluginServerGuid, const RakString &destinationGuid,
-                          BitStream *bitStream, PacketPriority priority,
-                          PacketReliability reliability, char orderingChannel);
+                          BitStream *bitStream, PacketPriority priority, PacketReliability reliability,
+                          char orderingChannel);
 
-   void SendGroupMessage(const RakNetGUID &relayPluginServerGuid, BitStream *bitStream,
-                         PacketPriority priority, PacketReliability reliability,
-                         char orderingChannel);
+   void SendGroupMessage(const RakNetGUID &relayPluginServerGuid, BitStream *bitStream, PacketPriority priority,
+                         PacketReliability reliability, char orderingChannel);
    void JoinGroupRequest(const RakNetGUID &relayPluginServerGuid, RakString groupName);
    void LeaveGroup(const RakNetGUID &relayPluginServerGuid);
    void GetGroupList(const RakNetGUID &relayPluginServerGuid);
@@ -151,10 +149,8 @@ class RAK_DLL_EXPORT RelayPlugin : public PluginInterface2 {
    void OnJoinGroupRequestFromClient(Packet *packet);
    void OnLeaveGroupRequestFromClient(Packet *packet);
 
-   DataStructures::Hash<RakString, StrAndGuidAndRoom *, 8096, RakNet::RakString::ToInteger>
-       strToGuidHash;
-   DataStructures::Hash<RakNetGUID, StrAndGuidAndRoom *, 8096, RakNet::RakNetGUID::ToUint32>
-       guidToStrHash;
+   DataStructures::Hash<RakString, StrAndGuidAndRoom *, 8096, RakNet::RakString::ToInteger> strToGuidHash;
+   DataStructures::Hash<RakNetGUID, StrAndGuidAndRoom *, 8096, RakNet::RakNetGUID::ToUint32> guidToStrHash;
    DataStructures::List<RP_Group *> chatRooms;
    bool acceptAddParticipantRequests;
 };

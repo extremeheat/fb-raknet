@@ -99,9 +99,7 @@ SystemAddress &facilitator)
         return true;
 }
 */
-void NatPunchthroughClient::SetDebugInterface(NatPunchthroughDebugInterface *i) {
-   natPunchthroughDebugInterface = i;
-}
+void NatPunchthroughClient::SetDebugInterface(NatPunchthroughDebugInterface *i) { natPunchthroughDebugInterface = i; }
 
 void NatPunchthroughClient::Update(void) {
    RakNet::Time time = RakNet::GetTime();
@@ -168,8 +166,7 @@ void NatPunchthroughClient::Update(void) {
             SendTTL(sa);
 
             if (natPunchthroughDebugInterface) {
-               natPunchthroughDebugInterface->OnClientMessage(
-                   RakString("Send with TTL 2 to %s", sa.ToString(true)));
+               natPunchthroughDebugInterface->OnClientMessage(RakString("Send with TTL 2 to %s", sa.ToString(true)));
             }
 
             sp.nextActionTime = time + pc.EXTERNAL_IP_WAIT_AFTER_FIRST_TTL - delta;
@@ -236,9 +233,9 @@ void NatPunchthroughClient::Update(void) {
                sp.targetAddress.ToString(true, ipAddressString);
                char guidString[128];
                sp.targetGuid.ToString(guidString);
-               natPunchthroughDebugInterface->OnClientMessage(RakNet::RakString(
-                   "Likely bidirectional punchthrough failure to guid %s, system address %s.",
-                   guidString, ipAddressString));
+               natPunchthroughDebugInterface->OnClientMessage(
+                   RakNet::RakString("Likely bidirectional punchthrough failure to guid %s, system address %s.",
+                                     guidString, ipAddressString));
             }
 
             sp.testMode = SendPing::WAITING_AFTER_ALL_ATTEMPTS;
@@ -258,9 +255,9 @@ void NatPunchthroughClient::Update(void) {
                sp.targetAddress.ToString(true, ipAddressString);
                char guidString[128];
                sp.targetGuid.ToString(guidString);
-               natPunchthroughDebugInterface->OnClientMessage(RakNet::RakString(
-                   "Likely unidirectional punchthrough failure to guid %s, system address %s.",
-                   guidString, ipAddressString));
+               natPunchthroughDebugInterface->OnClientMessage(
+                   RakNet::RakString("Likely unidirectional punchthrough failure to guid %s, system address %s.",
+                                     guidString, ipAddressString));
             }
 
             sp.testMode = SendPing::WAITING_AFTER_ALL_ATTEMPTS;
@@ -309,9 +306,9 @@ void NatPunchthroughClient::OnPunchthroughFailure(void) {
          sp.targetAddress.ToString(true, ipAddressString);
          char guidString[128];
          sp.targetGuid.ToString(guidString);
-         natPunchthroughDebugInterface->OnClientMessage(RakNet::RakString(
-             "Failed punchthrough once. Returning failure to guid %s, system address %s to user.",
-             guidString, ipAddressString));
+         natPunchthroughDebugInterface->OnClientMessage(
+             RakNet::RakString("Failed punchthrough once. Returning failure to guid %s, system address %s to user.",
+                               guidString, ipAddressString));
       }
 
       PushFailure();
@@ -349,10 +346,10 @@ void NatPunchthroughClient::OnPunchthroughFailure(void) {
          sp.targetAddress.ToString(true, ipAddressString);
          char guidString[128];
          sp.targetGuid.ToString(guidString);
-         natPunchthroughDebugInterface->OnClientMessage(RakNet::RakString(
-             "Not connected to facilitator, so cannot retry punchthrough after first failure. "
-             "Returning failure onj guid %s, system address %s to user.",
-             guidString, ipAddressString));
+         natPunchthroughDebugInterface->OnClientMessage(
+             RakNet::RakString("Not connected to facilitator, so cannot retry punchthrough after first failure. "
+                               "Returning failure onj guid %s, system address %s to user.",
+                               guidString, ipAddressString));
       }
 
       // Failed, and can't try again because no facilitator
@@ -366,8 +363,7 @@ void NatPunchthroughClient::OnPunchthroughFailure(void) {
       char guidString[128];
       sp.targetGuid.ToString(guidString);
       natPunchthroughDebugInterface->OnClientMessage(RakNet::RakString(
-          "First punchthrough failure on guid %s, system address %s. Reattempting.", guidString,
-          ipAddressString));
+          "First punchthrough failure on guid %s, system address %s. Reattempting.", guidString, ipAddressString));
    }
 
    // Failed the first time. Add to the failure queue and try again
@@ -414,12 +410,11 @@ PluginReceiveResult NatPunchthroughClient::OnReceive(Packet *packet) {
             if (boundAddresses[i] != packet->systemAddress) {
                RakNet::BitStream outgoingBs;
                outgoingBs.Write((MessageID)ID_NAT_PING);
-               uint16_t externalPort =
-                   rakPeerInterface->GetExternalID(packet->systemAddress).GetPort();
+               uint16_t externalPort = rakPeerInterface->GetExternalID(packet->systemAddress).GetPort();
                outgoingBs.Write(externalPort);
-               rakPeerInterface->SendOutOfBand(
-                   (const char *)boundAddresses[i].ToString(false), boundAddresses[i].GetPort(),
-                   (const char *)outgoingBs.GetData(), outgoingBs.GetNumberOfBytesUsed());
+               rakPeerInterface->SendOutOfBand((const char *)boundAddresses[i].ToString(false),
+                                               boundAddresses[i].GetPort(), (const char *)outgoingBs.GetData(),
+                                               outgoingBs.GetNumberOfBytesUsed());
                break;
             }
          }
@@ -439,8 +434,8 @@ PluginReceiveResult NatPunchthroughClient::OnReceive(Packet *packet) {
 
             if (natPunchthroughDebugInterface)
                natPunchthroughDebugInterface->OnClientMessage(
-                   RakString("HAS_PORT_STRIDE %i. First external port %i. Second external port %i.",
-                             portStride, externalPort, externalPort2));
+                   RakString("HAS_PORT_STRIDE %i. First external port %i. Second external port %i.", portStride,
+                             externalPort, externalPort2));
 
             SendQueuedOpenNAT();
             return RR_STOP_PROCESSING_AND_DEALLOCATE;
@@ -459,23 +454,21 @@ PluginReceiveResult NatPunchthroughClient::OnReceive(Packet *packet) {
             packet->systemAddress.ToString(true, ipAddressString);
             // sp.targetGuid==packet->guid is because the internal IP addresses reported may include
             // loopbacks not reported by RakPeer::IsLocalIP()
-            if (packet->data[1] == ID_NAT_ESTABLISH_UNIDIRECTIONAL &&
-                sp.targetGuid == packet->guid) {
+            if (packet->data[1] == ID_NAT_ESTABLISH_UNIDIRECTIONAL && sp.targetGuid == packet->guid) {
                if (sp.testMode != SendPing::PUNCHING_FIXED_PORT) {
                   sp.testMode = SendPing::PUNCHING_FIXED_PORT;
                   sp.retryCount += sp.attemptCount * pc.UDP_SENDS_PER_PORT_EXTERNAL;
                   sp.targetAddress = packet->systemAddress;
                   // Keeps trying until the other side gives up too, in case it is unidirectional
-                  sp.punchingFixedPortAttempts =
-                      pc.UDP_SENDS_PER_PORT_EXTERNAL * (pc.MAX_PREDICTIVE_PORT_RANGE + 1);
+                  sp.punchingFixedPortAttempts = pc.UDP_SENDS_PER_PORT_EXTERNAL * (pc.MAX_PREDICTIVE_PORT_RANGE + 1);
 
                   if (natPunchthroughDebugInterface) {
                      char guidString[128];
                      sp.targetGuid.ToString(guidString);
-                     natPunchthroughDebugInterface->OnClientMessage(RakNet::RakString(
-                         "PUNCHING_FIXED_PORT: Received ID_NAT_ESTABLISH_UNIDIRECTIONAL "
-                         "from guid %s, system address %s.",
-                         guidString, ipAddressString));
+                     natPunchthroughDebugInterface->OnClientMessage(
+                         RakNet::RakString("PUNCHING_FIXED_PORT: Received ID_NAT_ESTABLISH_UNIDIRECTIONAL "
+                                           "from guid %s, system address %s.",
+                                           guidString, ipAddressString));
                   }
                } else {
                   if (natPunchthroughDebugInterface) {
@@ -489,8 +482,7 @@ PluginReceiveResult NatPunchthroughClient::OnReceive(Packet *packet) {
                }
 
                SendOutOfBand(sp.targetAddress, ID_NAT_ESTABLISH_BIDIRECTIONAL);
-            } else if (packet->data[1] == ID_NAT_ESTABLISH_BIDIRECTIONAL &&
-                       sp.targetGuid == packet->guid) {
+            } else if (packet->data[1] == ID_NAT_ESTABLISH_BIDIRECTIONAL && sp.targetGuid == packet->guid) {
                // They send back our port
                unsigned short ourExternalPort;
                bs.Read(ourExternalPort);
@@ -511,11 +503,11 @@ PluginReceiveResult NatPunchthroughClient::OnReceive(Packet *packet) {
                         hasPortStride = HAS_PORT_STRIDE;
 
                         if (natPunchthroughDebugInterface) {
-                           natPunchthroughDebugInterface->OnClientMessage(RakString(
-                               "ID_NAT_ESTABLISH_BIDIRECTIONAL: Estimated port stride from "
-                               "incoming "
-                               "connection at %i. ourExternalPort=%i mostRecentExternalPort=%i",
-                               portStride, ourExternalPort, mostRecentExternalPort));
+                           natPunchthroughDebugInterface->OnClientMessage(
+                               RakString("ID_NAT_ESTABLISH_BIDIRECTIONAL: Estimated port stride from "
+                                         "incoming "
+                                         "connection at %i. ourExternalPort=%i mostRecentExternalPort=%i",
+                                         portStride, ourExternalPort, mostRecentExternalPort));
                         }
 
                         SendQueuedOpenNAT();
@@ -526,8 +518,7 @@ PluginReceiveResult NatPunchthroughClient::OnReceive(Packet *packet) {
 
                      if (natPunchthroughDebugInterface) {
                         natPunchthroughDebugInterface->OnClientMessage(RakString(
-                            "ID_NAT_ESTABLISH_BIDIRECTIONAL: New mostRecentExternalPort %i",
-                            mostRecentExternalPort));
+                            "ID_NAT_ESTABLISH_BIDIRECTIONAL: New mostRecentExternalPort %i", mostRecentExternalPort));
                      }
                   }
                }
@@ -544,13 +535,13 @@ PluginReceiveResult NatPunchthroughClient::OnReceive(Packet *packet) {
                   char guidString[128];
                   sp.targetGuid.ToString(guidString);
                   if (removedFromFailureQueue)
-                     natPunchthroughDebugInterface->OnClientMessage(RakNet::RakString(
-                         "Punchthrough to guid %s, system address %s succeeded on 2nd attempt.",
-                         guidString, ipAddressString));
+                     natPunchthroughDebugInterface->OnClientMessage(
+                         RakNet::RakString("Punchthrough to guid %s, system address %s succeeded on 2nd attempt.",
+                                           guidString, ipAddressString));
                   else
-                     natPunchthroughDebugInterface->OnClientMessage(RakNet::RakString(
-                         "Punchthrough to guid %s, system address %s succeeded on 1st attempt.",
-                         guidString, ipAddressString));
+                     natPunchthroughDebugInterface->OnClientMessage(
+                         RakNet::RakString("Punchthrough to guid %s, system address %s succeeded on 1st attempt.",
+                                           guidString, ipAddressString));
                }
             }
 
@@ -594,8 +585,7 @@ PluginReceiveResult NatPunchthroughClient::OnReceive(Packet *packet) {
          // UpdateGroupPunchOnNatResult(packet->systemAddress, targetGuid,
          // UNASSIGNED_SYSTEM_ADDRESS, 2);
 
-         if (packet->data[0] == ID_NAT_CONNECTION_TO_TARGET_LOST ||
-             packet->data[0] == ID_NAT_TARGET_UNRESPONSIVE) {
+         if (packet->data[0] == ID_NAT_CONNECTION_TO_TARGET_LOST || packet->data[0] == ID_NAT_TARGET_UNRESPONSIVE) {
             uint16_t sessionId;
             incomingBs.Read(sessionId);
             if (sessionId != sp.sessionId) break;
@@ -607,8 +597,8 @@ PluginReceiveResult NatPunchthroughClient::OnReceive(Packet *packet) {
                if (natPunchthroughDebugInterface) {
                   char guidString[128];
                   targetGuid.ToString(guidString);
-                  natPunchthroughDebugInterface->OnClientMessage(RakNet::RakString(
-                      "Punchthrough retry to guid %s failed due to %s.", guidString, reason));
+                  natPunchthroughDebugInterface->OnClientMessage(
+                      RakNet::RakString("Punchthrough retry to guid %s failed due to %s.", guidString, reason));
                }
 
                // If the retry target is not connected, or loses connection, or is not responsive,
@@ -632,8 +622,8 @@ PluginReceiveResult NatPunchthroughClient::OnReceive(Packet *packet) {
          if (natPunchthroughDebugInterface) {
             char guidString[128];
             targetGuid.ToString(guidString);
-            natPunchthroughDebugInterface->OnClientMessage(RakNet::RakString(
-                "Punchthrough attempt to guid %s failed due to %s.", guidString, reason));
+            natPunchthroughDebugInterface->OnClientMessage(
+                RakNet::RakString("Punchthrough attempt to guid %s failed due to %s.", guidString, reason));
          }
 
          // Stop trying punchthrough
@@ -750,8 +740,7 @@ const char *TestModeToString(NatPunchthroughClient::SendPing::TestMode tm) {
          // 		case NatPunchthroughClient::SendPing::SEND_WITH_TTL:
          // 			return "SEND_WITH_TTL";
          // 		break;
-      case NatPunchthroughClient::SendPing::
-          TESTING_EXTERNAL_IPS_FACILITATOR_PORT_TO_FACILITATOR_PORT:
+      case NatPunchthroughClient::SendPing::TESTING_EXTERNAL_IPS_FACILITATOR_PORT_TO_FACILITATOR_PORT:
          return "TESTING_EXTERNAL_IPS_FACILITATOR_PORT_TO_FACILITATOR_PORT";
          break;
       case NatPunchthroughClient::SendPing::TESTING_EXTERNAL_IPS_1024_TO_FACILITATOR_PORT:
@@ -784,8 +773,8 @@ void NatPunchthroughClient::SendOutOfBand(SystemAddress sa, MessageID oobId) {
    if (oobId == ID_NAT_ESTABLISH_BIDIRECTIONAL) oob.Write(sa.GetPort());
    char ipAddressString[32];
    sa.ToString(false, ipAddressString);
-   rakPeerInterface->SendOutOfBand((const char *)ipAddressString, sa.GetPort(),
-                                   (const char *)oob.GetData(), oob.GetNumberOfBytesUsed());
+   rakPeerInterface->SendOutOfBand((const char *)ipAddressString, sa.GetPort(), (const char *)oob.GetData(),
+                                   oob.GetNumberOfBytesUsed());
 
    if (natPunchthroughDebugInterface) {
       sa.ToString(true, ipAddressString);
@@ -798,18 +787,18 @@ void NatPunchthroughClient::SendOutOfBand(SystemAddress sa, MessageID oobId) {
       RakNet::Time serverTime = RakNet::GetTime() + clockDifferential;
 
       if (oobId == ID_NAT_ESTABLISH_UNIDIRECTIONAL)
-         natPunchthroughDebugInterface->OnClientMessage(RakNet::RakString(
-             "%lld: %s: OOB ID_NAT_ESTABLISH_UNIDIRECTIONAL to guid %s, system address %s.\n",
-             serverTime, TestModeToString(sp.testMode), guidString, ipAddressString));
+         natPunchthroughDebugInterface->OnClientMessage(
+             RakNet::RakString("%lld: %s: OOB ID_NAT_ESTABLISH_UNIDIRECTIONAL to guid %s, system address %s.\n",
+                               serverTime, TestModeToString(sp.testMode), guidString, ipAddressString));
       else
-         natPunchthroughDebugInterface->OnClientMessage(RakNet::RakString(
-             "%lld: %s: OOB ID_NAT_ESTABLISH_BIDIRECTIONAL to guid %s, system address %s.\n",
-             serverTime, TestModeToString(sp.testMode), guidString, ipAddressString));
+         natPunchthroughDebugInterface->OnClientMessage(
+             RakNet::RakString("%lld: %s: OOB ID_NAT_ESTABLISH_BIDIRECTIONAL to guid %s, system address %s.\n",
+                               serverTime, TestModeToString(sp.testMode), guidString, ipAddressString));
    }
 }
 
-void NatPunchthroughClient::OnNewConnection(const SystemAddress &systemAddress,
-                                            RakNetGUID rakNetGUID, bool isIncoming) {
+void NatPunchthroughClient::OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
+                                            bool isIncoming) {
    (void)rakNetGUID;
    (void)isIncoming;
 
@@ -820,8 +809,7 @@ void NatPunchthroughClient::OnNewConnection(const SystemAddress &systemAddress,
 
       if (natPunchthroughDebugInterface) {
          natPunchthroughDebugInterface->OnClientMessage(
-             RakNet::RakString("OnNewConnection mostRecentExternalPort first time set to %i",
-                               mostRecentExternalPort));
+             RakNet::RakString("OnNewConnection mostRecentExternalPort first time set to %i", mostRecentExternalPort));
       }
    }
 
@@ -842,8 +830,7 @@ void NatPunchthroughClient::OnNewConnection(const SystemAddress &systemAddress,
    */
 }
 
-void NatPunchthroughClient::OnClosedConnection(const SystemAddress &systemAddress,
-                                               RakNetGUID rakNetGUID,
+void NatPunchthroughClient::OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                                PI2_LostConnectionReason lostConnectionReason) {
    (void)systemAddress;
    (void)rakNetGUID;
@@ -889,8 +876,7 @@ void NatPunchthroughClient::GetUPNPPortMappings(char *externalPort, char *intern
    rakPeerInterface->GetSockets(sockets);
    Itoa(sockets[0]->GetBoundAddress().GetPort(), internalPort, 10);
    if (mostRecentExternalPort == 0)
-      mostRecentExternalPort =
-          rakPeerInterface->GetExternalID(natPunchthroughServerAddress).GetPort();
+      mostRecentExternalPort = rakPeerInterface->GetExternalID(natPunchthroughServerAddress).GetPort();
    Itoa(mostRecentExternalPort, externalPort, 10);
 }
 
@@ -932,9 +918,8 @@ void NatPunchthroughClient::OnGetMostRecentPort(Packet *packet) {
       RakAssert(mostRecentExternalPort != 0);
 
       if (natPunchthroughDebugInterface) {
-         natPunchthroughDebugInterface->OnClientMessage(
-             RakNet::RakString("OnGetMostRecentPort mostRecentExternalPort first time set to %i",
-                               mostRecentExternalPort));
+         natPunchthroughDebugInterface->OnClientMessage(RakNet::RakString(
+             "OnGetMostRecentPort mostRecentExternalPort first time set to %i", mostRecentExternalPort));
       }
    }
 
@@ -945,8 +930,7 @@ void NatPunchthroughClient::OnGetMostRecentPort(Packet *packet) {
       portWithStride = mostRecentExternalPort;
    outgoingBs.Write(portWithStride);
 
-   rakPeerInterface->Send(&outgoingBs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, packet->systemAddress,
-                          false);
+   rakPeerInterface->Send(&outgoingBs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, packet->systemAddress, false);
    sp.facilitator = packet->systemAddress;
 }
 /*
@@ -976,8 +960,7 @@ void NatPunchthroughClient::SendQueuedOpenNAT(void) {
    }
 }
 
-void NatPunchthroughClient::SendPunchthrough(RakNetGUID destination,
-                                             const SystemAddress &facilitator) {
+void NatPunchthroughClient::SendPunchthrough(RakNetGUID destination, const SystemAddress &facilitator) {
    RakNet::BitStream outgoingBs;
    outgoingBs.Write((MessageID)ID_NAT_PUNCHTHROUGH_REQUEST);
    outgoingBs.Write(destination);

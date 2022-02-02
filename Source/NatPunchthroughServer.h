@@ -47,15 +47,13 @@ struct RAK_DLL_EXPORT NatPunchthroughServerDebugInterface {
 };
 
 /// \ingroup NAT_PUNCHTHROUGH_GROUP
-struct RAK_DLL_EXPORT NatPunchthroughServerDebugInterface_Printf
-    : public NatPunchthroughServerDebugInterface {
+struct RAK_DLL_EXPORT NatPunchthroughServerDebugInterface_Printf : public NatPunchthroughServerDebugInterface {
    virtual void OnServerMessage(const char *msg);
 };
 
 #if _RAKNET_SUPPORT_PacketLogger == 1
 /// \ingroup NAT_PUNCHTHROUGH_GROUP
-struct RAK_DLL_EXPORT NatPunchthroughServerDebugInterface_PacketLogger
-    : public NatPunchthroughServerDebugInterface {
+struct RAK_DLL_EXPORT NatPunchthroughServerDebugInterface_PacketLogger : public NatPunchthroughServerDebugInterface {
    // Set to non-zero to write to the packetlogger!
    PacketLogger *pl;
 
@@ -96,8 +94,7 @@ class RAK_DLL_EXPORT NatPunchthroughServer : public PluginInterface2 {
    /// \internal For plugin handling
    virtual void OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                    PI2_LostConnectionReason lostConnectionReason);
-   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
-                                bool isIncoming);
+   virtual void OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID, bool isIncoming);
 
    // Each connected user has a ready state. Ready means ready for nat punchthrough.
    struct User;
@@ -134,8 +131,7 @@ class RAK_DLL_EXPORT NatPunchthroughServer : public PluginInterface2 {
 
   protected:
    void OnNATPunchthroughRequest(Packet *packet);
-   DataStructures::OrderedList<RakNetGUID, User *, NatPunchthroughServer::NatPunchthroughUserComp>
-       users;
+   DataStructures::OrderedList<RakNetGUID, User *, NatPunchthroughServer::NatPunchthroughUserComp> users;
 
    void OnGetMostRecentPort(Packet *packet);
    void OnClientReady(Packet *packet);

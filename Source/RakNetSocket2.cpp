@@ -58,17 +58,13 @@ using namespace RakNet;
 #define INVALID_SOCKET -1
 #endif
 
-void RakNetSocket2Allocator::DeallocRNS2(RakNetSocket2 *s) {
-   RakNet::OP_DELETE(s, _FILE_AND_LINE_);
-}
+void RakNetSocket2Allocator::DeallocRNS2(RakNetSocket2 *s) { RakNet::OP_DELETE(s, _FILE_AND_LINE_); }
 
 RakNetSocket2::RakNetSocket2() { eventHandler = 0; }
 
 RakNetSocket2::~RakNetSocket2() {}
 
-void RakNetSocket2::SetRecvEventHandler(RNS2EventHandler *_eventHandler) {
-   eventHandler = _eventHandler;
-}
+void RakNetSocket2::SetRecvEventHandler(RNS2EventHandler *_eventHandler) { eventHandler = _eventHandler; }
 
 RNS2Type RakNetSocket2::GetSocketType(void) const { return socketType; }
 
@@ -114,9 +110,7 @@ void RakNetSocket2::GetMyIP(SystemAddress addresses[MAXIMUM_NUMBER_OF_INTERNAL_I
 #endif
 }
 
-unsigned int RakNetSocket2::GetUserConnectionSocketIndex(void) const {
-   return userConnectionSocketIndex;
-}
+unsigned int RakNetSocket2::GetUserConnectionSocketIndex(void) const { return userConnectionSocketIndex; }
 
 void RakNetSocket2::SetUserConnectionSocketIndex(unsigned int i) { userConnectionSocketIndex = i; }
 
@@ -204,11 +198,9 @@ void RNS2_NativeClient::DeallocSP(RNS2_SendParameters_NativeClient *sp) {
    RakNet::OP_DELETE(sp, _FILE_AND_LINE_);
 }
 
-RNS2_SendParameters_NativeClient *RNS2_NativeClient::CloneSP(RNS2_SendParameters *sp,
-                                                             RNS2_NativeClient *socket2,
+RNS2_SendParameters_NativeClient *RNS2_NativeClient::CloneSP(RNS2_SendParameters *sp, RNS2_NativeClient *socket2,
                                                              const char *file, unsigned int line) {
-   RNS2_SendParameters_NativeClient *spNew =
-       RakNet::OP_NEW<RNS2_SendParameters_NativeClient>(file, line);
+   RNS2_SendParameters_NativeClient *spNew = RakNet::OP_NEW<RNS2_SendParameters_NativeClient>(file, line);
    spNew->data = (char *)rakMalloc(sp->length);
    memcpy(spNew->data, sp->data, sp->length);
    spNew->length = sp->length;
@@ -234,8 +226,7 @@ void RNS2_NativeClient::onSendTo(void *pData, int32_t dataSize) {
    //		return;
 }
 
-RNS2SendResult RNS2_NativeClient::Send(RNS2_SendParameters *sendParameters, const char *file,
-                                       unsigned int line) {
+RNS2SendResult RNS2_NativeClient::Send(RNS2_SendParameters *sendParameters, const char *file, unsigned int line) {
    if (bindState == BS_FAILED) return -1;
 
    // This is called from multiple threads. Always buffer the send, until native client is
@@ -244,8 +235,7 @@ RNS2SendResult RNS2_NativeClient::Send(RNS2_SendParameters *sendParameters, cons
    return sendParameters->length;
 }
 
-void RNS2_NativeClient::BufferSend(RNS2_SendParameters *sendParameters, const char *file,
-                                   unsigned int line) {
+void RNS2_NativeClient::BufferSend(RNS2_SendParameters *sendParameters, const char *file, unsigned int line) {
    if (bindState == BS_FAILED) return;
 
    RNS2_SendParameters_NativeClient *sp = CloneSP(sendParameters, this, file, line);
@@ -274,8 +264,7 @@ void RNS2_NativeClient::Update(void) {
 }
 
 #else  // defined(__native_client__)
-bool IRNS2_Berkley::IsPortInUse(unsigned short port, const char *hostAddress,
-                                unsigned short addressFamily, int type) {
+bool IRNS2_Berkley::IsPortInUse(unsigned short port, const char *hostAddress, unsigned short addressFamily, int type) {
    RNS2_BerkleyBindParameters bbp;
    bbp.remotePortRakNetWasStartedOn_PS3_PS4_PSP2 = 0;
    bbp.port = port;
@@ -296,15 +285,14 @@ bool IRNS2_Berkley::IsPortInUse(unsigned short port, const char *hostAddress,
 }
 
 #if defined(__APPLE__)
-void SocketReadCallback(CFSocketRef s, CFSocketCallBackType type, CFDataRef address,
-                        const void *data, void *info)
+void SocketReadCallback(CFSocketRef s, CFSocketCallBackType type, CFDataRef address, const void *data, void *info)
 // This C routine is called by CFSocket when there's data waiting on our
 // UDP socket.  It just redirects the call to Objective-C code.
 {}
 #endif
 
-RNS2BindResult RNS2_Berkley::BindShared(RNS2_BerkleyBindParameters *bindParameters,
-                                        const char *file, unsigned int line) {
+RNS2BindResult RNS2_Berkley::BindShared(RNS2_BerkleyBindParameters *bindParameters, const char *file,
+                                        unsigned int line) {
    RNS2BindResult br;
 #if RAKNET_SUPPORT_IPV6 == 1
    br = BindSharedIPV4And6(bindParameters, file, line);
@@ -420,8 +408,7 @@ RNS2_Windows::RNS2_Windows() { slo = 0; }
 
 RNS2_Windows::~RNS2_Windows() {}
 
-RNS2BindResult RNS2_Windows::Bind(RNS2_BerkleyBindParameters *bindParameters, const char *file,
-                                  unsigned int line) {
+RNS2BindResult RNS2_Windows::Bind(RNS2_BerkleyBindParameters *bindParameters, const char *file, unsigned int line) {
    RNS2BindResult bindResult = BindShared(bindParameters, file, line);
    if (bindResult == BR_FAILED_TO_BIND_SOCKET) {
       // Sometimes windows will fail if the socket is recreated too quickly
@@ -431,12 +418,10 @@ RNS2BindResult RNS2_Windows::Bind(RNS2_BerkleyBindParameters *bindParameters, co
    return bindResult;
 }
 
-RNS2SendResult RNS2_Windows::Send(RNS2_SendParameters *sendParameters, const char *file,
-                                  unsigned int line) {
+RNS2SendResult RNS2_Windows::Send(RNS2_SendParameters *sendParameters, const char *file, unsigned int line) {
    if (slo) {
       RNS2SendResult len;
-      len = slo->RakNetSendTo(sendParameters->data, sendParameters->length,
-                              sendParameters->systemAddress);
+      len = slo->RakNetSendTo(sendParameters->data, sendParameters->length, sendParameters->systemAddress);
       if (len >= 0) return len;
    }
    return Send_Windows_Linux_360NoVDP(rns2Socket, sendParameters, file, line);
@@ -450,13 +435,11 @@ void RNS2_Windows::SetSocketLayerOverride(SocketLayerOverride *_slo) { slo = _sl
 
 SocketLayerOverride *RNS2_Windows::GetSocketLayerOverride(void) { return slo; }
 #else
-RNS2BindResult RNS2_Linux::Bind(RNS2_BerkleyBindParameters *bindParameters, const char *file,
-                                unsigned int line) {
+RNS2BindResult RNS2_Linux::Bind(RNS2_BerkleyBindParameters *bindParameters, const char *file, unsigned int line) {
    return BindShared(bindParameters, file, line);
 }
 
-RNS2SendResult RNS2_Linux::Send(RNS2_SendParameters *sendParameters, const char *file,
-                                unsigned int line) {
+RNS2SendResult RNS2_Linux::Send(RNS2_SendParameters *sendParameters, const char *file, unsigned int line) {
    return Send_Windows_Linux_360NoVDP(rns2Socket, sendParameters, file, line);
 }
 

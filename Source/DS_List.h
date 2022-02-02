@@ -71,8 +71,7 @@ class RAK_DLL_EXPORT List {
    /// \brief Insert an element at position \a position in the list.
    /// \param[in] input The new element.
    /// \param[in] position The position of the new element.
-   void Insert(const list_type &input, const unsigned int position, const char *file,
-               unsigned int line);
+   void Insert(const list_type &input, const unsigned int position, const char *file, unsigned int line);
 
    /// \brief Insert at the end of the list.
    /// \param[in] input The new element.
@@ -84,8 +83,8 @@ class RAK_DLL_EXPORT List {
    /// \param[in] input The element to replace at position @em position.
    /// \param[in] filler The element use to fill new allocated capacity.
    /// \param[in] position The position of input in the list.
-   void Replace(const list_type &input, const list_type filler, const unsigned int position,
-                const char *file, unsigned int line);
+   void Replace(const list_type &input, const list_type filler, const unsigned int position, const char *file,
+                unsigned int line);
 
    /// \brief Replace the last element of the list by \a input.
    /// \param[in] input The element used to replace the last element.
@@ -224,8 +223,7 @@ inline list_type &List<list_type>::Pop(void) {
 }
 
 template <class list_type>
-void List<list_type>::Insert(const list_type &input, const unsigned int position, const char *file,
-                             unsigned int line) {
+void List<list_type>::Insert(const list_type &input, const unsigned int position, const char *file, unsigned int line) {
 #ifdef _DEBUG
    if (position > list_size) {
       RakAssert(position <= list_size);
@@ -245,8 +243,7 @@ void List<list_type>::Insert(const list_type &input, const unsigned int position
       new_array = RakNet::OP_NEW_ARRAY<list_type>(allocation_size, file, line);
 
       // copy old array over
-      for (unsigned int counter = 0; counter < list_size; ++counter)
-         new_array[counter] = listArray[counter];
+      for (unsigned int counter = 0; counter < list_size; ++counter) new_array[counter] = listArray[counter];
 
       // Don't call constructors, assignment operators, etc.
       // memcpy(new_array, listArray, list_size*sizeof(list_type));
@@ -258,8 +255,7 @@ void List<list_type>::Insert(const list_type &input, const unsigned int position
    }
 
    // Move the elements in the list to make room
-   for (unsigned int counter = list_size; counter != position; counter--)
-      listArray[counter] = listArray[counter - 1];
+   for (unsigned int counter = list_size; counter != position; counter--) listArray[counter] = listArray[counter - 1];
 
    // Don't call constructors, assignment operators, etc.
    // memmove(listArray+position+1, listArray+position, (list_size-position)*sizeof(list_type));
@@ -287,8 +283,7 @@ void List<list_type>::Insert(const list_type &input, const char *file, unsigned 
 
       if (listArray) {
          // copy old array over
-         for (unsigned int counter = 0; counter < list_size; ++counter)
-            new_array[counter] = listArray[counter];
+         for (unsigned int counter = 0; counter < list_size; ++counter) new_array[counter] = listArray[counter];
 
          // Don't call constructors, assignment operators, etc.
          // memcpy(new_array, listArray, list_size*sizeof(list_type));
@@ -307,9 +302,8 @@ void List<list_type>::Insert(const list_type &input, const char *file, unsigned 
 }
 
 template <class list_type>
-inline void List<list_type>::Replace(const list_type &input, const list_type filler,
-                                     const unsigned int position, const char *file,
-                                     unsigned int line) {
+inline void List<list_type>::Replace(const list_type &input, const list_type filler, const unsigned int position,
+                                     const char *file, unsigned int line) {
    if ((list_size > 0) && (position < list_size)) {
       // Direct replacement
       listArray[position] = input;
@@ -323,8 +317,7 @@ inline void List<list_type>::Replace(const list_type &input, const list_type fil
 
          // copy old array over
 
-         for (unsigned int counter = 0; counter < list_size; ++counter)
-            new_array[counter] = listArray[counter];
+         for (unsigned int counter = 0; counter < list_size; ++counter) new_array[counter] = listArray[counter];
 
          // Don't call constructors, assignment operators, etc.
          // memcpy(new_array, listArray, list_size*sizeof(list_type));
@@ -430,8 +423,7 @@ void List<list_type>::Compress(const char *file, unsigned int line) {
    new_array = RakNet::OP_NEW_ARRAY<list_type>(allocation_size, file, line);
 
    // copy old array over
-   for (unsigned int counter = 0; counter < list_size; ++counter)
-      new_array[counter] = listArray[counter];
+   for (unsigned int counter = 0; counter < list_size; ++counter) new_array[counter] = listArray[counter];
 
    // Don't call constructors, assignment operators, etc.
    // memcpy(new_array, listArray, list_size*sizeof(list_type));
@@ -458,8 +450,7 @@ void List<list_type>::Preallocate(unsigned countNeeded, const char *file, unsign
 
       if (listArray) {
          // copy old array over
-         for (unsigned int counter = 0; counter < list_size; ++counter)
-            new_array[counter] = listArray[counter];
+         for (unsigned int counter = 0; counter < list_size; ++counter) new_array[counter] = listArray[counter];
 
          // Don't call constructors, assignment operators, etc.
          // memcpy(new_array, listArray, list_size*sizeof(list_type));

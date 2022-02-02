@@ -42,9 +42,7 @@ SimpleMutex &GetPoolMutex(void) {
    return poolMutex;
 }
 
-int RakNet::RakString::RakStringComp(RakString const &key, RakString const &data) {
-   return key.StrCmp(data);
-}
+int RakNet::RakString::RakStringComp(RakString const &key, RakString const &data) { return key.StrCmp(data); }
 
 RakString::RakString() { sharedString = &emptyString; }
 
@@ -143,8 +141,7 @@ void RakString::Realloc(SharedString *sharedString, size_t bytes) {
       strcpy(sharedString->bigString, sharedString->smallString);
       sharedString->c_str = sharedString->bigString;
    } else if (oldBytes > smallStringSize) {
-      sharedString->bigString =
-          (char *)rakRealloc_Ex(sharedString->bigString, newBytes, _FILE_AND_LINE_);
+      sharedString->bigString = (char *)rakRealloc_Ex(sharedString->bigString, newBytes, _FILE_AND_LINE_);
       sharedString->c_str = sharedString->bigString;
    }
    sharedString->bytesUsed = newBytes;
@@ -204,21 +201,13 @@ bool RakString::operator==(const char *str) const { return strcmp(sharedString->
 
 bool RakString::operator==(char *str) const { return strcmp(sharedString->c_str, str) == 0; }
 
-bool RakString::operator<(const RakString &right) const {
-   return strcmp(sharedString->c_str, right.C_String()) < 0;
-}
+bool RakString::operator<(const RakString &right) const { return strcmp(sharedString->c_str, right.C_String()) < 0; }
 
-bool RakString::operator<=(const RakString &right) const {
-   return strcmp(sharedString->c_str, right.C_String()) <= 0;
-}
+bool RakString::operator<=(const RakString &right) const { return strcmp(sharedString->c_str, right.C_String()) <= 0; }
 
-bool RakString::operator>(const RakString &right) const {
-   return strcmp(sharedString->c_str, right.C_String()) > 0;
-}
+bool RakString::operator>(const RakString &right) const { return strcmp(sharedString->c_str, right.C_String()) > 0; }
 
-bool RakString::operator>=(const RakString &right) const {
-   return strcmp(sharedString->c_str, right.C_String()) >= 0;
-}
+bool RakString::operator>=(const RakString &right) const { return strcmp(sharedString->c_str, right.C_String()) >= 0; }
 
 bool RakString::operator!=(const RakString &rhs) const {
    return strcmp(sharedString->c_str, rhs.sharedString->c_str) != 0;
@@ -270,8 +259,7 @@ const RakNet::RakString operator+(const RakNet::RakString &lhs, const RakNet::Ra
       for (i = 0; i < 128; i++) {
          //	RakString::freeList.Insert(RakString::sharedStringFreeList+i+RakString::sharedStringFreeListAllocationCount);
          RakString::SharedString *ss;
-         ss = (RakString::SharedString *)rakMalloc_Ex(sizeof(RakString::SharedString),
-                                                      _FILE_AND_LINE_);
+         ss = (RakString::SharedString *)rakMalloc_Ex(sizeof(RakString::SharedString), _FILE_AND_LINE_);
          ss->refCountMutex = RakNet::OP_NEW<SimpleMutex>(_FILE_AND_LINE_);
          RakString::freeList.Insert(ss, _FILE_AND_LINE_);
       }
@@ -402,7 +390,7 @@ WCHAR *RakString::ToWideChar(void) {
    int cchUTF16 = ::MultiByteToWideChar(CP_UTF8,              // convert from UTF-8
                                         0,                    // Flags
                                         sharedString->c_str,  // source UTF-8 string
-                                        GetLength() + 1,  // total length of source UTF-8 string,
+                                        GetLength() + 1,      // total length of source UTF-8 string,
                                         // in CHAR's (= bytes), including end-of-string \0
                                         NULL,  // unused - no conversion done in this step
                                         0      // request size of destination buffer, in WCHAR's
@@ -622,17 +610,13 @@ void RakString::RemoveCharacter(char c) {
    if (writeIndex == 0) Clear();
 }
 
-int RakString::StrCmp(const RakString &rhs) const {
-   return strcmp(sharedString->c_str, rhs.C_String());
-}
+int RakString::StrCmp(const RakString &rhs) const { return strcmp(sharedString->c_str, rhs.C_String()); }
 
 int RakString::StrNCmp(const RakString &rhs, size_t num) const {
    return strncmp(sharedString->c_str, rhs.C_String(), num);
 }
 
-int RakString::StrICmp(const RakString &rhs) const {
-   return _stricmp(sharedString->c_str, rhs.C_String());
-}
+int RakString::StrICmp(const RakString &rhs) const { return _stricmp(sharedString->c_str, rhs.C_String()); }
 
 void RakString::Printf(void) { RAKNET_DEBUG_PRINTF("%s", sharedString->c_str); }
 
@@ -695,8 +679,7 @@ bool RakString::IsEmailAddress(void) const {
    size_t strLen = strlen(sharedString->c_str);
    if (strLen < 6)  // a@b.de
       return false;
-   if (sharedString->c_str[strLen - 4] != '.' &&
-       sharedString->c_str[strLen - 3] != '.')  // .com, .net., .org, .de
+   if (sharedString->c_str[strLen - 4] != '.' && sharedString->c_str[strLen - 3] != '.')  // .com, .net., .org, .de
       return false;
    unsigned i;
    // Has non-printable?
@@ -791,8 +774,7 @@ RakNet::RakString &RakString::URLDecode(void) {
    return *this;
 }
 
-void RakString::SplitURI(RakNet::RakString &header, RakNet::RakString &domain,
-                         RakNet::RakString &path) {
+void RakString::SplitURI(RakNet::RakString &header, RakNet::RakString &domain, RakNet::RakString &path) {
    header.Clear();
    domain.Clear();
    path.Clear();
@@ -842,8 +824,7 @@ RakNet::RakString &RakString::SQLEscape(void) {
    int escapedCharacterCount = 0;
    int index;
    for (index = 0; index < strLen; index++) {
-      if (sharedString->c_str[index] == '\'' || sharedString->c_str[index] == '"' ||
-          sharedString->c_str[index] == '\\')
+      if (sharedString->c_str[index] == '\'' || sharedString->c_str[index] == '"' || sharedString->c_str[index] == '\\')
          escapedCharacterCount++;
    }
    if (escapedCharacterCount == 0) return *this;
@@ -865,9 +846,8 @@ RakNet::RakString &RakString::SQLEscape(void) {
    return *this;
 }
 
-RakNet::RakString RakString::FormatForPUTOrPost(const char *type, const char *uri,
-                                                const char *contentType, const char *body,
-                                                const char *extraHeaders) {
+RakNet::RakString RakString::FormatForPUTOrPost(const char *type, const char *uri, const char *contentType,
+                                                const char *body, const char *extraHeaders) {
    RakString out;
    RakString host;
    RakString remotePath;
@@ -1036,8 +1016,7 @@ void RakString::SerializeCompressed(BitStream *bs, uint8_t languageId, bool writ
    SerializeCompressed(C_String(), bs, languageId, writeLanguageId);
 }
 
-void RakString::SerializeCompressed(const char *str, BitStream *bs, uint8_t languageId,
-                                    bool writeLanguageId) {
+void RakString::SerializeCompressed(const char *str, BitStream *bs, uint8_t languageId, bool writeLanguageId) {
    if (writeLanguageId) bs->WriteCompressed(languageId);
    StringCompressor::Instance()->EncodeString(str, 0xFFFF, bs, languageId);
 }
@@ -1124,8 +1103,7 @@ void RakString::Allocate(size_t len) {
          //_FILE_AND_LINE_), _FILE_AND_LINE_);
 
          RakString::SharedString *ss;
-         ss = (RakString::SharedString *)rakMalloc_Ex(sizeof(RakString::SharedString),
-                                                      _FILE_AND_LINE_);
+         ss = (RakString::SharedString *)rakMalloc_Ex(sizeof(RakString::SharedString), _FILE_AND_LINE_);
          ss->refCountMutex = RakNet::OP_NEW<SimpleMutex>(_FILE_AND_LINE_);
          RakString::freeList.Insert(ss, _FILE_AND_LINE_);
       }
@@ -1236,9 +1214,7 @@ unsigned long RakString::ToInteger(const char *str) {
    return hash;
 }
 
-unsigned long RakString::ToInteger(const RakString &rs) {
-   return RakString::ToInteger(rs.C_String());
-}
+unsigned long RakString::ToInteger(const RakString &rs) { return RakString::ToInteger(rs.C_String()); }
 
 int RakString::ReadIntFromSubstring(const char *str, size_t pos, size_t n) {
    char tmp[32];
@@ -1285,10 +1261,8 @@ void RakString::Free(void) {
    sharedString->refCount--;
    if (sharedString->refCount == 0) {
       sharedString->refCountMutex->Unlock();
-      const size_t smallStringSize =
-          128 - sizeof(unsigned int) - sizeof(size_t) - sizeof(char *) * 2;
-      if (sharedString->bytesUsed > smallStringSize)
-         rakFree_Ex(sharedString->bigString, _FILE_AND_LINE_);
+      const size_t smallStringSize = 128 - sizeof(unsigned int) - sizeof(size_t) - sizeof(char *) * 2;
+      if (sharedString->bytesUsed > smallStringSize) rakFree_Ex(sharedString->bigString, _FILE_AND_LINE_);
       /*
       poolMutex->Lock();
       pool.Release(sharedString);

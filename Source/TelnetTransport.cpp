@@ -89,9 +89,7 @@ void TelnetTransport::Send(SystemAddress systemAddress, const char *data, ...) {
    tcpInterface->Send(text, (unsigned int)strlen(text), systemAddress, false);
 }
 
-void TelnetTransport::CloseConnection(SystemAddress systemAddress) {
-   tcpInterface->CloseConnection(systemAddress);
-}
+void TelnetTransport::CloseConnection(SystemAddress systemAddress) { tcpInterface->CloseConnection(systemAddress); }
 
 Packet *TelnetTransport::Receive(void) {
    if (tcpInterface == 0) return 0;
@@ -129,8 +127,8 @@ Packet *TelnetTransport::Receive(void) {
          // Up arrow, return last string
          for (int i = 0; remoteClient->textInput[i]; i++) remoteClient->textInput[i] = 8;
          strcat(remoteClient->textInput, remoteClient->lastSentTextInput);
-         tcpInterface->Send((const char *)remoteClient->textInput,
-                            (unsigned int)strlen(remoteClient->textInput), p->systemAddress, false);
+         tcpInterface->Send((const char *)remoteClient->textInput, (unsigned int)strlen(remoteClient->textInput),
+                            p->systemAddress, false);
          strcpy(remoteClient->textInput, remoteClient->lastSentTextInput);
          remoteClient->cursorPosition = (unsigned int)strlen(remoteClient->textInput);
       }
@@ -152,8 +150,7 @@ Packet *TelnetTransport::Receive(void) {
    // Down=27,91,66
    // Right=27,91,67
    // Left=27,91,68
-   if (p->length == 3 && p->data[0] == 27 && p->data[1] == 91 && p->data[2] >= 65 &&
-       p->data[2] <= 68) {
+   if (p->length == 3 && p->data[0] == 27 && p->data[1] == 91 && p->data[2] >= 65 && p->data[2] <= 68) {
       tcpInterface->DeallocatePacket(p);
       return 0;
    }
@@ -179,11 +176,9 @@ Packet *TelnetTransport::Receive(void) {
       if (gotLine && remoteClient->textInput[0]) {
          Packet *reassembledLine = (Packet *)rakMalloc_Ex(sizeof(Packet), _FILE_AND_LINE_);
          reassembledLine->length = (unsigned int)strlen(remoteClient->textInput);
-         memcpy(remoteClient->lastSentTextInput, remoteClient->textInput,
-                reassembledLine->length + 1);
+         memcpy(remoteClient->lastSentTextInput, remoteClient->textInput, reassembledLine->length + 1);
          RakAssert(reassembledLine->length < REMOTE_MAX_TEXT_INPUT);
-         reassembledLine->data =
-             (unsigned char *)rakMalloc_Ex(reassembledLine->length + 1, _FILE_AND_LINE_);
+         reassembledLine->data = (unsigned char *)rakMalloc_Ex(reassembledLine->length + 1, _FILE_AND_LINE_);
          memcpy(reassembledLine->data, remoteClient->textInput, reassembledLine->length);
 #ifdef _PRINTF_DEBUG
          memset(remoteClient->textInput, 0, REMOTE_MAX_TEXT_INPUT);

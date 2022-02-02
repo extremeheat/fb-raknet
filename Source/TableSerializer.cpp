@@ -37,8 +37,7 @@ void TableSerializer::SerializeColumns(DataStructures::Table *in, RakNet::BitStr
    out->Write((unsigned)columns.Size());
    unsigned i;
    for (i = 0; i < columns.Size(); i++) {
-      StringCompressor::Instance()->EncodeString(columns[i].columnName,
-                                                 _TABLE_MAX_COLUMN_NAME_LENGTH, out);
+      StringCompressor::Instance()->EncodeString(columns[i].columnName, _TABLE_MAX_COLUMN_NAME_LENGTH, out);
       out->Write((unsigned char)columns[i].columnType);
    }
 }
@@ -50,8 +49,7 @@ void TableSerializer::SerializeColumns(DataStructures::Table *in, RakNet::BitStr
    unsigned i;
    for (i = 0; i < columns.Size(); i++) {
       if (skipColumnIndices.GetIndexOf(i) == (unsigned)-1) {
-         StringCompressor::Instance()->EncodeString(columns[i].columnName,
-                                                    _TABLE_MAX_COLUMN_NAME_LENGTH, out);
+         StringCompressor::Instance()->EncodeString(columns[i].columnName, _TABLE_MAX_COLUMN_NAME_LENGTH, out);
          out->Write((unsigned char)columns[i].columnType);
       }
    }
@@ -82,8 +80,7 @@ bool TableSerializer::DeserializeColumns(RakNet::BitStream *in, DataStructures::
    unsigned columnSize;
    unsigned char columnType;
    char columnName[_TABLE_MAX_COLUMN_NAME_LENGTH];
-   if (in->Read(columnSize) == false || columnSize > 10000)
-      return false;  // Hacker crash prevention
+   if (in->Read(columnSize) == false || columnSize > 10000) return false;  // Hacker crash prevention
 
    out->Clear();
    unsigned i;
@@ -95,10 +92,9 @@ bool TableSerializer::DeserializeColumns(RakNet::BitStream *in, DataStructures::
    return true;
 }
 
-void TableSerializer::SerializeRow(
-    DataStructures::Table::Row *in, unsigned keyIn,
-    const DataStructures::List<DataStructures::Table::ColumnDescriptor> &columns,
-    RakNet::BitStream *out) {
+void TableSerializer::SerializeRow(DataStructures::Table::Row *in, unsigned keyIn,
+                                   const DataStructures::List<DataStructures::Table::ColumnDescriptor> &columns,
+                                   RakNet::BitStream *out) {
    unsigned cellIndex;
    out->Write(keyIn);
    unsigned int columnsSize = columns.Size();
@@ -109,10 +105,9 @@ void TableSerializer::SerializeRow(
    }
 }
 
-void TableSerializer::SerializeRow(
-    DataStructures::Table::Row *in, unsigned keyIn,
-    const DataStructures::List<DataStructures::Table::ColumnDescriptor> &columns,
-    RakNet::BitStream *out, DataStructures::List<int> &skipColumnIndices) {
+void TableSerializer::SerializeRow(DataStructures::Table::Row *in, unsigned keyIn,
+                                   const DataStructures::List<DataStructures::Table::ColumnDescriptor> &columns,
+                                   RakNet::BitStream *out, DataStructures::List<int> &skipColumnIndices) {
    unsigned cellIndex;
    out->Write(keyIn);
    unsigned int numEntries = 0;
@@ -187,8 +182,7 @@ bool TableSerializer::DeserializeCell(RakNet::BitStream *in, DataStructures::Tab
          if (in->Read(value) == false) return false;
          cell->Set(value);
       } else if (columnType == DataStructures::Table::STRING) {
-         if (StringCompressor::Instance()->DecodeString(tempString, 65535, in) == false)
-            return false;
+         if (StringCompressor::Instance()->DecodeString(tempString, 65535, in) == false) return false;
          cell->Set(tempString);
       } else if (columnType == DataStructures::Table::POINTER) {
          if (in->Read(ptr) == false) return false;
@@ -208,28 +202,23 @@ bool TableSerializer::DeserializeCell(RakNet::BitStream *in, DataStructures::Tab
    return true;
 }
 
-void TableSerializer::SerializeFilterQuery(RakNet::BitStream *in,
-                                           DataStructures::Table::FilterQuery *query) {
-   StringCompressor::Instance()->EncodeString(query->columnName, _TABLE_MAX_COLUMN_NAME_LENGTH, in,
-                                              0);
+void TableSerializer::SerializeFilterQuery(RakNet::BitStream *in, DataStructures::Table::FilterQuery *query) {
+   StringCompressor::Instance()->EncodeString(query->columnName, _TABLE_MAX_COLUMN_NAME_LENGTH, in, 0);
    in->WriteCompressed(query->columnIndex);
    in->Write((unsigned char)query->operation);
    in->Write(query->cellValue->isEmpty);
    if (query->cellValue->isEmpty == false) {
       in->Write(query->cellValue->i);
-      in->WriteAlignedBytesSafe((const char *)query->cellValue->c,
-                                (const unsigned int)query->cellValue->i,
+      in->WriteAlignedBytesSafe((const char *)query->cellValue->c, (const unsigned int)query->cellValue->i,
                                 10000000);  // Sanity check to max binary cell of 10 megabytes
       in->Write(query->cellValue->ptr);
    }
 }
 
-bool TableSerializer::DeserializeFilterQuery(RakNet::BitStream *out,
-                                             DataStructures::Table::FilterQuery *query) {
+bool TableSerializer::DeserializeFilterQuery(RakNet::BitStream *out, DataStructures::Table::FilterQuery *query) {
    bool b;
    RakAssert(query->cellValue);
-   StringCompressor::Instance()->DecodeString(query->columnName, _TABLE_MAX_COLUMN_NAME_LENGTH, out,
-                                              0);
+   StringCompressor::Instance()->DecodeString(query->columnName, _TABLE_MAX_COLUMN_NAME_LENGTH, out, 0);
    out->ReadCompressed(query->columnIndex);
    unsigned char op;
    out->Read(op);
@@ -249,8 +238,7 @@ bool TableSerializer::DeserializeFilterQuery(RakNet::BitStream *out,
    return b;
 }
 
-void TableSerializer::SerializeFilterQueryList(RakNet::BitStream *in,
-                                               DataStructures::Table::FilterQuery *query,
+void TableSerializer::SerializeFilterQueryList(RakNet::BitStream *in, DataStructures::Table::FilterQuery *query,
                                                unsigned int numQueries, unsigned int maxQueries) {
    (void)maxQueries;
    in->Write((bool)(query && numQueries > 0));
@@ -264,8 +252,7 @@ void TableSerializer::SerializeFilterQueryList(RakNet::BitStream *in,
    }
 }
 
-bool TableSerializer::DeserializeFilterQueryList(RakNet::BitStream *out,
-                                                 DataStructures::Table::FilterQuery **query,
+bool TableSerializer::DeserializeFilterQueryList(RakNet::BitStream *out, DataStructures::Table::FilterQuery **query,
                                                  unsigned int *numQueries, unsigned int maxQueries,
                                                  int allocateExtraQueries) {
    bool b, anyQueries = false;
@@ -298,8 +285,7 @@ bool TableSerializer::DeserializeFilterQueryList(RakNet::BitStream *out,
    return b;
 }
 
-void TableSerializer::DeallocateQueryList(DataStructures::Table::FilterQuery *query,
-                                          unsigned int numQueries) {
+void TableSerializer::DeallocateQueryList(DataStructures::Table::FilterQuery *query, unsigned int numQueries) {
    if (query == 0 || numQueries == 0) return;
 
    unsigned i;
