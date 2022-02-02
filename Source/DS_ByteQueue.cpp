@@ -20,6 +20,7 @@ ByteQueue::ByteQueue() {
    readOffset = writeOffset = lengthAllocated = 0;
    data = 0;
 }
+
 ByteQueue::~ByteQueue() { Clear(_FILE_AND_LINE_); }
 void ByteQueue::WriteBytes(const char *in, unsigned length, const char *file, unsigned int line) {
    unsigned bytesWritten;
@@ -52,6 +53,7 @@ void ByteQueue::WriteBytes(const char *in, unsigned length, const char *file, un
    }
    writeOffset = (writeOffset + length) % lengthAllocated;
 }
+
 bool ByteQueue::ReadBytes(char *out, unsigned maxLengthToRead, bool peek) {
    unsigned bytesWritten = GetBytesWritten();
    unsigned bytesToRead = bytesWritten < maxLengthToRead ? bytesWritten : maxLengthToRead;
@@ -72,6 +74,7 @@ bool ByteQueue::ReadBytes(char *out, unsigned maxLengthToRead, bool peek) {
 
    return true;
 }
+
 char *ByteQueue::PeekContiguousBytes(unsigned int *outLength) const {
    if (writeOffset >= readOffset)
       *outLength = writeOffset - readOffset;
@@ -79,26 +82,31 @@ char *ByteQueue::PeekContiguousBytes(unsigned int *outLength) const {
       *outLength = lengthAllocated - readOffset;
    return data + readOffset;
 }
+
 void ByteQueue::Clear(const char *file, unsigned int line) {
    if (lengthAllocated) rakFree_Ex(data, file, line);
    readOffset = writeOffset = lengthAllocated = 0;
    data = 0;
 }
+
 unsigned ByteQueue::GetBytesWritten(void) const {
    if (writeOffset >= readOffset)
       return writeOffset - readOffset;
    else
       return writeOffset + (lengthAllocated - readOffset);
 }
+
 void ByteQueue::IncrementReadOffset(unsigned length) {
    readOffset = (readOffset + length) % lengthAllocated;
 }
+
 void ByteQueue::DecrementReadOffset(unsigned length) {
    if (length > readOffset)
       readOffset = lengthAllocated - (length - readOffset);
    else
       readOffset -= length;
 }
+
 void ByteQueue::Print(void) {
    unsigned i;
    for (i = readOffset; i != writeOffset; i++) RAKNET_DEBUG_PRINTF("%i ", data[i]);

@@ -24,6 +24,7 @@ ThreadsafePacketLogger::~ThreadsafePacketLogger() {
       rakFree_Ex((*msg), _FILE_AND_LINE_);
    }
 }
+
 void ThreadsafePacketLogger::Update(void) {
    char **msg;
    while ((msg = logMessages.ReadLock()) != 0) {
@@ -31,6 +32,7 @@ void ThreadsafePacketLogger::Update(void) {
       rakFree_Ex((*msg), _FILE_AND_LINE_);
    }
 }
+
 void ThreadsafePacketLogger::AddToLog(const char *str) {
    char **msg = logMessages.WriteLock();
    *msg = (char *)rakMalloc_Ex(strlen(str) + 1, _FILE_AND_LINE_);

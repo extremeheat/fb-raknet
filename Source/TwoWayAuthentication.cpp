@@ -48,10 +48,12 @@ void TwoWayAuthentication::NonceGenerator::GetNonce(char nonce[TWO_WAY_AUTHENTIC
    narsr->whenGenerated = RakNet::GetTime();
    generatedNonces.Push(narsr, _FILE_AND_LINE_);
 }
+
 void TwoWayAuthentication::NonceGenerator::GenerateNonce(
     char nonce[TWO_WAY_AUTHENTICATION_NONCE_LENGTH]) {
    fillBufferMT(nonce, TWO_WAY_AUTHENTICATION_NONCE_LENGTH);
 }
+
 bool TwoWayAuthentication::NonceGenerator::GetNonceById(
     char nonce[TWO_WAY_AUTHENTICATION_NONCE_LENGTH], unsigned short requestId,
     RakNet::AddressOrGUID remoteSystem, bool popIfFound) {
@@ -72,12 +74,14 @@ bool TwoWayAuthentication::NonceGenerator::GetNonceById(
    }
    return false;
 }
+
 void TwoWayAuthentication::NonceGenerator::Clear(void) {
    unsigned int i;
    for (i = 0; i < generatedNonces.Size(); i++)
       RakNet::OP_DELETE(generatedNonces[i], _FILE_AND_LINE_);
    generatedNonces.Clear(true, _FILE_AND_LINE_);
 }
+
 void TwoWayAuthentication::NonceGenerator::ClearByAddress(RakNet::AddressOrGUID remoteSystem) {
    unsigned int i = 0;
    while (i < generatedNonces.Size()) {
@@ -89,6 +93,7 @@ void TwoWayAuthentication::NonceGenerator::ClearByAddress(RakNet::AddressOrGUID 
       }
    }
 }
+
 void TwoWayAuthentication::NonceGenerator::Update(RakNet::Time curTime) {
    if (generatedNonces.Size() > 0 &&
        GreaterThan(curTime - 5000, generatedNonces[0]->whenGenerated)) {
@@ -96,10 +101,12 @@ void TwoWayAuthentication::NonceGenerator::Update(RakNet::Time curTime) {
       generatedNonces.RemoveAtIndex(0);
    }
 }
+
 TwoWayAuthentication::TwoWayAuthentication() {
    whenLastTimeoutCheck = RakNet::GetTime();
    seedMT(RakNet::GetTimeMS());
 }
+
 TwoWayAuthentication::~TwoWayAuthentication() { Clear(); }
 bool TwoWayAuthentication::AddPassword(RakNet::RakString identifier, RakNet::RakString password) {
    if (password.IsEmpty()) return false;
@@ -114,6 +121,7 @@ bool TwoWayAuthentication::AddPassword(RakNet::RakString identifier, RakNet::Rak
    passwords.Push(identifier, password, _FILE_AND_LINE_);
    return true;
 }
+
 bool TwoWayAuthentication::Challenge(RakNet::RakString identifier, AddressOrGUID remoteSystem) {
    DataStructures::HashIndex skhi = passwords.GetIndexOf(identifier.C_String());
    if (skhi.IsInvalid()) return false;
@@ -132,6 +140,7 @@ bool TwoWayAuthentication::Challenge(RakNet::RakString identifier, AddressOrGUID
 
    return true;
 }
+
 void TwoWayAuthentication::Update(void) {
    RakNet::Time curTime = RakNet::GetTime();
    nonceGenerator.Update(curTime);
@@ -148,6 +157,7 @@ void TwoWayAuthentication::Update(void) {
       whenLastTimeoutCheck = curTime + CHALLENGE_MINIMUM_TIMEOUT;
    }
 }
+
 PluginReceiveResult TwoWayAuthentication::OnReceive(Packet *packet) {
    switch (packet->data[0]) {
       case ID_TWO_WAY_AUTHENTICATION_NEGOTIATION: {
@@ -184,6 +194,7 @@ PluginReceiveResult TwoWayAuthentication::OnReceive(Packet *packet) {
 
    return RR_CONTINUE_PROCESSING;
 }
+
 void TwoWayAuthentication::OnRakPeerShutdown(void) { Clear(); }
 void TwoWayAuthentication::OnClosedConnection(const SystemAddress &systemAddress,
                                               RakNetGUID rakNetGUID,
@@ -208,11 +219,13 @@ void TwoWayAuthentication::OnClosedConnection(const SystemAddress &systemAddress
    else
       nonceGenerator.ClearByAddress(systemAddress);
 }
+
 void TwoWayAuthentication::Clear(void) {
    outgoingChallenges.Clear(_FILE_AND_LINE_);
    passwords.Clear(_FILE_AND_LINE_);
    nonceGenerator.Clear();
 }
+
 void TwoWayAuthentication::PushToUser(MessageID messageId, RakNet::RakString password,
                                       RakNet::AddressOrGUID remoteSystem) {
    RakNet::BitStream output;
@@ -226,6 +239,7 @@ void TwoWayAuthentication::PushToUser(MessageID messageId, RakNet::RakString pas
    memcpy(p->data, output.GetData(), output.GetNumberOfBytesUsed());
    rakPeerInterface->PushBackPacket(p, true);
 }
+
 void TwoWayAuthentication::OnNonceRequest(Packet *packet) {
    RakNet::BitStream bsIn(packet->data, packet->length, false);
    bsIn.IgnoreBytes(sizeof(MessageID) * 2);
@@ -241,6 +255,7 @@ void TwoWayAuthentication::OnNonceRequest(Packet *packet) {
    bsOut.WriteAlignedBytes((const unsigned char *)nonce, TWO_WAY_AUTHENTICATION_NONCE_LENGTH);
    SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, packet, false);
 }
+
 void TwoWayAuthentication::OnNonceReply(Packet *packet) {
    RakNet::BitStream bsIn(packet->data, packet->length, false);
    bsIn.IgnoreBytes(sizeof(MessageID) * 2);
@@ -284,6 +299,7 @@ void TwoWayAuthentication::OnNonceReply(Packet *packet) {
       }
    }
 }
+
 PluginReceiveResult TwoWayAuthentication::OnHashedNonceAndPassword(Packet *packet) {
    RakNet::BitStream bsIn(packet->data, packet->length, false);
    bsIn.IgnoreBytes(sizeof(MessageID) * 2);
@@ -336,6 +352,7 @@ PluginReceiveResult TwoWayAuthentication::OnHashedNonceAndPassword(Packet *packe
 
    return RR_CONTINUE_PROCESSING;
 }
+
 void TwoWayAuthentication::OnPasswordResult(Packet *packet) {
    RakNet::BitStream bsIn(packet->data, packet->length, false);
    bsIn.IgnoreBytes(sizeof(MessageID) * 1);
@@ -368,6 +385,7 @@ void TwoWayAuthentication::OnPasswordResult(Packet *packet) {
       }
    }
 }
+
 void TwoWayAuthentication::Hash(char thierNonce[TWO_WAY_AUTHENTICATION_NONCE_LENGTH],
                                 RakNet::RakString password, char out[HASHED_NONCE_AND_PW_LENGTH]) {
 #if LIBCAT_SECURITY == 1

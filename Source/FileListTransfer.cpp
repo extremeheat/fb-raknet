@@ -65,6 +65,7 @@ FileListReceiver::FileListReceiver() {
    partLength = 1;
    DataStructures::Map<unsigned int, FLR_MemoryBlock>::IMPLEMENT_DEFAULT_COMPARISON();
 }
+
 FileListReceiver::~FileListReceiver() {
    unsigned int i = 0;
    for (i = 0; i < pushedFiles.Size(); i++)
@@ -80,11 +81,13 @@ void FileListTransfer::FileToPushRecipient::DeleteThis(void) {
    ////	filesToPushMutex.Unlock();
    RakNet::OP_DELETE(this, _FILE_AND_LINE_);
 }
+
 void FileListTransfer::FileToPushRecipient::AddRef(void) {
    refCountMutex.Lock();
    ++refCount;
    refCountMutex.Unlock();
 }
+
 void FileListTransfer::FileToPushRecipient::Deref(void) {
    refCountMutex.Lock();
    --refCount;
@@ -95,19 +98,23 @@ void FileListTransfer::FileToPushRecipient::Deref(void) {
    }
    refCountMutex.Unlock();
 }
+
 FileListTransfer::FileListTransfer() {
    setId = 0;
    DataStructures::Map<unsigned short, FileListReceiver *>::IMPLEMENT_DEFAULT_COMPARISON();
 }
+
 FileListTransfer::~FileListTransfer() {
    threadPool.StopThreads();
    Clear();
 }
+
 void FileListTransfer::StartIncrementalReadThreads(int numThreads, int threadPriority) {
    (void)threadPriority;
 
    threadPool.StartThreads(numThreads, 0);
 }
+
 unsigned short FileListTransfer::SetupReceive(FileListTransferCBInterface *handler,
                                               bool deleteHandler, SystemAddress allowedSender) {
    if (rakPeerInterface && rakPeerInterface->GetConnectionState(allowedSender) != IS_CONNECTED)
@@ -461,6 +468,7 @@ bool FileListTransfer::DecodeFile(Packet *packet, bool isTheFullFile) {
 
    return true;
 }
+
 PluginReceiveResult FileListTransfer::OnReceive(Packet *packet) {
    switch (packet->data[0]) {
       case ID_FILE_LIST_TRANSFER_HEADER:
@@ -493,11 +501,13 @@ PluginReceiveResult FileListTransfer::OnReceive(Packet *packet) {
 
    return RR_CONTINUE_PROCESSING;
 }
+
 void FileListTransfer::OnRakPeerShutdown(void) {
    threadPool.StopThreads();
    threadPool.ClearInput();
    Clear();
 }
+
 void FileListTransfer::Clear(void) {
    unsigned i;
    for (i = 0; i < fileListReceivers.Size(); i++) {
@@ -519,6 +529,7 @@ void FileListTransfer::Clear(void) {
 
    // filesToPush.Clear(false, _FILE_AND_LINE_);
 }
+
 void FileListTransfer::OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                           PI2_LostConnectionReason lostConnectionReason) {
    (void)lostConnectionReason;
@@ -526,6 +537,7 @@ void FileListTransfer::OnClosedConnection(const SystemAddress &systemAddress, Ra
 
    RemoveReceiver(systemAddress);
 }
+
 void FileListTransfer::CancelReceive(unsigned short setId) {
    if (fileListReceivers.Has(setId) == false) {
 #ifdef _DEBUG
@@ -540,6 +552,7 @@ void FileListTransfer::CancelReceive(unsigned short setId) {
    RakNet::OP_DELETE(fileListReceiver, _FILE_AND_LINE_);
    fileListReceivers.Delete(setId);
 }
+
 void FileListTransfer::RemoveReceiver(SystemAddress systemAddress) {
    unsigned i;
    i = 0;
@@ -583,22 +596,27 @@ void FileListTransfer::RemoveReceiver(SystemAddress systemAddress) {
    }
    fileToPushRecipientListMutex.Unlock();
 }
+
 bool FileListTransfer::IsHandlerActive(unsigned short setId) {
    return fileListReceivers.Has(setId);
 }
+
 void FileListTransfer::AddCallback(FileListProgress *cb) {
    if (cb == 0) return;
 
    if (fileListProgressCallbacks.GetIndexOf(cb) == (unsigned int)-1)
       fileListProgressCallbacks.Push(cb, _FILE_AND_LINE_);
 }
+
 void FileListTransfer::RemoveCallback(FileListProgress *cb) {
    unsigned int idx = fileListProgressCallbacks.GetIndexOf(cb);
    if (idx != (unsigned int)-1) fileListProgressCallbacks.RemoveAtIndex(idx);
 }
+
 void FileListTransfer::ClearCallbacks(void) {
    fileListProgressCallbacks.Clear(true, _FILE_AND_LINE_);
 }
+
 void FileListTransfer::GetCallbacks(DataStructures::List<FileListProgress *> &callbacks) {
    callbacks = fileListProgressCallbacks;
 }
@@ -617,6 +635,7 @@ void FileListTransfer::Update(void) {
          i++;
    }
 }
+
 void FileListTransfer::OnReferencePush(Packet *packet, bool isTheFullFile) {
    RakNet::BitStream refPushAck;
    if (isTheFullFile == false) {
@@ -838,6 +857,7 @@ void FileListTransfer::OnReferencePush(Packet *packet, bool isTheFullFile) {
 
    return;
 }
+
 namespace RakNet {
 
 /*
@@ -1046,6 +1066,7 @@ void FileListTransfer::SendIRIToAddress(SystemAddress systemAddress, unsigned sh
       SendIRIToAddressCB(threadData, &doesNothing, 0);
    }
 }
+
 void FileListTransfer::OnReferencePushAck(Packet *packet) {
    RakNet::BitStream inBitStream(packet->data, packet->length, false);
    inBitStream.IgnoreBits(8);
@@ -1053,6 +1074,7 @@ void FileListTransfer::OnReferencePushAck(Packet *packet) {
    inBitStream.Read(setId);
    SendIRIToAddress(packet->systemAddress, setId);
 }
+
 void FileListTransfer::RemoveFromList(FileToPushRecipient *ftpr) {
    fileToPushRecipientListMutex.Lock();
    for (unsigned int i = 0; i < fileToPushRecipientList.Size(); i++) {
@@ -1066,6 +1088,7 @@ void FileListTransfer::RemoveFromList(FileToPushRecipient *ftpr) {
    }
    fileToPushRecipientListMutex.Unlock();
 }
+
 unsigned int FileListTransfer::GetPendingFilesToAddress(SystemAddress recipient) {
    fileToPushRecipientListMutex.Lock();
    for (unsigned int i = 0; i < fileToPushRecipientList.Size(); i++) {

@@ -1414,8 +1414,8 @@ Packet *RakPeer::Receive(void) {
       //		msgId=packet->data[0];
 
       // Some locally generated packets need to be processed by plugins, for example
-      // ID_FCM2_NEW_HOST The plugin itself should intercept these messages generated remotely 		if
-      // (packet->wasGeneratedLocally) 			return packet;
+      // ID_FCM2_NEW_HOST The plugin itself should intercept these messages generated remotely
+      // if (packet->wasGeneratedLocally) 			return packet;
 
       CallPluginCallbacks(pluginListTS, packet);
       CallPluginCallbacks(pluginListNTS, packet);
@@ -2633,6 +2633,7 @@ void RakPeer::GetSockets(DataStructures::List<RakNetSocket2 *> &sockets) {
    }
    return;
 }
+
 void RakPeer::ReleaseSockets(DataStructures::List<RakNetSocket2 *> &sockets) {
    sockets.Clear(false, _FILE_AND_LINE_);
 }
@@ -3012,6 +3013,7 @@ ConnectionAttemptResult RakPeer::SendConnectionRequest(
 
    return CONNECTION_ATTEMPT_STARTED;
 }
+
 ConnectionAttemptResult RakPeer::SendConnectionRequest(
     const char *host, unsigned short remotePort, const char *passwordData, int passwordDataLength,
     PublicKey *publicKey, unsigned connectionSocketIndex, unsigned int extraData,
@@ -4083,6 +4085,7 @@ void RakPeer::ClearRequestedConnectionList(void) {
       RakNet::OP_DELETE(freeQueue[i], _FILE_AND_LINE_);
    }
 }
+
 inline void RakPeer::AddPacketToProducer(RakNet::Packet *p) {
    packetReturnMutex.Lock();
    packetReturnQueue.Push(p, _FILE_AND_LINE_);
@@ -5060,6 +5063,7 @@ void ProcessNetworkPacket(SystemAddress systemAddress, const char *data, const i
    ProcessNetworkPacket(systemAddress, data, length, rakPeer, rakPeer->socketList[0], timeRead,
                         updateBitStream);
 }
+
 void ProcessNetworkPacket(SystemAddress systemAddress, const char *data, const int length,
                           RakPeer *rakPeer, RakNetSocket2 *rakNetSocket, RakNet::TimeUS timeRead,
                           BitStream &updateBitStream) {
@@ -5397,7 +5401,7 @@ bool RakPeer::RunUpdateCycle(BitStream &updateBitStream) {
 #endif
 
                //					SocketLayer::SetDoNotFragment(socketToUse,
-               //1);
+               // 1);
                RakNet::Time sendToStart = RakNet::GetTime();
 
                RNS2_SendParameters bsp;
@@ -5938,8 +5942,8 @@ RAK_THREAD_DECLARATION(RakNet::UpdateNetworkLoop) {
 
    while (rakPeer->endThreads == false) {
       // #ifdef _DEBUG
-      // 		// Sanity check, make sure RunUpdateCycle does not block or not otherwise get
-      // called for a long time 		RakNetTime thisCall=RakNet::GetTime();
+      // 		// Sanity check, make sure RunUpdateCycle does not block or not otherwise
+      // get called for a long time 		RakNetTime thisCall=RakNet::GetTime();
       // RakAssert(thisCall-lastCall<250); 		lastCall=thisCall; #endif
       if (rakPeer->userUpdateThreadPtr)
          rakPeer->userUpdateThreadPtr(rakPeer, rakPeer->userUpdateThreadData);

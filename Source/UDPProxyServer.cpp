@@ -25,6 +25,7 @@ UDPProxyServer::UDPProxyServer() {
    resultHandler = 0;
    socketFamily = AF_INET;
 }
+
 UDPProxyServer::~UDPProxyServer() {}
 void UDPProxyServer::SetSocketFamily(unsigned short _socketFamily) { socketFamily = _socketFamily; }
 void UDPProxyServer::SetResultHandler(UDPProxyServerResultHandler *rh) { resultHandler = rh; }
@@ -45,6 +46,7 @@ bool UDPProxyServer::LoginToCoordinator(RakNet::RakString password,
    loggingInCoordinators.InsertAtIndex(coordinatorAddress, insertionIndex, _FILE_AND_LINE_);
    return true;
 }
+
 void UDPProxyServer::SetServerPublicIP(RakString ip) { serverPublicIp = ip; }
 void UDPProxyServer::Update(void) {}
 PluginReceiveResult UDPProxyServer::OnReceive(Packet *packet) {
@@ -100,6 +102,7 @@ PluginReceiveResult UDPProxyServer::OnReceive(Packet *packet) {
    }
    return RR_CONTINUE_PROCESSING;
 }
+
 void UDPProxyServer::OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                         PI2_LostConnectionReason lostConnectionReason) {
    (void)lostConnectionReason;
@@ -108,15 +111,18 @@ void UDPProxyServer::OnClosedConnection(const SystemAddress &systemAddress, RakN
    loggingInCoordinators.RemoveIfExists(systemAddress);
    loggedInCoordinators.RemoveIfExists(systemAddress);
 }
+
 void UDPProxyServer::OnRakPeerStartup(void) { udpForwarder.Startup(); }
 void UDPProxyServer::OnRakPeerShutdown(void) {
    udpForwarder.Shutdown();
    loggingInCoordinators.Clear(true, _FILE_AND_LINE_);
    loggedInCoordinators.Clear(true, _FILE_AND_LINE_);
 }
+
 void UDPProxyServer::OnAttach(void) {
    if (rakPeerInterface->IsActive()) OnRakPeerStartup();
 }
+
 void UDPProxyServer::OnDetach(void) { OnRakPeerShutdown(); }
 void UDPProxyServer::OnForwardingRequestFromCoordinatorToServer(Packet *packet) {
    SystemAddress sourceAddress, targetAddress;

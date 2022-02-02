@@ -43,24 +43,29 @@ FullyConnectedMesh2::FullyConnectedMesh2() {
 
    hostRakNetGuid = UNASSIGNED_RAKNET_GUID;
 }
+
 FullyConnectedMesh2::~FullyConnectedMesh2() { Clear(); }
 RakNetGUID FullyConnectedMesh2::GetConnectedHost(void) const {
    if (ourFCMGuid == 0) return UNASSIGNED_RAKNET_GUID;
    return hostRakNetGuid;
 }
+
 SystemAddress FullyConnectedMesh2::GetConnectedHostAddr(void) const {
    if (ourFCMGuid == 0) return UNASSIGNED_SYSTEM_ADDRESS;
    return rakPeerInterface->GetSystemAddressFromGuid(hostRakNetGuid);
 }
+
 RakNetGUID FullyConnectedMesh2::GetHostSystem(void) const {
    if (ourFCMGuid == 0)
       return rakPeerInterface->GetGuidFromSystemAddress(UNASSIGNED_SYSTEM_ADDRESS);
 
    return hostRakNetGuid;
 }
+
 bool FullyConnectedMesh2::IsHostSystem(void) const {
    return GetHostSystem() == rakPeerInterface->GetGuidFromSystemAddress(UNASSIGNED_SYSTEM_ADDRESS);
 }
+
 void FullyConnectedMesh2::GetHostOrder(DataStructures::List<RakNetGUID> &hostList) {
    hostList.Clear(true, _FILE_AND_LINE_);
 
@@ -82,10 +87,12 @@ void FullyConnectedMesh2::GetHostOrder(DataStructures::List<RakNetGUID> &hostLis
       hostList.Push(olist[i]->rakNetGuid, _FILE_AND_LINE_);
    }
 }
+
 bool FullyConnectedMesh2::IsConnectedHost(void) const {
    return GetConnectedHost() ==
           rakPeerInterface->GetGuidFromSystemAddress(UNASSIGNED_SYSTEM_ADDRESS);
 }
+
 void FullyConnectedMesh2::SetAutoparticipateConnections(bool b) { autoParticipateConnections = b; }
 void FullyConnectedMesh2::ResetHostCalculation(void) {
    hostRakNetGuid = UNASSIGNED_RAKNET_GUID;
@@ -129,6 +136,7 @@ bool FullyConnectedMesh2::AddParticipantInternal(RakNetGUID rakNetGuid, FCM2Guid
 
    return true;
 }
+
 void FullyConnectedMesh2::AddParticipant(RakNetGUID rakNetGuid) {
    if (rakPeerInterface->GetConnectionState(
            rakPeerInterface->GetSystemAddressFromGuid(rakNetGuid)) != IS_CONNECTED) {
@@ -143,12 +151,14 @@ void FullyConnectedMesh2::AddParticipant(RakNetGUID rakNetGuid) {
    // AddParticipantInternal(rakNetGuid,0,0);
    AddParticipantInternal(rakNetGuid, 0);
 }
+
 void FullyConnectedMesh2::GetParticipantList(DataStructures::List<RakNetGUID> &participantList) {
    participantList.Clear(true, _FILE_AND_LINE_);
    unsigned int i;
    for (i = 0; i < fcm2ParticipantList.Size(); i++)
       participantList.Push(fcm2ParticipantList[i]->rakNetGuid, _FILE_AND_LINE_);
 }
+
 bool FullyConnectedMesh2::HasParticipant(RakNetGUID participantGuid) {
    unsigned int i;
    for (i = 0; i < fcm2ParticipantList.Size(); i++) {
@@ -175,6 +185,7 @@ bool FullyConnectedMesh2::GetParticipantContext(RakNetGUID participantGuid, BitS
         }
         return false;
 }
+
 void FullyConnectedMesh2::SetMyContext(BitStream *userContext)
 {
         if (userContext==0)
@@ -255,19 +266,23 @@ PluginReceiveResult FullyConnectedMesh2::OnReceive(Packet *packet) {
 
    return RR_CONTINUE_PROCESSING;
 }
+
 void FullyConnectedMesh2::OnRakPeerStartup(void) {
    Clear();
    startupTime = RakNet::GetTimeUS();
 }
+
 void FullyConnectedMesh2::OnAttach(void) {
    Clear();
    // In case Startup() was called first
    if (rakPeerInterface->IsActive()) startupTime = RakNet::GetTimeUS();
 }
+
 void FullyConnectedMesh2::OnRakPeerShutdown(void) {
    Clear();
    startupTime = 0;
 }
+
 void FullyConnectedMesh2::OnClosedConnection(const SystemAddress &systemAddress,
                                              RakNetGUID rakNetGUID,
                                              PI2_LostConnectionReason lostConnectionReason) {
@@ -324,6 +339,7 @@ void FullyConnectedMesh2::OnClosedConnection(const SystemAddress &systemAddress,
       }
    }
 }
+
 RakNet::TimeUS FullyConnectedMesh2::GetElapsedRuntime(void) {
    RakNet::TimeUS curTime = RakNet::GetTimeUS();
    if (curTime > startupTime)
@@ -331,6 +347,7 @@ RakNet::TimeUS FullyConnectedMesh2::GetElapsedRuntime(void) {
    else
       return 0;
 }
+
 void FullyConnectedMesh2::OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                           bool isIncoming) {
    (void)isIncoming;
@@ -341,6 +358,7 @@ void FullyConnectedMesh2::OnNewConnection(const SystemAddress &systemAddress, Ra
 
    if (autoParticipateConnections) AddParticipant(rakNetGUID);
 }
+
 void FullyConnectedMesh2::OnFailedConnectionAttempt(
     Packet *packet, PI2_FailedConnectionAttemptReason failedConnectionAttemptReason) {
    if (failedConnectionAttemptReason == FCAR_ALREADY_CONNECTED) {
@@ -350,6 +368,7 @@ void FullyConnectedMesh2::OnFailedConnectionAttempt(
                                          JIPS_FAILED);
    }
 }
+
 void FullyConnectedMesh2::Clear(void) {
    for (unsigned int i = 0; i < fcm2ParticipantList.Size(); i++) {
       delete fcm2ParticipantList[i];
@@ -371,6 +390,7 @@ void FullyConnectedMesh2::Clear(void) {
    ourFCMGuid = 0;
    lastPushedHost = UNASSIGNED_RAKNET_GUID;
 }
+
 void FullyConnectedMesh2::PushNewHost(const RakNetGUID &guid, RakNetGUID oldHost) {
    Packet *p = AllocatePacketUnified(sizeof(MessageID) + sizeof(oldHost));
    RakNet::BitStream bs(p->data, p->length, false);
@@ -385,6 +405,7 @@ void FullyConnectedMesh2::PushNewHost(const RakNetGUID &guid, RakNetGUID oldHost
 
    lastPushedHost = guid;
 }
+
 void FullyConnectedMesh2::SendFCMGuidRequest(RakNetGUID rakNetGuid) {
    if (rakNetGuid == rakPeerInterface->GetGuidFromSystemAddress(UNASSIGNED_SYSTEM_ADDRESS)) return;
 
@@ -402,6 +423,7 @@ void FullyConnectedMesh2::SendFCMGuidRequest(RakNetGUID rakNetGuid) {
    myContext.ResetReadPointer();
    rakPeerInterface->Send(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, rakNetGuid, false);
 }
+
 void FullyConnectedMesh2::SendOurFCMGuid(SystemAddress addr) {
    RakNet::BitStream bsOut;
    bsOut.Write((MessageID)ID_FCM2_INFORM_FCMGUID);
@@ -412,6 +434,7 @@ void FullyConnectedMesh2::SendOurFCMGuid(SystemAddress addr) {
    myContext.ResetReadPointer();
    rakPeerInterface->Send(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, addr, false);
 }
+
 void FullyConnectedMesh2::SendConnectionCountResponse(SystemAddress addr,
                                                       unsigned int responseTotalConnectionCount) {
    RakNet::BitStream bsOut;
@@ -421,6 +444,7 @@ void FullyConnectedMesh2::SendConnectionCountResponse(SystemAddress addr,
    // myContext.ResetReadPointer();
    rakPeerInterface->Send(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, addr, false);
 }
+
 void FullyConnectedMesh2::AssignOurFCMGuid(void) {
    // Only assigned once ever
    RakAssert(ourFCMGuid == 0);
@@ -433,6 +457,7 @@ void FullyConnectedMesh2::AssignOurFCMGuid(void) {
    uint64_t reponse64 = totalConnectionCount;
    ourFCMGuid |= reponse64 << 32;
 }
+
 void FullyConnectedMesh2::CalculateHost(RakNetGUID *rakNetGuid, FCM2Guid *fcm2Guid) {
    // Can't calculate host without knowing our own
    RakAssert(ourFCMGuid != 0);
@@ -458,6 +483,7 @@ void FullyConnectedMesh2::CalculateHost(RakNetGUID *rakNetGuid, FCM2Guid *fcm2Gu
    *rakNetGuid = associatedRakNetGuid;
    *fcm2Guid = lowestFCMGuid;
 }
+
 void FullyConnectedMesh2::OnRequestFCMGuid(Packet *packet) {
    RakNet::BitStream bsIn(packet->data, packet->length, false);
    bsIn.IgnoreBytes(sizeof(MessageID));
@@ -571,6 +597,7 @@ void FullyConnectedMesh2::OnRespondConnectionCount(Packet *packet) {
       CalculateAndPushHost();
    }
 }
+
 void FullyConnectedMesh2::OnInformFCMGuid(Packet *packet) {
    RakNet::BitStream bsIn(packet->data, packet->length, false);
    bsIn.IgnoreBytes(sizeof(MessageID));
@@ -610,6 +637,7 @@ void FullyConnectedMesh2::OnInformFCMGuid(Packet *packet) {
 
    CalculateAndPushHost();
 }
+
 void FullyConnectedMesh2::OnUpdateMinTotalConnectionCount(Packet *packet) {
    RakNet::BitStream bsIn(packet->data, packet->length, false);
    bsIn.IgnoreBytes(sizeof(MessageID));
@@ -617,6 +645,7 @@ void FullyConnectedMesh2::OnUpdateMinTotalConnectionCount(Packet *packet) {
    bsIn.Read(newMin);
    IncrementTotalConnectionCount(newMin);
 }
+
 void FullyConnectedMesh2::GetParticipantCount(unsigned int *participantListSize) const {
    *participantListSize = fcm2ParticipantList.Size();
 }
@@ -624,6 +653,7 @@ void FullyConnectedMesh2::GetParticipantCount(unsigned int *participantListSize)
 unsigned int FullyConnectedMesh2::GetParticipantCount(void) const {
    return fcm2ParticipantList.Size();
 }
+
 void FullyConnectedMesh2::CalculateAndPushHost(void) {
    RakNetGUID newHostGuid;
    FCM2Guid newFcmGuid;
@@ -636,18 +666,21 @@ void FullyConnectedMesh2::CalculateAndPushHost(void) {
       }
    }
 }
+
 bool FullyConnectedMesh2::ParticipantListComplete(void) {
    for (unsigned int i = 0; i < fcm2ParticipantList.Size(); i++) {
       if (fcm2ParticipantList[i]->fcm2Guid == 0) return false;
    }
    return true;
 }
+
 void FullyConnectedMesh2::IncrementTotalConnectionCount(unsigned int i) {
    if (i > totalConnectionCount) {
       totalConnectionCount = i;
       //	printf("totalConnectionCount=%i\n",i);
    }
 }
+
 void FullyConnectedMesh2::SetConnectOnNewRemoteConnection(bool attemptConnection,
                                                           RakNet::RakString pw) {
    connectOnNewRemoteConnections = attemptConnection;
@@ -670,9 +703,11 @@ void FullyConnectedMesh2::ConnectToRemoteNewIncomingConnections(Packet *packet) 
                                 (int)connectionPassword.GetLength());
    }
 }
+
 unsigned int FullyConnectedMesh2::GetTotalConnectionCount(void) const {
    return totalConnectionCount;
 }
+
 void FullyConnectedMesh2::StartVerifiedJoin(RakNetGUID client) {
    // Assert is because there is no point calling StartVerifiedJoin() if this client is already a
    // participant
@@ -697,6 +732,7 @@ void FullyConnectedMesh2::StartVerifiedJoin(RakNetGUID client) {
    }
    SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, client, false);
 }
+
 void FullyConnectedMesh2::RespondOnVerifiedJoinCapable(Packet *packet, bool accept,
                                                        BitStream *additionalData) {
    VerifiedJoinInProgress vjip;
@@ -786,6 +822,7 @@ void FullyConnectedMesh2::RespondOnVerifiedJoinCapable(Packet *packet, bool acce
 
    SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, packet->guid, false);
 }
+
 void FullyConnectedMesh2::GetVerifiedJoinRequiredProcessingList(
     RakNetGUID host, DataStructures::List<SystemAddress> &addresses,
     DataStructures::List<RakNetGUID> &guids, DataStructures::List<BitStream *> &userData) {
@@ -805,6 +842,7 @@ void FullyConnectedMesh2::GetVerifiedJoinRequiredProcessingList(
       }
    }
 }
+
 void FullyConnectedMesh2::GetVerifiedJoinAcceptedAdditionalData(
     Packet *packet, bool *thisSystemAccepted, DataStructures::List<RakNetGUID> &systemsAccepted,
     BitStream *additionalData) {
@@ -834,6 +872,7 @@ void FullyConnectedMesh2::GetVerifiedJoinAcceptedAdditionalData(
       additionalData->Write(bsIn);
    }
 }
+
 void FullyConnectedMesh2::GetVerifiedJoinRejectedAdditionalData(Packet *packet,
                                                                 BitStream *additionalData) {
    RakNet::BitStream bsIn(packet->data, packet->length, false);
@@ -843,6 +882,7 @@ void FullyConnectedMesh2::GetVerifiedJoinRejectedAdditionalData(Packet *packet,
       additionalData->Write(bsIn);
    }
 }
+
 PluginReceiveResult FullyConnectedMesh2::OnVerifiedJoinStart(Packet *packet) {
    RakNet::BitStream bsIn(packet->data, packet->length, false);
    bsIn.IgnoreBytes(sizeof(MessageID));
@@ -942,6 +982,7 @@ PluginReceiveResult FullyConnectedMesh2::OnVerifiedJoinStart(Packet *packet) {
 
    return RR_CONTINUE_PROCESSING;
 }
+
 void FullyConnectedMesh2::SkipToVJCUserData(RakNet::BitStream *bsIn) {
    bsIn->IgnoreBytes(sizeof(MessageID));
    unsigned short listSize;
@@ -952,6 +993,7 @@ void FullyConnectedMesh2::SkipToVJCUserData(RakNet::BitStream *bsIn) {
       bsIn->IgnoreBytes(sizeof(unsigned char));
    }
 }
+
 void FullyConnectedMesh2::DecomposeJoinCapable(Packet *packet, VerifiedJoinInProgress *vjip) {
    RakNet::BitStream bsIn(packet->data, packet->length, false);
    bsIn.IgnoreBytes(sizeof(MessageID));
@@ -969,6 +1011,7 @@ void FullyConnectedMesh2::DecomposeJoinCapable(Packet *packet, VerifiedJoinInPro
       vjip->vjipMembers.Push(member, _FILE_AND_LINE_);
    }
 }
+
 PluginReceiveResult FullyConnectedMesh2::OnVerifiedJoinCapable(Packet *packet) {
    VerifiedJoinInProgress vjip;
    DecomposeJoinCapable(packet, &vjip);
@@ -1028,6 +1071,7 @@ PluginReceiveResult FullyConnectedMesh2::OnVerifiedJoinCapable(Packet *packet) {
    // Let server decide if to accept or reject via RespondOnVerifiedJoinCapable
    return RR_CONTINUE_PROCESSING;
 }
+
 void FullyConnectedMesh2::OnVerifiedJoinFailed(RakNetGUID hostGuid, bool callCloseConnection) {
    unsigned int curIndex = GetJoinsInProgressIndex(hostGuid);
    if (curIndex == (unsigned int)-1) return;
@@ -1054,6 +1098,7 @@ void FullyConnectedMesh2::OnVerifiedJoinFailed(RakNetGUID hostGuid, bool callClo
    RakNet::OP_DELETE(joinsInProgress[curIndex], _FILE_AND_LINE_);
    joinsInProgress.RemoveAtIndex(curIndex);
 }
+
 void FullyConnectedMesh2::OnVerifiedJoinAccepted(Packet *packet) {
    RakNet::BitStream bsIn(packet->data, packet->length, false);
    bsIn.IgnoreBytes(sizeof(MessageID));
@@ -1100,15 +1145,18 @@ void FullyConnectedMesh2::OnVerifiedJoinAccepted(Packet *packet) {
       if (cs == IS_CONNECTED) AddParticipant(systemToAddGuid);
    }
 }
+
 void FullyConnectedMesh2::OnVerifiedJoinRejected(Packet *packet) {
    OnVerifiedJoinFailed(packet->guid, true);
 }
+
 unsigned int FullyConnectedMesh2::GetJoinsInProgressIndex(RakNetGUID requester) const {
    for (unsigned int i = 0; i < joinsInProgress.Size(); i++) {
       if (joinsInProgress[i]->requester == requester) return i;
    }
    return (unsigned int)-1;
 }
+
 void FullyConnectedMesh2::UpdateVerifiedJoinInProgressMember(
     const AddressOrGUID systemIdentifier, RakNetGUID guidToAssign,
     FullyConnectedMesh2::JoinInProgressState newState) {
@@ -1138,6 +1186,7 @@ void FullyConnectedMesh2::UpdateVerifiedJoinInProgressMember(
       }
    }
 }
+
 bool FullyConnectedMesh2::ProcessVerifiedJoinInProgressIfCompleted(VerifiedJoinInProgress *vjip) {
    // if (vjip->sentResults)
    //	return true;
@@ -1163,6 +1212,7 @@ bool FullyConnectedMesh2::ProcessVerifiedJoinInProgressIfCompleted(VerifiedJoinI
    // vjip->sentResults=true;
    return true;
 }
+
 void FullyConnectedMesh2::WriteVerifiedJoinCapable(RakNet::BitStream *bsOut,
                                                    VerifiedJoinInProgress *vjip) {
    bsOut->Write((MessageID)ID_FCM2_VERIFIED_JOIN_CAPABLE);

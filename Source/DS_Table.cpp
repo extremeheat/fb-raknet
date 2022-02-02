@@ -26,6 +26,7 @@ void ExtendRows(Table::Row *input, int index) {
    (void)index;
    input->cells.Insert(RakNet::OP_NEW<Table::Cell>(_FILE_AND_LINE_), _FILE_AND_LINE_);
 }
+
 void FreeRow(Table::Row *input, int index) {
    (void)index;
 
@@ -35,12 +36,14 @@ void FreeRow(Table::Row *input, int index) {
    }
    RakNet::OP_DELETE(input, _FILE_AND_LINE_);
 }
+
 Table::Cell::Cell() {
    isEmpty = true;
    c = 0;
    ptr = 0;
    i = 0.0;
 }
+
 Table::Cell::~Cell() { Clear(); }
 Table::Cell &Table::Cell::operator=(const Table::Cell &input) {
    isEmpty = input.isEmpty;
@@ -54,6 +57,7 @@ Table::Cell &Table::Cell::operator=(const Table::Cell &input) {
       c = 0;
    return *this;
 }
+
 Table::Cell::Cell(const Table::Cell &input) {
    isEmpty = input.isEmpty;
    i = input.i;
@@ -64,6 +68,7 @@ Table::Cell::Cell(const Table::Cell &input) {
       memcpy(c, input.c, (int)i);
    }
 }
+
 void Table::Cell::Set(double input) {
    Clear();
    i = input;
@@ -71,6 +76,7 @@ void Table::Cell::Set(double input) {
    ptr = 0;
    isEmpty = false;
 }
+
 void Table::Cell::Set(unsigned int input) { Set((int)input); }
 void Table::Cell::Set(int input) {
    Clear();
@@ -94,6 +100,7 @@ void Table::Cell::Set(const char *input) {
    ptr = 0;
    isEmpty = false;
 }
+
 void Table::Cell::Set(const char *input, int inputLength) {
    Clear();
    if (input) {
@@ -107,30 +114,36 @@ void Table::Cell::Set(const char *input, int inputLength) {
    ptr = 0;
    isEmpty = false;
 }
+
 void Table::Cell::SetPtr(void *p) {
    Clear();
    c = 0;
    ptr = p;
    isEmpty = false;
 }
+
 void Table::Cell::Get(int *output) {
    RakAssert(isEmpty == false);
    int o = (int)i;
    *output = o;
 }
+
 void Table::Cell::Get(double *output) {
    RakAssert(isEmpty == false);
    *output = i;
 }
+
 void Table::Cell::Get(char *output) {
    RakAssert(isEmpty == false);
    strcpy(output, c);
 }
+
 void Table::Cell::Get(char *output, int *outputLength) {
    RakAssert(isEmpty == false);
    memcpy(output, c, (int)i);
    if (outputLength) *outputLength = (int)i;
 }
+
 RakNet::RakString Table::Cell::ToString(ColumnType columnType) {
    if (isEmpty) return RakNet::RakString();
 
@@ -146,9 +159,11 @@ RakNet::RakString Table::Cell::ToString(ColumnType columnType) {
 
    return RakNet::RakString();
 }
+
 Table::Cell::Cell(double numericValue, char *charValue, void *ptr, ColumnType type) {
    SetByType(numericValue, charValue, ptr, type);
 }
+
 void Table::Cell::SetByType(double numericValue, char *charValue, void *ptr, ColumnType type) {
    isEmpty = true;
    if (type == NUMERIC) {
@@ -163,6 +178,7 @@ void Table::Cell::SetByType(double numericValue, char *charValue, void *ptr, Col
       ptr = (void *)charValue;
    }
 }
+
 Table::ColumnType Table::Cell::EstimateColumnType(void) const {
    if (c) {
       if (i != 0.0f)
@@ -174,6 +190,7 @@ Table::ColumnType Table::Cell::EstimateColumnType(void) const {
    if (ptr) return POINTER;
    return NUMERIC;
 }
+
 void Table::Cell::Clear(void) {
    if (isEmpty == false && c) {
       rakFree_Ex(c, _FILE_AND_LINE_);
@@ -181,6 +198,7 @@ void Table::Cell::Clear(void) {
    }
    isEmpty = true;
 }
+
 Table::ColumnDescriptor::ColumnDescriptor() {}
 Table::ColumnDescriptor::~ColumnDescriptor() {}
 Table::ColumnDescriptor::ColumnDescriptor(const char cn[_TABLE_MAX_COLUMN_NAME_LENGTH],
@@ -188,6 +206,7 @@ Table::ColumnDescriptor::ColumnDescriptor(const char cn[_TABLE_MAX_COLUMN_NAME_L
    columnType = ct;
    strcpy(columnName, cn);
 }
+
 void Table::Row::UpdateCell(unsigned columnIndex, double value) {
    cells[columnIndex]->Clear();
    cells[columnIndex]->Set(value);
@@ -196,14 +215,17 @@ void Table::Row::UpdateCell(unsigned columnIndex, double value) {
    //	cells[columnIndex]->c=0;
    //	cells[columnIndex]->isEmpty=false;
 }
+
 void Table::Row::UpdateCell(unsigned columnIndex, const char *str) {
    cells[columnIndex]->Clear();
    cells[columnIndex]->Set(str);
 }
+
 void Table::Row::UpdateCell(unsigned columnIndex, int byteLength, const char *data) {
    cells[columnIndex]->Clear();
    cells[columnIndex]->Set(data, byteLength);
 }
+
 Table::Table() {}
 Table::~Table() { Clear(); }
 unsigned Table::AddColumn(const char columnName[_TABLE_MAX_COLUMN_NAME_LENGTH],
@@ -218,6 +240,7 @@ unsigned Table::AddColumn(const char columnName[_TABLE_MAX_COLUMN_NAME_LENGTH],
 
    return columns.Size() - 1;
 }
+
 void Table::RemoveColumn(unsigned columnIndex) {
    if (columnIndex >= columns.Size()) return;
 
@@ -235,27 +258,32 @@ void Table::RemoveColumn(unsigned columnIndex) {
       cur = cur->next;
    }
 }
+
 unsigned Table::ColumnIndex(const char *columnName) const {
    unsigned columnIndex;
    for (columnIndex = 0; columnIndex < columns.Size(); columnIndex++)
       if (strcmp(columnName, columns[columnIndex].columnName) == 0) return columnIndex;
    return (unsigned)-1;
 }
+
 unsigned Table::ColumnIndex(char columnName[_TABLE_MAX_COLUMN_NAME_LENGTH]) const {
    return ColumnIndex((const char *)columnName);
 }
+
 char *Table::ColumnName(unsigned index) const {
    if (index >= columns.Size())
       return 0;
    else
       return (char *)columns[index].columnName;
 }
+
 Table::ColumnType Table::GetColumnType(unsigned index) const {
    if (index >= columns.Size())
       return (Table::ColumnType)0;
    else
       return columns[index].columnType;
 }
+
 unsigned Table::GetColumnCount(void) const { return columns.Size(); }
 unsigned Table::GetRowCount(void) const { return rows.Size(); }
 Table::Row *Table::AddRow(unsigned rowId) {
@@ -270,6 +298,7 @@ Table::Row *Table::AddRow(unsigned rowId) {
       newRow->cells.Insert(RakNet::OP_NEW<Table::Cell>(_FILE_AND_LINE_), _FILE_AND_LINE_);
    return newRow;
 }
+
 Table::Row *Table::AddRow(unsigned rowId, DataStructures::List<Cell> &initialCellValues) {
    Row *newRow = RakNet::OP_NEW<Row>(_FILE_AND_LINE_);
    unsigned rowIndex;
@@ -286,6 +315,7 @@ Table::Row *Table::AddRow(unsigned rowId, DataStructures::List<Cell> &initialCel
    rows.Insert(rowId, newRow);
    return newRow;
 }
+
 Table::Row *Table::AddRow(unsigned rowId, DataStructures::List<Cell *> &initialCellValues,
                           bool copyCells) {
    Row *newRow = RakNet::OP_NEW<Row>(_FILE_AND_LINE_);
@@ -310,6 +340,7 @@ Table::Row *Table::AddRow(unsigned rowId, DataStructures::List<Cell *> &initialC
    rows.Insert(rowId, newRow);
    return newRow;
 }
+
 Table::Row *Table::AddRowColumns(unsigned rowId, Row *row,
                                  DataStructures::List<unsigned> columnIndices) {
    Row *newRow = RakNet::OP_NEW<Row>(_FILE_AND_LINE_);
@@ -329,6 +360,7 @@ Table::Row *Table::AddRowColumns(unsigned rowId, Row *row,
    rows.Insert(rowId, newRow);
    return newRow;
 }
+
 bool Table::RemoveRow(unsigned rowId) {
    Row *out;
    if (rows.Delete(rowId, out)) {
@@ -337,6 +369,7 @@ bool Table::RemoveRow(unsigned rowId) {
    }
    return false;
 }
+
 void Table::RemoveRows(Table *tableContainingRowIDs) {
    unsigned i;
    DataStructures::Page<unsigned, Row *, _TABLE_BPLUS_TREE_ORDER> *cur =
@@ -349,6 +382,7 @@ void Table::RemoveRows(Table *tableContainingRowIDs) {
    }
    return;
 }
+
 bool Table::UpdateCell(unsigned rowId, unsigned columnIndex, int value) {
    RakAssert(columns[columnIndex].columnType == NUMERIC);
 
@@ -359,6 +393,7 @@ bool Table::UpdateCell(unsigned rowId, unsigned columnIndex, int value) {
    }
    return false;
 }
+
 bool Table::UpdateCell(unsigned rowId, unsigned columnIndex, char *str) {
    RakAssert(columns[columnIndex].columnType == STRING);
 
@@ -369,6 +404,7 @@ bool Table::UpdateCell(unsigned rowId, unsigned columnIndex, char *str) {
    }
    return false;
 }
+
 bool Table::UpdateCell(unsigned rowId, unsigned columnIndex, int byteLength, char *data) {
    RakAssert(columns[columnIndex].columnType == BINARY);
 
@@ -379,6 +415,7 @@ bool Table::UpdateCell(unsigned rowId, unsigned columnIndex, int byteLength, cha
    }
    return false;
 }
+
 bool Table::UpdateCellByIndex(unsigned rowIndex, unsigned columnIndex, int value) {
    RakAssert(columns[columnIndex].columnType == NUMERIC);
 
@@ -389,6 +426,7 @@ bool Table::UpdateCellByIndex(unsigned rowIndex, unsigned columnIndex, int value
    }
    return false;
 }
+
 bool Table::UpdateCellByIndex(unsigned rowIndex, unsigned columnIndex, char *str) {
    RakAssert(columns[columnIndex].columnType == STRING);
 
@@ -399,6 +437,7 @@ bool Table::UpdateCellByIndex(unsigned rowIndex, unsigned columnIndex, char *str
    }
    return false;
 }
+
 bool Table::UpdateCellByIndex(unsigned rowIndex, unsigned columnIndex, int byteLength, char *data) {
    RakAssert(columns[columnIndex].columnType == BINARY);
 
@@ -409,6 +448,7 @@ bool Table::UpdateCellByIndex(unsigned rowIndex, unsigned columnIndex, int byteL
    }
    return false;
 }
+
 void Table::GetCellValueByIndex(unsigned rowIndex, unsigned columnIndex, int *output) {
    RakAssert(columns[columnIndex].columnType == NUMERIC);
 
@@ -417,6 +457,7 @@ void Table::GetCellValueByIndex(unsigned rowIndex, unsigned columnIndex, int *ou
       row->cells[columnIndex]->Get(output);
    }
 }
+
 void Table::GetCellValueByIndex(unsigned rowIndex, unsigned columnIndex, char *output) {
    RakAssert(columns[columnIndex].columnType == STRING);
 
@@ -425,6 +466,7 @@ void Table::GetCellValueByIndex(unsigned rowIndex, unsigned columnIndex, char *o
       row->cells[columnIndex]->Get(output);
    }
 }
+
 void Table::GetCellValueByIndex(unsigned rowIndex, unsigned columnIndex, char *output,
                                 int *outputLength) {
    RakAssert(columns[columnIndex].columnType == BINARY);
@@ -434,6 +476,7 @@ void Table::GetCellValueByIndex(unsigned rowIndex, unsigned columnIndex, char *o
       row->cells[columnIndex]->Get(output, outputLength);
    }
 }
+
 Table::FilterQuery::FilterQuery() { columnName[0] = 0; }
 Table::FilterQuery::~FilterQuery() {}
 Table::FilterQuery::FilterQuery(unsigned column, Cell *cell, FilterQueryType op) {
@@ -441,6 +484,7 @@ Table::FilterQuery::FilterQuery(unsigned column, Cell *cell, FilterQueryType op)
    cellValue = cell;
    operation = op;
 }
+
 Table::Row *Table::GetRowByID(unsigned rowId) const {
    Row *row;
    if (rows.Get(rowId, row)) return row;
@@ -716,6 +760,7 @@ int RowSort(
 
    return 0;
 }
+
 void Table::SortTable(Table::SortQuery *sortQueries, unsigned numSortQueries, Table::Row **out) {
    unsigned i;
    unsigned outLength;
@@ -761,6 +806,7 @@ void Table::SortTable(Table::SortQuery *sortQueries, unsigned numSortQueries, Ta
    outLength = 0;
    for (i = 0; i < orderedList.Size(); i++) out[(outLength)++] = orderedList[i];
 }
+
 void Table::PrintColumnHeaders(char *out, int outLength, char columnDelineator) const {
    if (outLength <= 0) return;
    if (outLength == 1) {
@@ -787,6 +833,7 @@ void Table::PrintColumnHeaders(char *out, int outLength, char columnDelineator) 
          return;
    }
 }
+
 void Table::PrintRow(char *out, int outLength, char columnDelineator, bool printDelineatorForBinary,
                      Table::Row *inputRow) const {
    if (outLength <= 0) return;
@@ -851,15 +898,18 @@ void Table::Clear(void) {
    rows.Clear();
    columns.Clear(true, _FILE_AND_LINE_);
 }
+
 const List<Table::ColumnDescriptor> &Table::GetColumns(void) const { return columns; }
 const DataStructures::BPlusTree<unsigned, Table::Row *, _TABLE_BPLUS_TREE_ORDER> &Table::GetRows(
     void) const {
    return rows;
 }
+
 DataStructures::Page<unsigned, DataStructures::Table::Row *, _TABLE_BPLUS_TREE_ORDER>
     *Table::GetListHead(void) {
    return rows.GetListHead();
 }
+
 unsigned Table::GetAvailableRowId(void) const {
    bool setKey = false;
    unsigned key = 0;
@@ -881,6 +931,7 @@ unsigned Table::GetAvailableRowId(void) const {
    }
    return key;
 }
+
 void Table::DeleteRow(Table::Row *row) {
    unsigned rowIndex;
    for (rowIndex = 0; rowIndex < row->cells.Size(); rowIndex++) {
@@ -888,6 +939,7 @@ void Table::DeleteRow(Table::Row *row) {
    }
    RakNet::OP_DELETE(row, _FILE_AND_LINE_);
 }
+
 Table &Table::operator=(const Table &input) {
    Clear();
 

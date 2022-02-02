@@ -34,16 +34,19 @@ TeamBalancer::TeamBalancer() {
    lockTeams = false;
    hostGuid = UNASSIGNED_RAKNET_GUID;
 }
+
 TeamBalancer::~TeamBalancer() {}
 void TeamBalancer::SetTeamSizeLimit(TeamId team, unsigned short limit) {
    teamLimits.Replace(limit, 0, team, _FILE_AND_LINE_);
    if (teamLimits.Size() > teamMemberCounts.Size())
       teamMemberCounts.Replace(0, 0, teamLimits.Size() - 1, _FILE_AND_LINE_);
 }
+
 void TeamBalancer::SetDefaultAssignmentAlgorithm(DefaultAssigmentAlgorithm daa) {
    // Just update the default. Currently active teams are not affected.
    defaultAssigmentAlgorithm = daa;
 }
+
 void TeamBalancer::SetForceEvenTeams(bool force) {
    // Set flag to indicate that teams should be even.
    forceTeamsToBeEven = force;
@@ -56,6 +59,7 @@ void TeamBalancer::SetForceEvenTeams(bool force) {
       EvenTeams();
    }
 }
+
 void TeamBalancer::SetLockTeams(bool lock) {
    if (lock == lockTeams) return;
 
@@ -97,6 +101,7 @@ void TeamBalancer::SetLockTeams(bool lock) {
       }
    }
 }
+
 void TeamBalancer::RequestSpecificTeam(NetworkID memberId, TeamId desiredTeam) {
    bool foundMatch = false;
    for (unsigned int i = 0; i < myTeamMembers.Size(); i++) {
@@ -129,6 +134,7 @@ void TeamBalancer::RequestSpecificTeam(NetworkID memberId, TeamId desiredTeam) {
    bsOut.Write(desiredTeam);
    rakPeerInterface->Send(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, hostGuid, false);
 }
+
 void TeamBalancer::CancelRequestSpecificTeam(NetworkID memberId) {
    for (unsigned int i = 0; i < myTeamMembers.Size(); i++) {
       if (myTeamMembers[i].memberId == memberId) {
@@ -145,6 +151,7 @@ void TeamBalancer::CancelRequestSpecificTeam(NetworkID memberId) {
       }
    }
 }
+
 void TeamBalancer::RequestAnyTeam(NetworkID memberId) {
    bool foundMatch = false;
 
@@ -174,6 +181,7 @@ void TeamBalancer::RequestAnyTeam(NetworkID memberId) {
    bsOut.Write(memberId);
    rakPeerInterface->Send(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, hostGuid, false);
 }
+
 TeamId TeamBalancer::GetMyTeam(NetworkID memberId) const {
    // Return team returned by last ID_TEAM_BALANCER_TEAM_ASSIGNED packet
    for (unsigned int i = 0; i < myTeamMembers.Size(); i++) {
@@ -184,6 +192,7 @@ TeamId TeamBalancer::GetMyTeam(NetworkID memberId) const {
 
    return UNASSIGNED_TEAM_ID;
 }
+
 void TeamBalancer::DeleteMember(NetworkID memberId) {
    for (unsigned int i = 0; i < myTeamMembers.Size(); i++) {
       if (myTeamMembers[i].memberId == memberId) {
@@ -199,6 +208,7 @@ void TeamBalancer::DeleteMember(NetworkID memberId) {
       }
    }
 }
+
 PluginReceiveResult TeamBalancer::OnReceive(Packet *packet) {
    switch (packet->data[0]) {
       case ID_FCM2_NEW_HOST: {
@@ -269,6 +279,7 @@ PluginReceiveResult TeamBalancer::OnReceive(Packet *packet) {
 
    return RR_CONTINUE_PROCESSING;
 }
+
 void TeamBalancer::OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                       PI2_LostConnectionReason lostConnectionReason) {
    (void)systemAddress;
@@ -276,9 +287,11 @@ void TeamBalancer::OnClosedConnection(const SystemAddress &systemAddress, RakNet
 
    RemoveByGuid(rakNetGUID);
 }
+
 void TeamBalancer::OnAttach(void) {
    hostGuid = rakPeerInterface->GetGuidFromSystemAddress(UNASSIGNED_SYSTEM_ADDRESS);
 }
+
 void TeamBalancer::RemoveByGuid(RakNetGUID rakNetGUID) {
    // If we are the host, and the closed connection has a team, and teams are not locked:
    if (WeAreHost()) {
@@ -305,6 +318,7 @@ void TeamBalancer::RemoveByGuid(RakNetGUID rakNetGUID) {
       }
    }
 }
+
 void TeamBalancer::OnStatusUpdateToNewHost(Packet *packet) {
    if (WeAreHost() == false) return;
 
@@ -361,6 +375,7 @@ void TeamBalancer::OnStatusUpdateToNewHost(Packet *packet) {
       }
    }
 }
+
 void TeamBalancer::OnCancelTeamRequest(Packet *packet) {
    if (WeAreHost() == false) return;
 
@@ -372,6 +387,7 @@ void TeamBalancer::OnCancelTeamRequest(Packet *packet) {
    unsigned int memberIndex = GetMemberIndex(memberId, packet->guid);
    if (memberIndex != (unsigned int)-1) teamMembers[memberIndex].requestedTeam = UNASSIGNED_TEAM_ID;
 }
+
 void TeamBalancer::OnRequestAnyTeam(Packet *packet) {
    if (WeAreHost() == false) return;
 
@@ -394,6 +410,7 @@ void TeamBalancer::OnRequestAnyTeam(Packet *packet) {
       NotifyTeamAssigment(AddTeamMember(tm));
    }
 }
+
 void TeamBalancer::OnRequestSpecificTeam(Packet *packet) {
    if (WeAreHost() == false) return;
 
@@ -464,12 +481,14 @@ void TeamBalancer::OnRequestSpecificTeam(Packet *packet) {
       }
    }
 }
+
 unsigned int TeamBalancer::GetMemberIndex(NetworkID memberId, RakNetGUID guid) const {
    for (unsigned int i = 0; i < teamMembers.Size(); i++) {
       if (teamMembers[i].memberGuid == guid && teamMembers[i].memberId == memberId) return i;
    }
    return (unsigned int)-1;
 }
+
 unsigned int TeamBalancer::AddTeamMember(const TeamMember &tm) {
    if (tm.currentTeam > teamLimits.Size()) {
       RakAssert("TeamBalancer::AddTeamMember team index out of bounds" && 0);
@@ -485,12 +504,14 @@ unsigned int TeamBalancer::AddTeamMember(const TeamMember &tm) {
       teamMemberCounts[tm.currentTeam] = teamMemberCounts[tm.currentTeam] + 1;
    return teamMembers.Size() - 1;
 }
+
 void TeamBalancer::RemoveTeamMember(unsigned int index) {
    RakAssert(teamMemberCounts[teamMembers[index].currentTeam] != 0);
    teamMemberCounts[teamMembers[index].currentTeam] =
        teamMemberCounts[teamMembers[index].currentTeam] - 1;
    teamMembers.RemoveAtIndexFast(index);
 }
+
 void TeamBalancer::GetMinMaxTeamMembers(int &minMembersOnASingleTeam,
                                         int &maxMembersOnASingleTeam) {
    minMembersOnASingleTeam = teamMembers.Size() / teamLimits.Size();
@@ -499,6 +520,7 @@ void TeamBalancer::GetMinMaxTeamMembers(int &minMembersOnASingleTeam,
    else
       maxMembersOnASingleTeam = minMembersOnASingleTeam + 1;
 }
+
 void TeamBalancer::EvenTeams(void) {
    // Ensure all teams are even. If not, pick players at random from overpopulated teams, and move
    // to underpopulated teams.
@@ -527,6 +549,7 @@ void TeamBalancer::EvenTeams(void) {
       }
    }
 }
+
 unsigned int TeamBalancer::GetMemberIndexToSwitchTeams(
     const DataStructures::List<TeamId> &sourceTeamNumbers, TeamId targetTeamNumber) {
    DataStructures::List<unsigned int> preferredSwapIndices;
@@ -552,6 +575,7 @@ unsigned int TeamBalancer::GetMemberIndexToSwitchTeams(
       return (unsigned int)-1;
    }
 }
+
 void TeamBalancer::SwitchMemberTeam(unsigned int teamMemberIndex, TeamId destinationTeam) {
    teamMemberCounts[teamMembers[teamMemberIndex].currentTeam] =
        teamMemberCounts[teamMembers[teamMemberIndex].currentTeam] - 1;
@@ -560,6 +584,7 @@ void TeamBalancer::SwitchMemberTeam(unsigned int teamMemberIndex, TeamId destina
    if (teamMembers[teamMemberIndex].requestedTeam == destinationTeam)
       teamMembers[teamMemberIndex].requestedTeam = UNASSIGNED_TEAM_ID;
 }
+
 void TeamBalancer::GetOverpopulatedTeams(DataStructures::List<TeamId> &overpopulatedTeams,
                                          int maxTeamSize) {
    overpopulatedTeams.Clear(true, _FILE_AND_LINE_);
@@ -567,6 +592,7 @@ void TeamBalancer::GetOverpopulatedTeams(DataStructures::List<TeamId> &overpopul
       if (teamMemberCounts[i] >= maxTeamSize) overpopulatedTeams.Push(i, _FILE_AND_LINE_);
    }
 }
+
 void TeamBalancer::NotifyTeamAssigment(unsigned int teamMemberIndex) {
    RakAssert(teamMemberIndex < teamMembers.Size());
    if (teamMemberIndex >= teamMembers.Size()) return;
@@ -578,9 +604,11 @@ void TeamBalancer::NotifyTeamAssigment(unsigned int teamMemberIndex) {
    rakPeerInterface->Send(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0,
                           teamMembers[teamMemberIndex].memberGuid, false);
 }
+
 bool TeamBalancer::WeAreHost(void) const {
    return hostGuid == rakPeerInterface->GetGuidFromSystemAddress(UNASSIGNED_SYSTEM_ADDRESS);
 }
+
 PluginReceiveResult TeamBalancer::OnTeamAssigned(Packet *packet) {
    if (packet->guid != hostGuid) return RR_STOP_PROCESSING_AND_DEALLOCATE;
 
@@ -609,16 +637,19 @@ PluginReceiveResult TeamBalancer::OnTeamAssigned(Packet *packet) {
 
    return RR_CONTINUE_PROCESSING;
 }
+
 PluginReceiveResult TeamBalancer::OnRequestedTeamChangePending(Packet *packet) {
    if (packet->guid != hostGuid) return RR_STOP_PROCESSING_AND_DEALLOCATE;
 
    return RR_CONTINUE_PROCESSING;
 }
+
 PluginReceiveResult TeamBalancer::OnTeamsLocked(Packet *packet) {
    if (packet->guid != hostGuid) return RR_STOP_PROCESSING_AND_DEALLOCATE;
 
    return RR_CONTINUE_PROCESSING;
 }
+
 TeamId TeamBalancer::GetNextDefaultTeam(void) {
    // Accounting for team balancing and team limits, get the team a player should be placed on
    switch (defaultAssigmentAlgorithm) {
@@ -636,6 +667,7 @@ TeamId TeamBalancer::GetNextDefaultTeam(void) {
       }
    }
 }
+
 bool TeamBalancer::TeamWouldBeOverpopulatedOnAddition(TeamId teamId, unsigned int teamMemberSize) {
    // Accounting for team balancing and team limits, would this team be overpopulated if a member
    // was added to it?
@@ -650,6 +682,7 @@ bool TeamBalancer::TeamWouldBeOverpopulatedOnAddition(TeamId teamId, unsigned in
 
    return false;
 }
+
 bool TeamBalancer::TeamWouldBeUnderpopulatedOnLeave(TeamId teamId, unsigned int teamMemberSize) {
    if (forceTeamsToBeEven) {
       unsigned int minMembersOnASingleTeam = (teamMemberSize - 1) / teamLimits.Size();
@@ -657,6 +690,7 @@ bool TeamBalancer::TeamWouldBeUnderpopulatedOnLeave(TeamId teamId, unsigned int 
    }
    return false;
 }
+
 TeamId TeamBalancer::GetSmallestNonFullTeam(void) const {
    TeamId idx;
    unsigned long smallestTeamCount = MAX_UNSIGNED_LONG;
@@ -669,6 +703,7 @@ TeamId TeamBalancer::GetSmallestNonFullTeam(void) const {
    }
    return smallestTeamIndex;
 }
+
 TeamId TeamBalancer::GetFirstNonFullTeam(void) const {
    TeamId idx;
    for (idx = 0; idx < teamMemberCounts.Size(); idx++) {
@@ -678,6 +713,7 @@ TeamId TeamBalancer::GetFirstNonFullTeam(void) const {
    }
    return UNASSIGNED_TEAM_ID;
 }
+
 void TeamBalancer::MoveMemberThatWantsToJoinTeam(TeamId teamId) {
    RakAssert(forceTeamsToBeEven == false && lockTeams == false);
 
@@ -685,6 +721,7 @@ void TeamBalancer::MoveMemberThatWantsToJoinTeam(TeamId teamId) {
       teamId = MoveMemberThatWantsToJoinTeamInternal(teamId);
    } while (teamId != UNASSIGNED_TEAM_ID);
 }
+
 TeamId TeamBalancer::MoveMemberThatWantsToJoinTeamInternal(TeamId teamId) {
    DataStructures::List<TeamId> membersThatWantToJoinTheTeam;
    for (TeamId i = 0; i < teamMembers.Size(); i++) {
@@ -703,12 +740,14 @@ TeamId TeamBalancer::MoveMemberThatWantsToJoinTeamInternal(TeamId teamId) {
    }
    return UNASSIGNED_TEAM_ID;
 }
+
 void TeamBalancer::NotifyTeamsLocked(RakNetGUID target, TeamId requestedTeam) {
    BitStream bsOut;
    bsOut.Write((MessageID)ID_TEAM_BALANCER_REQUESTED_TEAM_LOCKED);
    bsOut.Write(requestedTeam);
    rakPeerInterface->Send(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, target, false);
 }
+
 void TeamBalancer::NotifyTeamSwitchPending(RakNetGUID target, TeamId requestedTeam,
                                            NetworkID memberId) {
    BitStream bsOut;
@@ -717,6 +756,7 @@ void TeamBalancer::NotifyTeamSwitchPending(RakNetGUID target, TeamId requestedTe
    bsOut.Write(memberId);
    rakPeerInterface->Send(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, target, false);
 }
+
 void TeamBalancer::SwapTeamMembersByRequest(unsigned int memberIndex1, unsigned int memberIndex2) {
    TeamId index1Team = teamMembers[memberIndex1].currentTeam;
    teamMembers[memberIndex1].currentTeam = teamMembers[memberIndex2].currentTeam;
@@ -724,6 +764,7 @@ void TeamBalancer::SwapTeamMembersByRequest(unsigned int memberIndex1, unsigned 
    teamMembers[memberIndex1].requestedTeam = UNASSIGNED_TEAM_ID;
    teamMembers[memberIndex2].requestedTeam = UNASSIGNED_TEAM_ID;
 }
+
 void TeamBalancer::NotifyNoTeam(NetworkID memberId, RakNetGUID target) {
    BitStream bsOut;
    bsOut.Write((MessageID)ID_TEAM_BALANCER_TEAM_ASSIGNED);
@@ -731,6 +772,7 @@ void TeamBalancer::NotifyNoTeam(NetworkID memberId, RakNetGUID target) {
    bsOut.Write(memberId);
    rakPeerInterface->Send(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, target, false);
 }
+
 bool TeamBalancer::TeamsWouldBeEvenOnSwitch(TeamId t1, TeamId t2) {
    RakAssert(teamMembers.Size() != 0);
    return TeamWouldBeOverpopulatedOnAddition(t1, teamMembers.Size() - 1) == false &&

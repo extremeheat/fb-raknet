@@ -58,9 +58,11 @@ LastSerializationResult::LastSerializationResult() {
    lastSerializationResultBS = 0;
    whenLastSerialized = RakNet::GetTime();
 }
+
 LastSerializationResult::~LastSerializationResult() {
    if (lastSerializationResultBS) RakNet::OP_DELETE(lastSerializationResultBS, _FILE_AND_LINE_);
 }
+
 void LastSerializationResult::AllocBS(void) {
    if (lastSerializationResultBS == 0) {
       lastSerializationResultBS = RakNet::OP_NEW<LastSerializationResultBS>(_FILE_AND_LINE_);
@@ -768,6 +770,7 @@ void Connection_RM3::AutoConstructByQuery(ReplicaManager3 *replicaManager3, Worl
                     replicaManager3->defaultSendParameters, replicaManager3->rakPeerInterface,
                     worldId, replicaManager3);
 }
+
 void ReplicaManager3::Update(void) {
    unsigned int index, index2, index3;
 

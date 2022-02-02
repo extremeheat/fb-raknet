@@ -85,6 +85,7 @@ void CommandParserInterface::ParseConsoleString(char *str, const char delineator
    parameterList[parameterListIndex] = 0;
    *numParameters = parameterListIndex;
 }
+
 void CommandParserInterface::SendCommandList(TransportInterface *transport,
                                              const SystemAddress &systemAddress) {
    unsigned i;
@@ -97,6 +98,7 @@ void CommandParserInterface::SendCommandList(TransportInterface *transport,
    } else
       transport->Send(systemAddress, "No registered commands\r\n");
 }
+
 void CommandParserInterface::RegisterCommand(unsigned char parameterCount, const char *command,
                                              const char *commandHelp) {
    RegisteredCommand rc;
@@ -105,6 +107,7 @@ void CommandParserInterface::RegisterCommand(unsigned char parameterCount, const
    rc.parameterCount = parameterCount;
    commandList.Insert(command, rc, true, _FILE_AND_LINE_);
 }
+
 bool CommandParserInterface::GetRegisteredCommand(const char *command, RegisteredCommand *rc) {
    bool objectExists;
    unsigned index;
@@ -112,17 +115,20 @@ bool CommandParserInterface::GetRegisteredCommand(const char *command, Registere
    if (objectExists) *rc = commandList[index];
    return objectExists;
 }
+
 void CommandParserInterface::OnTransportChange(TransportInterface *transport) { (void)transport; }
 void CommandParserInterface::OnNewIncomingConnection(const SystemAddress &systemAddress,
                                                      TransportInterface *transport) {
    (void)systemAddress;
    (void)transport;
 }
+
 void CommandParserInterface::OnConnectionLost(const SystemAddress &systemAddress,
                                               TransportInterface *transport) {
    (void)systemAddress;
    (void)transport;
 }
+
 void CommandParserInterface::ReturnResult(bool res, const char *command,
                                           TransportInterface *transport,
                                           const SystemAddress &systemAddress) {
@@ -131,20 +137,24 @@ void CommandParserInterface::ReturnResult(bool res, const char *command,
    else
       transport->Send(systemAddress, "%s returned false.\r\n", command);
 }
+
 void CommandParserInterface::ReturnResult(int res, const char *command,
                                           TransportInterface *transport,
                                           const SystemAddress &systemAddress) {
    transport->Send(systemAddress, "%s returned %i.\r\n", command, res);
 }
+
 void CommandParserInterface::ReturnResult(const char *command, TransportInterface *transport,
                                           const SystemAddress &systemAddress) {
    transport->Send(systemAddress, "Successfully called %s.\r\n", command);
 }
+
 void CommandParserInterface::ReturnResult(char *res, const char *command,
                                           TransportInterface *transport,
                                           const SystemAddress &systemAddress) {
    transport->Send(systemAddress, "%s returned %s.\r\n", command, res);
 }
+
 void CommandParserInterface::ReturnResult(SystemAddress res, const char *command,
                                           TransportInterface *transport,
                                           const SystemAddress &systemAddress) {

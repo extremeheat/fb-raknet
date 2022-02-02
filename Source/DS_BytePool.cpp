@@ -24,6 +24,7 @@ BytePool::BytePool() {
    pool2048.SetPageSize(8192 * 4);
    pool8192.SetPageSize(8192 * 4);
 }
+
 BytePool::~BytePool() {}
 void BytePool::SetPageSize(int size) {
    pool128.SetPageSize(size);
@@ -31,6 +32,7 @@ void BytePool::SetPageSize(int size) {
    pool2048.SetPageSize(size);
    pool8192.SetPageSize(size);
 }
+
 unsigned char *BytePool::Allocate(int bytesWanted, const char *file, unsigned int line) {
 #ifdef _DISABLE_BYTE_POOL
    return rakMalloc_Ex(bytesWanted, _FILE_AND_LINE_);
@@ -85,6 +87,7 @@ unsigned char *BytePool::Allocate(int bytesWanted, const char *file, unsigned in
    out[0] = (unsigned char)255;
    return out + 1;
 }
+
 void BytePool::Release(unsigned char *data, const char *file, unsigned int line) {
 #ifdef _DISABLE_BYTE_POOL
    _rakFree_Ex(data, _FILE_AND_LINE_);
@@ -135,6 +138,7 @@ void BytePool::Release(unsigned char *data, const char *file, unsigned int line)
          break;
    }
 }
+
 void BytePool::Clear(const char *file, unsigned int line) {
    (void)file;
    (void)line;

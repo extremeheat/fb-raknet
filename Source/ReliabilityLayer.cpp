@@ -145,7 +145,7 @@ struct DatagramHeaderFormat {
       // Not endian safe
       //		RakAssert(GetDataHeaderByteLength()==sizeof(DatagramHeaderFormat));
       //		b->WriteAlignedBytes((const unsigned char*) this,
-      //sizeof(DatagramHeaderFormat)); 		return;
+      // sizeof(DatagramHeaderFormat)); 		return;
 
       b->Write(true);  // IsValid
       if (isACK) {
@@ -255,11 +255,13 @@ bool operator<( const DataStructures::MLKeyRef<SplitPacketIndexType> &inputKey, 
 {
         return inputKey.Get() < cls->splitPacketIndex;
 }
+
 bool operator>( const DataStructures::MLKeyRef<SplitPacketIndexType> &inputKey, const InternalPacket
 *cls )
 {
         return inputKey.Get() > cls->splitPacketIndex;
 }
+
 bool operator==( const DataStructures::MLKeyRef<SplitPacketIndexType> &inputKey, const
 InternalPacket *cls )
 {
@@ -271,11 +273,13 @@ bool operator<( const DataStructures::MLKeyRef<InternalPacket *> &inputKey, cons
 {
         return inputKey.Get()->splitPacketIndex < cls->splitPacketIndex;
 }
+
 bool operator>( const DataStructures::MLKeyRef<InternalPacket *> &inputKey, const InternalPacket
 *cls )
 {
         return inputKey.Get()->splitPacketIndex > cls->splitPacketIndex;
 }
+
 bool operator==( const DataStructures::MLKeyRef<InternalPacket *> &inputKey, const InternalPacket
 *cls )
 {
@@ -2150,7 +2154,8 @@ void ReliabilityLayer::Update(RakNetSocket2 *s, SystemAddress &systemAddress, in
                    time, BITS_TO_BYTES(internalPacket->dataBitLength));
 
                // Testing1
-               // 					if (internalPacket->reliability==RELIABLE_ORDERED
+               // 					if
+               // (internalPacket->reliability==RELIABLE_ORDERED
                // || internalPacket->reliability==RELIABLE_ORDERED_WITH_ACK_RECEIPT) printf("SEND
                // reliableMessageNumber %i in datagram %i\n",
                // internalPacket->reliableMessageNumber.val,
@@ -2396,6 +2401,7 @@ bool ReliabilityLayer::IsOutgoingDataWaiting(void) {
        // splitPacketChannelList.Size() > 0;
        statistics.messagesInResendBuffer != 0;
 }
+
 bool ReliabilityLayer::AreAcksWaiting(void) { return acknowlegements.Size() > 0; }
 //-------------------------------------------------------------------------------------------------------
 void ReliabilityLayer::ApplyNetworkSimulator(double _packetloss, RakNet::TimeMS _minExtraPing,
@@ -3003,7 +3009,7 @@ void ReliabilityLayer::SplitPacket(InternalPacket *internalPacket) {
 
       // internalPacketArray[ i ] = (InternalPacket*) alloca( sizeof( InternalPacket ) );
       //		internalPacketArray[ i ] =
-      //sendPacketSet[internalPacket->priority].WriteLock();
+      // sendPacketSet[internalPacket->priority].WriteLock();
       *internalPacketArray[i] = *internalPacket;
       internalPacketArray[i]->messageNumberAssigned = false;
 
@@ -3027,7 +3033,7 @@ void ReliabilityLayer::SplitPacket(InternalPacket *internalPacket) {
       AllocInternalPacketData(internalPacketArray[splitPacketIndex], &refCounter,
                               internalPacket->data, internalPacket->data + byteOffset);
       //		internalPacketArray[ splitPacketIndex ]->data = (unsigned char*)
-      //rakMalloc_Ex(
+      // rakMalloc_Ex(
       // bytesToSend, _FILE_AND_LINE_ ); 		memcpy( internalPacketArray[
       // splitPacketIndex
       // ]->data, internalPacket->data + byteOffset, bytesToSend );
@@ -3168,7 +3174,7 @@ void ReliabilityLayer::InsertIntoSplitPacketList(InternalPacket *internalPacket,
       // Write data, splitPacketChannelList[index]->splitPacketList[0]->data
       InternalPacket *progressIndicator = AllocateFromInternalPacketPool();
       //		unsigned int len = sizeof(MessageID) + sizeof(unsigned int)*2 +
-      //sizeof(unsigned int)
+      // sizeof(unsigned int)
       //+ (unsigned int) BITS_TO_BYTES(splitPacketChannelList[index]->firstPacket->dataBitLength);
       unsigned int l = (unsigned int)splitPacketChannelList[index]->stride;
       const unsigned int len =
@@ -3352,9 +3358,11 @@ for (j=0; j < splitPacketChannelList[i]->splitPacketList.Size(); j++)
 RakNet::OP_DELETE_ARRAY(splitPacketChannelList[i]->splitPacketList[j]->data, _FILE_AND_LINE_);
 ReleaseToInternalPacketPool(splitPacketChannelList[i]->splitPacketList[j]);
 }
+
 RakNet::OP_DELETE(splitPacketChannelList[i], _FILE_AND_LINE_);
 splitPacketChannelList.RemoveAtIndex(i);
 }
+
 else
 i++;
 }

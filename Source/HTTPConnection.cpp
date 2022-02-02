@@ -61,6 +61,7 @@ bool HTTPConnection::HasBadResponse(int *code, RakNet::RakString *data) {
    if (data) *data = badResponses.Pop().data;
    return true;
 }
+
 void HTTPConnection::CloseConnection() { connectionState = CS_DISCONNECTING; }
 void HTTPConnection::Update(void) {
    SystemAddress sa;
@@ -155,6 +156,7 @@ void HTTPConnection::Update(void) {
    //	if (connectionState==CS_PROCESSING && currentProcessingCommand.data.IsEmpty()==false)
    //		outgoingCommand.PushAtHead(currentProcessingCommand);
 }
+
 bool HTTPConnection::HasRead(void) const { return results.IsEmpty() == false; }
 RakString HTTPConnection::Read(void) {
    if (results.IsEmpty()) return RakString();
@@ -168,6 +170,7 @@ RakString HTTPConnection::Read(void) {
    else
       return resultStr;
 }
+
 SystemAddress HTTPConnection::GetServerAddress(void) const { return server; }
 void HTTPConnection::ProcessTCPPacket(Packet *packet) {
    RakAssert(packet);

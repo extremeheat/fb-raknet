@@ -79,9 +79,11 @@ DirectoryDeltaTransfer::DirectoryDeltaTransfer() {
    orderingChannel = 0;
    incrementalReadInterface = 0;
 }
+
 DirectoryDeltaTransfer::~DirectoryDeltaTransfer() {
    RakNet::OP_DELETE(availableUploads, _FILE_AND_LINE_);
 }
+
 void DirectoryDeltaTransfer::SetFileListTransferPlugin(FileListTransfer *flt) {
    if (fileListTransfer) {
       DataStructures::List<FileListProgress *> fileListProgressList;
@@ -103,6 +105,7 @@ void DirectoryDeltaTransfer::SetFileListTransferPlugin(FileListTransfer *flt) {
       availableUploads->ClearCallbacks();
    }
 }
+
 void DirectoryDeltaTransfer::SetApplicationDirectory(const char *pathToApplication) {
    if (pathToApplication == 0 || pathToApplication[0] == 0)
       applicationDirectory[0] = 0;
@@ -114,15 +117,18 @@ void DirectoryDeltaTransfer::SetApplicationDirectory(const char *pathToApplicati
       applicationDirectory[511] = 0;
    }
 }
+
 void DirectoryDeltaTransfer::SetUploadSendParameters(PacketPriority _priority,
                                                      char _orderingChannel) {
    priority = _priority;
    orderingChannel = _orderingChannel;
 }
+
 void DirectoryDeltaTransfer::AddUploadsFromSubdirectory(const char *subdir) {
    availableUploads->AddFilesFromDirectory(applicationDirectory, subdir, true, false, true,
                                            FileListNodeContext(0, 0, 0, 0));
 }
+
 unsigned short DirectoryDeltaTransfer::DownloadFromSubdirectory(
     FileList &localFiles, const char *subdir, const char *outputSubdir,
     bool prependAppDirToOutputSubdir, SystemAddress host,
@@ -167,6 +173,7 @@ unsigned short DirectoryDeltaTransfer::DownloadFromSubdirectory(
 
    return setId;
 }
+
 unsigned short DirectoryDeltaTransfer::DownloadFromSubdirectory(
     const char *subdir, const char *outputSubdir, bool prependAppDirToOutputSubdir,
     SystemAddress host, FileListTransferCBInterface *onFileCallback, PacketPriority _priority,
@@ -179,12 +186,14 @@ unsigned short DirectoryDeltaTransfer::DownloadFromSubdirectory(
    return DownloadFromSubdirectory(localFiles, subdir, outputSubdir, prependAppDirToOutputSubdir,
                                    host, onFileCallback, _priority, _orderingChannel, cb);
 }
+
 void DirectoryDeltaTransfer::GenerateHashes(FileList &localFiles, const char *outputSubdir,
                                             bool prependAppDirToOutputSubdir) {
    localFiles.AddFilesFromDirectory(prependAppDirToOutputSubdir ? applicationDirectory : 0,
                                     outputSubdir, true, false, true,
                                     FileListNodeContext(0, 0, 0, 0));
 }
+
 void DirectoryDeltaTransfer::ClearUploads(void) { availableUploads->Clear(); }
 void DirectoryDeltaTransfer::OnDownloadRequest(Packet *packet) {
    char subdir[256];
@@ -215,6 +224,7 @@ void DirectoryDeltaTransfer::OnDownloadRequest(Packet *packet) {
    fileListTransfer->Send(&delta, rakPeerInterface, packet->systemAddress, setId, priority,
                           orderingChannel, incrementalReadInterface, chunkSize);
 }
+
 PluginReceiveResult DirectoryDeltaTransfer::OnReceive(Packet *packet) {
    switch (packet->data[0]) {
       case ID_DDT_DOWNLOAD_REQUEST:

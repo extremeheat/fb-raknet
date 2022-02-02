@@ -78,6 +78,7 @@ TCPInterface::TCPInterface() {
    WSAStartupSingleton::AddRef();
 #endif
 }
+
 TCPInterface::~TCPInterface() {
    Stop();
 #ifdef _WIN32
@@ -213,6 +214,7 @@ bool TCPInterface::Start(unsigned short port, unsigned short maxIncomingConnecti
    return true;
 #endif  // __native_client__
 }
+
 void TCPInterface::Stop(void) {
    unsigned int i;
    for (i = 0; i < messageHandlerList.Size(); i++) messageHandlerList[i]->OnRakPeerShutdown();
@@ -287,6 +289,7 @@ void TCPInterface::Stop(void) {
 
 #endif  // __native_client__
 }
+
 SystemAddress TCPInterface::Connect(const char *host, unsigned short remotePort, bool block,
                                     unsigned short socketFamily, const char *bindAddress) {
    if (threadRunning.GetValue() == 0) return UNASSIGNED_SYSTEM_ADDRESS;
@@ -379,6 +382,7 @@ void TCPInterface::StartSSLClient(SystemAddress systemAddress) {
    unsigned index = activeSSLConnections.GetIndexOf(systemAddress);
    if (index == (unsigned)-1) activeSSLConnections.Insert(systemAddress, _FILE_AND_LINE_);
 }
+
 bool TCPInterface::IsSSLActive(SystemAddress systemAddress) {
    return activeSSLConnections.GetIndexOf(systemAddress) != -1;
 }
@@ -387,6 +391,7 @@ void TCPInterface::Send(const char *data, unsigned length, const SystemAddress &
                         bool broadcast) {
    SendList(&data, &length, 1, systemAddress, broadcast);
 }
+
 bool TCPInterface::SendList(const char **data, const unsigned int *lengths, const int numParameters,
                             const SystemAddress &systemAddress, bool broadcast) {
    if (isStarted.GetValue() == 0) return false;
@@ -422,10 +427,12 @@ bool TCPInterface::SendList(const char **data, const unsigned int *lengths, cons
 
    return true;
 }
+
 bool TCPInterface::ReceiveHasPackets(void) {
    return headPush.IsEmpty() == false || incomingMessages.IsEmpty() == false ||
           tailPush.IsEmpty() == false;
 }
+
 Packet *TCPInterface::Receive(void) {
    unsigned int i;
    for (i = 0; i < messageHandlerList.Size(); i++) messageHandlerList[i]->Update();
@@ -449,6 +456,7 @@ Packet *TCPInterface::Receive(void) {
 
    return outgoingPacket;
 }
+
 Packet *TCPInterface::ReceiveInt(void) {
    if (isStarted.GetValue() == 0) return 0;
    if (headPush.IsEmpty() == false) return headPush.Pop();
@@ -465,6 +473,7 @@ void TCPInterface::AttachPlugin(PluginInterface2 *plugin) {
       plugin->OnAttach();
    }
 }
+
 void TCPInterface::DetachPlugin(PluginInterface2 *plugin) {
    if (plugin == 0) return;
 
@@ -478,6 +487,7 @@ void TCPInterface::DetachPlugin(PluginInterface2 *plugin) {
       plugin->SetTCPInterface(0);
    }
 }
+
 void TCPInterface::CloseConnection(SystemAddress systemAddress) {
    if (isStarted.GetValue() == 0) return;
    if (systemAddress == UNASSIGNED_SYSTEM_ADDRESS) return;
@@ -509,6 +519,7 @@ void TCPInterface::CloseConnection(SystemAddress systemAddress) {
    if (index != (unsigned)-1) activeSSLConnections.RemoveAtIndex(index);
 #endif
 }
+
 void TCPInterface::DeallocatePacket(Packet *packet) {
    if (packet == 0) return;
    if (packet->deleteData) {
@@ -520,6 +531,7 @@ void TCPInterface::DeallocatePacket(Packet *packet) {
       RakNet::OP_DELETE(packet, _FILE_AND_LINE_);
    }
 }
+
 Packet *TCPInterface::AllocatePacket(unsigned dataSize) {
    Packet *p = RakNet::OP_NEW<Packet>(_FILE_AND_LINE_);
    p->data = (unsigned char *)rakMalloc_Ex(dataSize, _FILE_AND_LINE_);
@@ -531,12 +543,14 @@ Packet *TCPInterface::AllocatePacket(unsigned dataSize) {
    p->systemAddress.systemIndex = (SystemIndex)-1;
    return p;
 }
+
 void TCPInterface::PushBackPacket(Packet *packet, bool pushAtHead) {
    if (pushAtHead)
       headPush.Push(packet, _FILE_AND_LINE_);
    else
       tailPush.Push(packet, _FILE_AND_LINE_);
 }
+
 bool TCPInterface::WasStarted(void) const { return threadRunning.GetValue() > 0; }
 SystemAddress TCPInterface::HasCompletedConnectionAttempt(void) {
    SystemAddress sysAddr = UNASSIGNED_SYSTEM_ADDRESS;
@@ -552,6 +566,7 @@ SystemAddress TCPInterface::HasCompletedConnectionAttempt(void) {
 
    return sysAddr;
 }
+
 SystemAddress TCPInterface::HasFailedConnectionAttempt(void) {
    SystemAddress sysAddr = UNASSIGNED_SYSTEM_ADDRESS;
    failedConnectionAttemptMutex.Lock();
@@ -572,6 +587,7 @@ SystemAddress TCPInterface::HasFailedConnectionAttempt(void) {
 
    return sysAddr;
 }
+
 SystemAddress TCPInterface::HasNewIncomingConnection(void) {
    SystemAddress *out, out2;
    out = newIncomingConnections.PopInaccurate();
@@ -588,6 +604,7 @@ SystemAddress TCPInterface::HasNewIncomingConnection(void) {
       return UNASSIGNED_SYSTEM_ADDRESS;
    }
 }
+
 SystemAddress TCPInterface::HasLostConnection(void) {
    SystemAddress *out, out2;
    out = lostConnections.PopInaccurate();
@@ -605,6 +622,7 @@ SystemAddress TCPInterface::HasLostConnection(void) {
       return UNASSIGNED_SYSTEM_ADDRESS;
    }
 }
+
 void TCPInterface::GetConnectionList(SystemAddress *remoteSystems,
                                      unsigned short *numberOfSystems) const {
    unsigned short systemCount = 0;
@@ -617,6 +635,7 @@ void TCPInterface::GetConnectionList(SystemAddress *remoteSystems,
    }
    *numberOfSystems = systemCount;
 }
+
 unsigned short TCPInterface::GetConnectionCount(void) const {
    unsigned short systemCount = 0;
    for (int i = 0; i < remoteClientsLength; i++) {
@@ -1068,6 +1087,7 @@ void RemoteClient::SetActive(bool a) {
       }
    }
 }
+
 void RemoteClient::SendOrBuffer(const char **data, const unsigned int *lengths,
                                 const int numParameters) {
    // True can save memory and buffer copies, but gives worse performance overall
@@ -1168,18 +1188,22 @@ bool RemoteClient::InitSSL(SSL_CTX *ctx, SSL_METHOD *meth) {
    }
    return true;
 }
+
 void RemoteClient::DisconnectSSL(void) {
    if (ssl) SSL_shutdown(ssl); /* send SSL/TLS close_notify */
 }
+
 void RemoteClient::FreeSSL(void) {
    if (ssl) SSL_free(ssl);
 }
+
 int RemoteClient::Send(const char *data, unsigned int length) {
    if (ssl)
       return SSL_write(ssl, data, length);
    else
       return send__(socket, data, length, 0);
 }
+
 int RemoteClient::Recv(char *data, const int dataSize) {
    if (ssl)
       return SSL_read(ssl, data, dataSize);
@@ -1194,6 +1218,7 @@ int RemoteClient::Send(const char *data, unsigned int length) {
    return send__(socket, data, length, 0);
 #endif
 }
+
 int RemoteClient::Recv(char *data, const int dataSize) {
 #ifdef __native_client__
    return -1;

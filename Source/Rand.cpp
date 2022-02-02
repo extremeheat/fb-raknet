@@ -205,6 +205,7 @@ void fillBufferMT(void *buffer, unsigned int bytes, unsigned int *state, unsigne
 float frandomMT(unsigned int *state, unsigned int *&next, int &left) {
    return (float)((double)randomMT(state, next, left) / 4294967296.0);
 }
+
 RakNetRandom::RakNetRandom() { left = -1; }
 RakNetRandom::~RakNetRandom() {}
 void RakNetRandom::SeedMT(unsigned int seed) {

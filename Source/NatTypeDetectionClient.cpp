@@ -31,6 +31,7 @@ NatTypeDetectionClient::~NatTypeDetectionClient() {
       RakNet::OP_DELETE(c2, _FILE_AND_LINE_);
    }
 }
+
 void NatTypeDetectionClient::DetectNATType(SystemAddress _serverAddress) {
    if (IsInProgress()) return;
 
@@ -64,6 +65,7 @@ void NatTypeDetectionClient::DetectNATType(SystemAddress _serverAddress) {
    bs.Write(c2->GetBoundAddress().GetPort());
    rakPeerInterface->Send(&bs, MEDIUM_PRIORITY, RELIABLE, 0, serverAddress, false);
 }
+
 void NatTypeDetectionClient::OnCompletion(NATTypeDetectionResult result) {
    Packet *p = AllocatePacketUnified(sizeof(MessageID) + sizeof(unsigned char) * 2);
    // printf("Returning nat detection result to the user\n");
@@ -87,9 +89,11 @@ void NatTypeDetectionClient::OnCompletion(NATTypeDetectionResult result) {
 
    Shutdown();
 }
+
 bool NatTypeDetectionClient::IsInProgress(void) const {
    return serverAddress != UNASSIGNED_SYSTEM_ADDRESS;
 }
+
 void NatTypeDetectionClient::Update(void) {
    if (IsInProgress()) {
       RNS2RecvStruct *recvStruct;
@@ -115,6 +119,7 @@ void NatTypeDetectionClient::Update(void) {
       }
    }
 }
+
 PluginReceiveResult NatTypeDetectionClient::OnReceive(Packet *packet) {
    if (IsInProgress()) {
       switch (packet->data[0]) {
@@ -138,6 +143,7 @@ PluginReceiveResult NatTypeDetectionClient::OnReceive(Packet *packet) {
 
    return RR_CONTINUE_PROCESSING;
 }
+
 void NatTypeDetectionClient::OnClosedConnection(const SystemAddress &systemAddress,
                                                 RakNetGUID rakNetGUID,
                                                 PI2_LostConnectionReason lostConnectionReason) {
@@ -146,6 +152,7 @@ void NatTypeDetectionClient::OnClosedConnection(const SystemAddress &systemAddre
 
    if (IsInProgress() && systemAddress == serverAddress) Shutdown();
 }
+
 void NatTypeDetectionClient::OnRakPeerShutdown(void) { Shutdown(); }
 void NatTypeDetectionClient::OnDetach(void) { Shutdown(); }
 void NatTypeDetectionClient::OnTestPortRestricted(Packet *packet) {
@@ -175,6 +182,7 @@ void NatTypeDetectionClient::OnTestPortRestricted(Packet *packet) {
    bsp.systemAddress = s3p4Addr;
    sockets[0]->Send(&bsp, _FILE_AND_LINE_);
 }
+
 void NatTypeDetectionClient::Shutdown(void) {
    serverAddress = UNASSIGNED_SYSTEM_ADDRESS;
    if (c2 != 0) {
@@ -200,6 +208,7 @@ void NatTypeDetectionClient::DeallocRNS2RecvStruct(RNS2RecvStruct *s, const char
 RNS2RecvStruct *NatTypeDetectionClient::AllocRNS2RecvStruct(const char *file, unsigned int line) {
    return RakNet::OP_NEW<RNS2RecvStruct>(file, line);
 }
+
 void NatTypeDetectionClient::OnRNS2Recv(RNS2RecvStruct *recvStruct) {
    bufferedPacketsMutex.Lock();
    bufferedPackets.Push(recvStruct, _FILE_AND_LINE_);

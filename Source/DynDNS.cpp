@@ -45,9 +45,11 @@ DynDNS::DynDNS() {
    connectPhase = CP_IDLE;
    tcp = 0;
 }
+
 DynDNS::~DynDNS() {
    if (tcp) RakNet::OP_DELETE(tcp, _FILE_AND_LINE_);
 }
+
 void DynDNS::Stop(void) {
    tcp->Stop();
    connectPhase = CP_IDLE;
@@ -88,6 +90,7 @@ void DynDNS::UpdateHostIPAsynch(const char *dnsHost, const char *newIPAddress,
    getString += outputData;
    getString += "User-Agent: Jenkins Software LLC - PC - 1.0\n\n";
 }
+
 void DynDNS::Update(void) {
    if (connectPhase == CP_IDLE) return;
 

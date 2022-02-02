@@ -142,12 +142,14 @@ RakNet::TimeUS RakNet::GetTimeUS(void) {
    return GetTimeUS_Linux();
 #endif
 }
+
 bool RakNet::GreaterThan(RakNet::Time a, RakNet::Time b) {
    // a > b?
    const RakNet::Time halfSpan =
        (RakNet::Time)(((RakNet::Time)(const RakNet::Time)-1) / (RakNet::Time)2);
    return b != a && b - a > halfSpan;
 }
+
 bool RakNet::LessThan(RakNet::Time a, RakNet::Time b) {
    // a < b?
    const RakNet::Time halfSpan = ((RakNet::Time)(const RakNet::Time)-1) / (RakNet::Time)2;

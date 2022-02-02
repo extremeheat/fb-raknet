@@ -29,6 +29,7 @@ void VariableListDeltaTracker::FlagDirtyFromBitArray(unsigned char *bArray) {
       if (result == true) variableList[readOffset].isDirty = true;
    }
 }
+
 VariableListDeltaTracker::VariableLastValueNode::VariableLastValueNode() { lastData = 0; }
 VariableListDeltaTracker::VariableLastValueNode::VariableLastValueNode(const unsigned char *data,
                                                                        int _byteLength) {
@@ -37,4 +38,5 @@ VariableListDeltaTracker::VariableLastValueNode::VariableLastValueNode(const uns
    byteLength = _byteLength;
    isDirty = false;
 }
+
 VariableListDeltaTracker::VariableLastValueNode::~VariableLastValueNode() {}

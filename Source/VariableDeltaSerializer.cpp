@@ -19,6 +19,7 @@ VariableDeltaSerializer::SerializationContext::SerializationContext() {
    variableHistoryIdentical = 0;
    variableHistoryUnique = 0;
 }
+
 VariableDeltaSerializer::SerializationContext::~SerializationContext() {}
 
 void VariableDeltaSerializer::OnMessageReceipt(RakNetGUID guid, uint32_t receiptId,
@@ -177,6 +178,7 @@ void VariableDeltaSerializer::DirtyAndFreeVarsAssociatedWithReceipt(RakNetGUID g
       vprs->updatedVariablesHistory.RemoveAtIndex(idx2);
    }
 }
+
 unsigned int VariableDeltaSerializer::GetVarsWrittenPerRemoteSystemListIndex(RakNetGUID guid) {
    unsigned int idx;
    for (idx = 0; idx < remoteSystemVariableHistoryList.Size(); idx++) {
@@ -184,6 +186,7 @@ unsigned int VariableDeltaSerializer::GetVarsWrittenPerRemoteSystemListIndex(Rak
    }
    return (unsigned int)-1;
 }
+
 void VariableDeltaSerializer::RemoveRemoteSystemVariableHistory(void) {
    unsigned int idx, idx2;
    for (idx = 0; idx < remoteSystemVariableHistoryList.Size(); idx++) {
@@ -212,9 +215,11 @@ VariableDeltaSerializer::ChangedVariablesList *VariableDeltaSerializer::AllocCha
    p->bitField[0] = 0;
    return p;
 }
+
 void VariableDeltaSerializer::FreeChangedVariablesList(ChangedVariablesList *changedVariables) {
    updatedVariablesMemoryPool.Release(changedVariables, _FILE_AND_LINE_);
 }
+
 void VariableDeltaSerializer::StoreChangedVariablesList(
     RemoteSystemVariableHistory *variableHistory, ChangedVariablesList *changedVariables,
     uint32_t sendReceipt) {
@@ -239,6 +244,7 @@ VariableDeltaSerializer::StartVariableHistoryWrite(RakNetGUID guid) {
    variableHistory->variableListDeltaTracker.StartWrite();
    return variableHistory;
 }
+
 unsigned int VariableDeltaSerializer::GetRemoteSystemHistoryListIndex(RakNetGUID guid) {
    // Find the variable tracker for the target system
    unsigned int idx;

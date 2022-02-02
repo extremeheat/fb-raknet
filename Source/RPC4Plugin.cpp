@@ -49,6 +49,7 @@ RPC4GlobalRegistration::RPC4GlobalRegistration(const char *uniqueID,
    globalRegistrationBuffer[globalRegistrationIndex].callPriority = 0xFFFFFFFF;
    globalRegistrationIndex++;
 }
+
 RPC4GlobalRegistration::RPC4GlobalRegistration(const char *uniqueID,
                                                void (*functionPointer)(RakNet::BitStream *userData,
                                                                        Packet *packet),
@@ -65,6 +66,7 @@ RPC4GlobalRegistration::RPC4GlobalRegistration(const char *uniqueID,
    globalRegistrationBuffer[globalRegistrationIndex].callPriority = callPriority;
    globalRegistrationIndex++;
 }
+
 RPC4GlobalRegistration::RPC4GlobalRegistration(
     const char *uniqueID, void (*functionPointer)(RakNet::BitStream *userData,
                                                   RakNet::BitStream *returnData, Packet *packet)) {
@@ -79,6 +81,7 @@ RPC4GlobalRegistration::RPC4GlobalRegistration(
        functionPointer;
    globalRegistrationIndex++;
 }
+
 RPC4GlobalRegistration::RPC4GlobalRegistration(const char *uniqueID, MessageID messageId) {
    RakAssert(globalRegistrationIndex != RPC4_GLOBAL_REGISTRATION_MAX_FUNCTIONS);
    unsigned int i;
@@ -107,6 +110,7 @@ int RPC4::LocalSlotObjectComp(const LocalSlotObject &key, const LocalSlotObject 
 
    return 1;
 }
+
 int RPC4::LocalCallbackComp(const MessageID &key, RPC4::LocalCallback *const &data) {
    if (key < data->messageId) return -1;
    if (key > data->messageId) return 1;
@@ -118,6 +122,7 @@ RPC4::RPC4() {
    nextSlotRegistrationCount = 0;
    interruptSignal = false;
 }
+
 RPC4::~RPC4() {
    unsigned int i;
    for (i = 0; i < localCallbacks.Size(); i++) {
@@ -133,6 +138,7 @@ RPC4::~RPC4() {
    }
    localSlots.Clear(_FILE_AND_LINE_);
 }
+
 bool RPC4::RegisterFunction(const char *uniqueID,
                             void (*functionPointer)(RakNet::BitStream *userData, Packet *packet)) {
    DataStructures::HashIndex skhi = registeredNonblockingFunctions.GetIndexOf(uniqueID);
@@ -141,6 +147,7 @@ bool RPC4::RegisterFunction(const char *uniqueID,
    registeredNonblockingFunctions.Push(uniqueID, functionPointer, _FILE_AND_LINE_);
    return true;
 }
+
 void RPC4::RegisterSlot(const char *sharedIdentifier,
                         void (*functionPointer)(RakNet::BitStream *userData, Packet *packet),
                         int callPriority) {
@@ -155,6 +162,7 @@ void RPC4::RegisterSlot(const char *sharedIdentifier,
    }
    localSlot->slotObjects.Insert(lso, lso, true, _FILE_AND_LINE_);
 }
+
 bool RPC4::RegisterBlockingFunction(const char *uniqueID,
                                     void (*functionPointer)(RakNet::BitStream *userData,
                                                             RakNet::BitStream *returnData,
@@ -165,6 +173,7 @@ bool RPC4::RegisterBlockingFunction(const char *uniqueID,
    registeredBlockingFunctions.Push(uniqueID, functionPointer, _FILE_AND_LINE_);
    return true;
 }
+
 void RPC4::RegisterLocalCallback(const char *uniqueID, MessageID messageId) {
    bool objectExists;
    unsigned int index;
@@ -183,14 +192,17 @@ void RPC4::RegisterLocalCallback(const char *uniqueID, MessageID messageId) {
       localCallbacks.InsertAtIndex(lc, index, _FILE_AND_LINE_);
    }
 }
+
 bool RPC4::UnregisterFunction(const char *uniqueID) {
    void (*f)(RakNet::BitStream *, Packet *);
    return registeredNonblockingFunctions.Pop(f, uniqueID, _FILE_AND_LINE_);
 }
+
 bool RPC4::UnregisterBlockingFunction(const char *uniqueID) {
    void (*f)(RakNet::BitStream *, RakNet::BitStream *, Packet *);
    return registeredBlockingFunctions.Pop(f, uniqueID, _FILE_AND_LINE_);
 }
+
 bool RPC4::UnregisterLocalCallback(const char *uniqueID, MessageID messageId) {
    bool objectExists;
    unsigned int index, index2;
@@ -212,6 +224,7 @@ bool RPC4::UnregisterLocalCallback(const char *uniqueID, MessageID messageId) {
    }
    return false;
 }
+
 bool RPC4::UnregisterSlot(const char *sharedIdentifier) {
    DataStructures::HashIndex hi = localSlots.GetIndexOf(sharedIdentifier);
    if (hi.IsInvalid() == false) {
@@ -223,6 +236,7 @@ bool RPC4::UnregisterSlot(const char *sharedIdentifier) {
 
    return false;
 }
+
 void RPC4::CallLoopback(const char *uniqueID, RakNet::BitStream *bitStream) {
    Packet *p = 0;
 
@@ -284,6 +298,7 @@ void RPC4::CallLoopback(const char *uniqueID, RakNet::BitStream *bitStream) {
    PushBackPacketUnified(p, false);
    return;
 }
+
 void RPC4::Call(const char *uniqueID, RakNet::BitStream *bitStream, PacketPriority priority,
                 PacketReliability reliability, char orderingChannel,
                 const AddressOrGUID systemIdentifier, bool broadcast) {
@@ -299,6 +314,7 @@ void RPC4::Call(const char *uniqueID, RakNet::BitStream *bitStream, PacketPriori
    }
    SendUnified(&out, priority, reliability, orderingChannel, systemIdentifier, broadcast);
 }
+
 bool RPC4::CallBlocking(const char *uniqueID, RakNet::BitStream *bitStream, PacketPriority priority,
                         PacketReliability reliability, char orderingChannel,
                         const AddressOrGUID systemIdentifier, RakNet::BitStream *returnData) {
@@ -367,6 +383,7 @@ bool RPC4::CallBlocking(const char *uniqueID, RakNet::BitStream *bitStream, Pack
    returnData->ResetReadPointer();
    return true;
 }
+
 void RPC4::Signal(const char *sharedIdentifier, RakNet::BitStream *bitStream,
                   PacketPriority priority, PacketReliability reliability, char orderingChannel,
                   const AddressOrGUID systemIdentifier, bool broadcast, bool invokeLocal) {
@@ -413,6 +430,7 @@ void RPC4::Signal(const char *sharedIdentifier, RakNet::BitStream *bitStream,
       // printf("b3: %lld\n", t4-t3);
    }
 }
+
 void RPC4::InvokeSignal(DataStructures::HashIndex functionIndex,
                         RakNet::BitStream *serializedParameters, Packet *packet) {
    if (functionIndex.IsInvalid()) return;
@@ -446,6 +464,7 @@ void RPC4::InvokeSignal(DataStructures::HashIndex functionIndex,
    // printf("b2: %lld\n", t3-t2);
    // printf("b3: %lld\n", t4-t3);
 }
+
 void RPC4::InterruptSignal(void) { interruptSignal = true; }
 void RPC4::OnAttach(void) {
    unsigned int i;
@@ -466,6 +485,7 @@ void RPC4::OnAttach(void) {
                                globalRegistrationBuffer[i].messageId);
    }
 }
+
 PluginReceiveResult RPC4::OnReceive(Packet *packet) {
    if (packet->data[0] == ID_RPC_PLUGIN) {
       RakNet::BitStream bsIn(packet->data, packet->length, false);
@@ -562,6 +582,7 @@ PluginReceiveResult RPC4::OnReceive(Packet *packet) {
 
    return RR_CONTINUE_PROCESSING;
 }
+
 DataStructures::HashIndex RPC4::GetLocalSlotIndex(const char *sharedIdentifier) {
    return localSlots.GetIndexOf(sharedIdentifier);
 }

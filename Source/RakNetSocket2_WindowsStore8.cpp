@@ -231,6 +231,7 @@ void ListenerContext::OnMessage(
  });
    */
 }
+
 void ListenerContext::EchoMessage(DatagramSocketMessageReceivedEventArgs ^ eventArguments) {}
 RakNet::DataStructures::List<RNS2_WindowsStore8 *> RNS2_WindowsStore8::rns2List;
 SimpleMutex RNS2_WindowsStore8::rns2ListMutex;
@@ -239,6 +240,7 @@ RNS2_WindowsStore8::RNS2_WindowsStore8() {
    rns2List.Insert(this, _FILE_AND_LINE_);
    rns2ListMutex.Unlock();
 }
+
 RNS2_WindowsStore8::~RNS2_WindowsStore8() {
    unsigned int i;
    rns2ListMutex.Lock();
@@ -250,6 +252,7 @@ RNS2_WindowsStore8::~RNS2_WindowsStore8() {
    }
    rns2ListMutex.Unlock();
 }
+
 RNS2_WindowsStore8 *RNS2_WindowsStore8::GetRNS2FromDatagramSocket(
     Windows::Networking::Sockets::DatagramSocket ^ s) {
    RNS2_WindowsStore8 *out = 0;
@@ -264,6 +267,7 @@ RNS2_WindowsStore8 *RNS2_WindowsStore8::GetRNS2FromDatagramSocket(
    rns2ListMutex.Unlock();
    return out;
 }
+
 RNS2BindResult RNS2_WindowsStore8::Bind(Platform::String ^ localServiceName) {
    listener = ref new DatagramSocket();
    listenerContext = ref new ListenerContext(listener);
@@ -280,9 +284,11 @@ RNS2BindResult RNS2_WindowsStore8::Bind(Platform::String ^ localServiceName) {
 
    return BR_SUCCESS;
 }
+
 void RNS2_WindowsStore8::GetMyIP(SystemAddress addresses[MAXIMUM_NUMBER_OF_INTERNAL_IDS]) {
    RakAssert("GetMyIP Unsupported" && 0);
 }
+
 RNS2SendResult RNS2_WindowsStore8::Send(RNS2_SendParameters *sendParameters, const char *file,
                                         unsigned int line) {
    uint64_t s_addr = sendParameters->systemAddress.address.addr4.sin_addr.s_addr;
@@ -315,6 +321,7 @@ RNS2SendResult RNS2_WindowsStore8::Send(RNS2_SendParameters *sendParameters, con
 
    return 0;
 }
+
 void RNS2_WindowsStore8::DomainNameToIP(const char *domainName, char ip[65]) {
    ip[0] = 0;
 

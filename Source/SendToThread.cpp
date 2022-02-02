@@ -39,6 +39,7 @@ SendToThread::SendToThreadBlock *SendToWorkerThread(SendToThread::SendToThreadBl
    SendToThread::objectQueue.Push(input);
    return 0;
 }
+
 SendToThread::SendToThread() {}
 SendToThread::~SendToThread() {}
 void SendToThread::AddRef(void) {
@@ -46,6 +47,7 @@ void SendToThread::AddRef(void) {
       threadPool.StartThreads(1, 0);
    }
 }
+
 void SendToThread::Deref(void) {
    if (refCount > 0) {
       if (--refCount == 0) {
@@ -63,12 +65,14 @@ void SendToThread::Deref(void) {
       }
    }
 }
+
 SendToThread::SendToThreadBlock *SendToThread::AllocateBlock(void) {
    SendToThread::SendToThreadBlock *b;
    b = objectQueue.Pop();
    if (b == 0) b = objectQueue.Allocate(_FILE_AND_LINE_);
    return b;
 }
+
 void SendToThread::ProcessBlock(SendToThread::SendToThreadBlock *threadedSend) {
    RakAssert(threadedSend->dataWriteOffset > 0 &&
              threadedSend->dataWriteOffset <= MAXIMUM_MTU_SIZE - UDP_HEADER_SIZE);

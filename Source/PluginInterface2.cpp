@@ -22,6 +22,7 @@ PluginInterface2::PluginInterface2() {
    tcpInterface = 0;
 #endif
 }
+
 PluginInterface2::~PluginInterface2() {}
 void PluginInterface2::SendUnified(const RakNet::BitStream *bitStream, PacketPriority priority,
                                    PacketReliability reliability, char orderingChannel,
@@ -43,7 +44,7 @@ void PluginInterface2::SendUnified(const RakNet::BitStream *bitStream, PacketPri
    if (broadcast == false && systemIdentifier.rakNetGuid == GetMyGUIDUnified()) {
       //		Packet *packet = AllocatePacketUnified(bitStream->GetNumberOfBytesUsed());
       //		memcpy(packet->data, bitStream->GetData(),
-      //bitStream->GetNumberOfBytesUsed());
+      // bitStream->GetNumberOfBytesUsed());
       Packet packet;
       packet.bitSize = bitStream->GetNumberOfBitsUsed();
       packet.data = bitStream->GetData();
@@ -58,6 +59,7 @@ void PluginInterface2::SendUnified(const RakNet::BitStream *bitStream, PacketPri
       Update();
    }
 }
+
 void PluginInterface2::SendUnified(const char *data, const int length, PacketPriority priority,
                                    PacketReliability reliability, char orderingChannel,
                                    const AddressOrGUID systemIdentifier, bool broadcast) {
@@ -77,7 +79,7 @@ void PluginInterface2::SendUnified(const char *data, const int length, PacketPri
    if (broadcast == false && systemIdentifier.rakNetGuid == GetMyGUIDUnified()) {
       //		Packet *packet = AllocatePacketUnified(bitStream->GetNumberOfBytesUsed());
       //		memcpy(packet->data, bitStream->GetData(),
-      //bitStream->GetNumberOfBytesUsed());
+      // bitStream->GetNumberOfBytesUsed());
       Packet packet;
       packet.bitSize = BYTES_TO_BITS(length);
       packet.data = (unsigned char *)data;
@@ -92,6 +94,7 @@ void PluginInterface2::SendUnified(const char *data, const int length, PacketPri
       Update();
    }
 }
+
 Packet *PluginInterface2::AllocatePacketUnified(unsigned dataSize) {
    if (rakPeerInterface) {
       return rakPeerInterface->AllocatePacket(dataSize);
@@ -111,6 +114,7 @@ Packet *PluginInterface2::AllocatePacketUnified(unsigned dataSize) {
    packet->wasGeneratedLocally = false;
    return packet;
 }
+
 void PluginInterface2::PushBackPacketUnified(Packet *packet, bool pushAtHead) {
    if (rakPeerInterface) {
       rakPeerInterface->PushBackPacket(packet, pushAtHead);
@@ -126,6 +130,7 @@ void PluginInterface2::PushBackPacketUnified(Packet *packet, bool pushAtHead) {
    OnReceive(packet);
    Update();
 }
+
 void PluginInterface2::DeallocPacketUnified(Packet *packet) {
    if (rakPeerInterface) {
       rakPeerInterface->DeallocatePacket(packet);
@@ -141,6 +146,7 @@ void PluginInterface2::DeallocPacketUnified(Packet *packet) {
    rakFree_Ex(packet->data, _FILE_AND_LINE_);
    RakNet::OP_DELETE(packet, _FILE_AND_LINE_);
 }
+
 bool PluginInterface2::SendListUnified(const char **data, const int *lengths,
                                        const int numParameters, PacketPriority priority,
                                        PacketReliability reliability, char orderingChannel,
@@ -186,6 +192,7 @@ bool PluginInterface2::SendListUnified(const char **data, const int *lengths,
 
    return false;
 }
+
 void PluginInterface2::SetRakPeerInterface(RakPeerInterface *ptr) { rakPeerInterface = ptr; }
 #if _RAKNET_SUPPORT_TCPInterface == 1
 void PluginInterface2::SetTCPInterface(TCPInterface *ptr) { tcpInterface = ptr; }

@@ -63,6 +63,7 @@ bool UDPProxyClient::RequestForwarding(SystemAddress proxyCoordinator, SystemAdd
 
    return true;
 }
+
 bool UDPProxyClient::RequestForwarding(SystemAddress proxyCoordinator, SystemAddress sourceAddress,
                                        SystemAddress targetAddressAsSeenFromCoordinator,
                                        RakNet::TimeMS timeoutOnNoDataMS,
@@ -94,6 +95,7 @@ bool UDPProxyClient::RequestForwarding(SystemAddress proxyCoordinator, SystemAdd
 
    return true;
 }
+
 void UDPProxyClient::Update(void) {
    unsigned int idx1 = 0;
    while (idx1 < pingServerGroups.Size()) {
@@ -111,6 +113,7 @@ void UDPProxyClient::Update(void) {
          idx1++;
    }
 }
+
 PluginReceiveResult UDPProxyClient::OnReceive(Packet *packet) {
    if (packet->data[0] == ID_UNCONNECTED_PONG) {
       unsigned int idx1, idx2;
@@ -215,6 +218,7 @@ PluginReceiveResult UDPProxyClient::OnReceive(Packet *packet) {
    }
    return RR_CONTINUE_PROCESSING;
 }
+
 void UDPProxyClient::OnRakPeerShutdown(void) { Clear(); }
 void UDPProxyClient::OnPingServers(Packet *packet) {
    RakNet::BitStream incomingBs(packet->data, packet->length, false);
@@ -268,6 +272,7 @@ void UDPProxyClient::PingServerGroup::SendPingedServersToCoordinator(
    rakPeerInterface->Send(&outgoingBs, MEDIUM_PRIORITY, RELIABLE_ORDERED, 0,
                           coordinatorAddressForPings, false);
 }
+
 void UDPProxyClient::Clear(void) {
    for (unsigned int i = 0; i < pingServerGroups.Size(); i++)
       RakNet::OP_DELETE(pingServerGroups[i], _FILE_AND_LINE_);

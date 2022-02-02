@@ -40,6 +40,7 @@ RakNetSocket::RakNetSocket() {
                 nextSendSize = 0;
         #endif
 }
+
 RakNetSocket::~RakNetSocket()
 {
         #ifdef __native_client__

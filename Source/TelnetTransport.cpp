@@ -36,17 +36,20 @@ TelnetTransport::TelnetTransport() {
    sendSuffix = 0;
    sendPrefix = 0;
 }
+
 TelnetTransport::~TelnetTransport() {
    Stop();
    if (sendSuffix) rakFree_Ex(sendSuffix, _FILE_AND_LINE_);
    if (sendPrefix) rakFree_Ex(sendPrefix, _FILE_AND_LINE_);
 }
+
 bool TelnetTransport::Start(unsigned short port, bool serverMode) {
    (void)serverMode;
    AutoAllocate();
    RakAssert(serverMode);
    return tcpInterface->Start(port, 64);
 }
+
 void TelnetTransport::Stop(void) {
    if (tcpInterface == 0) return;
    tcpInterface->Stop();
@@ -56,6 +59,7 @@ void TelnetTransport::Stop(void) {
    RakNet::OP_DELETE(tcpInterface, _FILE_AND_LINE_);
    tcpInterface = 0;
 }
+
 void TelnetTransport::Send(SystemAddress systemAddress, const char *data, ...) {
    if (tcpInterface == 0) return;
 
@@ -84,9 +88,11 @@ void TelnetTransport::Send(SystemAddress systemAddress, const char *data, ...) {
 
    tcpInterface->Send(text, (unsigned int)strlen(text), systemAddress, false);
 }
+
 void TelnetTransport::CloseConnection(SystemAddress systemAddress) {
    tcpInterface->CloseConnection(systemAddress);
 }
+
 Packet *TelnetTransport::Receive(void) {
    if (tcpInterface == 0) return 0;
    Packet *p = tcpInterface->Receive();
@@ -192,11 +198,13 @@ Packet *TelnetTransport::Receive(void) {
    tcpInterface->DeallocatePacket(p);
    return 0;
 }
+
 void TelnetTransport::DeallocatePacket(Packet *packet) {
    if (tcpInterface == 0) return;
    rakFree_Ex(packet->data, _FILE_AND_LINE_);
    rakFree_Ex(packet, _FILE_AND_LINE_);
 }
+
 SystemAddress TelnetTransport::HasNewIncomingConnection(void) {
    unsigned i;
    SystemAddress newConnection;
@@ -246,6 +254,7 @@ SystemAddress TelnetTransport::HasNewIncomingConnection(void) {
    }
    return newConnection;
 }
+
 SystemAddress TelnetTransport::HasLostConnection(void) {
    SystemAddress systemAddress;
    unsigned i;
@@ -261,6 +270,7 @@ SystemAddress TelnetTransport::HasLostConnection(void) {
    }
    return systemAddress;
 }
+
 CommandParserInterface *TelnetTransport::GetCommandParser(void) { return 0; }
 void TelnetTransport::SetSendSuffix(const char *suffix) {
    if (sendSuffix) {
@@ -272,6 +282,7 @@ void TelnetTransport::SetSendSuffix(const char *suffix) {
       strcpy(sendSuffix, suffix);
    }
 }
+
 void TelnetTransport::SetSendPrefix(const char *prefix) {
    if (sendPrefix) {
       rakFree_Ex(sendPrefix, _FILE_AND_LINE_);
@@ -282,9 +293,11 @@ void TelnetTransport::SetSendPrefix(const char *prefix) {
       strcpy(sendPrefix, prefix);
    }
 }
+
 void TelnetTransport::AutoAllocate(void) {
    if (tcpInterface == 0) tcpInterface = new TCPInterface;
 }
+
 bool TelnetTransport::ReassembleLine(TelnetTransport::TelnetClient *remoteClient, unsigned char c) {
    if (c == '\n') {
       remoteClient->textInput[remoteClient->cursorPosition] = 0;

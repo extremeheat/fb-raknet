@@ -825,10 +825,10 @@ class RAK_DLL_EXPORT RakPeer : public RakPeerInterface, public RNS2EventHandler 
       PingAndClockDifferential
           pingAndClockDifferential[PING_TIMES_ARRAY_SIZE];  /// last x ping times and calculated
                                                             /// clock differentials with it
-      RakNet::Time pingAndClockDifferentialWriteIndex;  /// The index we are writing into the
+      RakNet::Time pingAndClockDifferentialWriteIndex;      /// The index we are writing into the
                                                         /// pingAndClockDifferential circular buffer
-      unsigned short lowestPing;                        /// The lowest ping value encountered
-      RakNet::Time nextPingTime;                        /// When to next ping this player
+      unsigned short lowestPing;  /// The lowest ping value encountered
+      RakNet::Time nextPingTime;  /// When to next ping this player
       RakNet::Time
           lastReliableSend;  /// When did the last reliable send occur.  Reliable sends must occur
                              /// at least once every timeoutTime/2 units to notice disconnects

@@ -32,9 +32,11 @@ ConsoleServer::ConsoleServer() {
    password[0] = 0;
    prompt = 0;
 }
+
 ConsoleServer::~ConsoleServer() {
    if (prompt) rakFree_Ex(prompt, _FILE_AND_LINE_);
 }
+
 void ConsoleServer::SetTransportProvider(TransportInterface *transportInterface,
                                          unsigned short port) {
    // Replace the current TransportInterface, stopping the old one, if present, and starting the new
@@ -56,6 +58,7 @@ void ConsoleServer::SetTransportProvider(TransportInterface *transportInterface,
       AddCommandParser(transport->GetCommandParser());
    }
 }
+
 void ConsoleServer::AddCommandParser(CommandParserInterface *commandParserInterface) {
    if (commandParserInterface == 0) return;
 
@@ -74,6 +77,7 @@ void ConsoleServer::AddCommandParser(CommandParserInterface *commandParserInterf
    commandParserList.Insert(commandParserInterface, _FILE_AND_LINE_);
    if (transport) commandParserInterface->OnTransportChange(transport);
 }
+
 void ConsoleServer::RemoveCommandParser(CommandParserInterface *commandParserInterface) {
    if (commandParserInterface == 0) return;
 
@@ -88,6 +92,7 @@ void ConsoleServer::RemoveCommandParser(CommandParserInterface *commandParserInt
       }
    }
 }
+
 void ConsoleServer::Update(void) {
    unsigned i;
    char *parameterList[20];  // Up to 20 parameters
@@ -289,9 +294,11 @@ void ConsoleServer::ListParsers(SystemAddress systemAddress) {
       transport->Send(systemAddress, "%i. %s\r\n", i + 1, commandParserList[i]->GetName());
    }
 }
+
 void ConsoleServer::ShowPrompt(SystemAddress systemAddress) {
    transport->Send(systemAddress, prompt);
 }
+
 void ConsoleServer::SetPrompt(const char *_prompt) {
    if (prompt) rakFree_Ex(prompt, _FILE_AND_LINE_);
    if (_prompt && _prompt[0]) {

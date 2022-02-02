@@ -28,6 +28,7 @@ uint32_t LocklessUint32_t::Increment(void) {
    return __sync_fetch_and_add(&value, (uint32_t)1);
 #endif
 }
+
 uint32_t LocklessUint32_t::Decrement(void) {
 #ifdef _WIN32
    return (uint32_t)InterlockedDecrement(&value);

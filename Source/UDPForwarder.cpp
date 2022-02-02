@@ -40,6 +40,7 @@ UDPForwarder::ForwardEntry::ForwardEntry() {
    addr1Confirmed = UNASSIGNED_SYSTEM_ADDRESS;
    addr2Confirmed = UNASSIGNED_SYSTEM_ADDRESS;
 }
+
 UDPForwarder::ForwardEntry::~ForwardEntry() {
    if (socket != INVALID_SOCKET) closesocket__(socket);
 }
@@ -54,6 +55,7 @@ UDPForwarder::UDPForwarder() {
    startForwardingInput.SetPageSize(sizeof(StartForwardingInputStruct) * 16);
    stopForwardingCommands.SetPageSize(sizeof(StopForwardingStruct) * 16);
 }
+
 UDPForwarder::~UDPForwarder() {
    Shutdown();
 
@@ -61,6 +63,7 @@ UDPForwarder::~UDPForwarder() {
    WSAStartupSingleton::Deref();
 #endif
 }
+
 void UDPForwarder::Startup(void) {
    if (isRunning.GetValue() > 0) return;
 
@@ -77,6 +80,7 @@ void UDPForwarder::Startup(void) {
 
    while (threadRunning.GetValue() == 0) RakSleep(30);
 }
+
 void UDPForwarder::Shutdown(void) {
    if (isRunning.GetValue() == 0) return;
    isRunning.Decrement();
@@ -88,10 +92,12 @@ void UDPForwarder::Shutdown(void) {
       RakNet::OP_DELETE(forwardListNotUpdated[j], _FILE_AND_LINE_);
    forwardListNotUpdated.Clear(false, _FILE_AND_LINE_);
 }
+
 void UDPForwarder::SetMaxForwardEntries(unsigned short maxEntries) {
    RakAssert(maxEntries > 0 && maxEntries < 65535 / 2);
    maxForwardEntries = maxEntries;
 }
+
 int UDPForwarder::GetMaxForwardEntries(void) const { return maxForwardEntries; }
 int UDPForwarder::GetUsedForwardEntries(void) const { return (int)forwardListNotUpdated.Size(); }
 UDPForwarderResult UDPForwarder::StartForwarding(SystemAddress source, SystemAddress destination,
@@ -145,6 +151,7 @@ UDPForwarderResult UDPForwarder::StartForwarding(SystemAddress source, SystemAdd
 
    return UDPFORWARDER_RESULT_COUNT;
 }
+
 void UDPForwarder::StopForwarding(SystemAddress source, SystemAddress destination) {
    StopForwardingStruct *sfs;
    sfs = stopForwardingCommands.Allocate(_FILE_AND_LINE_);
@@ -152,6 +159,7 @@ void UDPForwarder::StopForwarding(SystemAddress source, SystemAddress destinatio
    sfs->source = source;
    stopForwardingCommands.Push(sfs);
 }
+
 void UDPForwarder::RecvFrom(RakNet::TimeMS curTime, ForwardEntry *forwardEntry) {
 #ifndef __native_client__
    char data[MAXIMUM_MTU_SIZE];
@@ -305,6 +313,7 @@ void UDPForwarder::RecvFrom(RakNet::TimeMS curTime, ForwardEntry *forwardEntry) 
    forwardEntry->timeLastDatagramForwarded = curTime;
 #endif  // __native_client__
 }
+
 void UDPForwarder::UpdateUDPForwarder(void) {
    /*
  #if !defined(SN_TARGET_PSP2)

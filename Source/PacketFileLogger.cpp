@@ -22,6 +22,7 @@ PacketFileLogger::~PacketFileLogger() {
       fclose(packetLogFile);
    }
 }
+
 void PacketFileLogger::StartLog(const char *filenamePrefix) {
    // Open file for writing
    char filename[256];

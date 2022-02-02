@@ -39,6 +39,7 @@ void StringTable::AddReference(void) {
       instance = RakNet::OP_NEW<StringTable>(_FILE_AND_LINE_);
    }
 }
+
 void StringTable::RemoveReference(void) {
    RakAssert(referenceCount > 0);
 
@@ -68,6 +69,7 @@ void StringTable::AddString(const char *str, bool copyString) {
    // If this assert hits you need to increase the range of StringTableType
    RakAssert(orderedStringList.Size() < (StringTableType)-1);
 }
+
 void StringTable::EncodeString(const char *input, int maxCharsToWrite, RakNet::BitStream *output) {
    unsigned index;
    bool objectExists;
@@ -110,6 +112,7 @@ bool StringTable::DecodeString(char *output, int maxCharsToWrite, RakNet::BitStr
 
    return true;
 }
+
 void StringTable::LogStringNotFound(const char *strName) {
    (void)strName;
 

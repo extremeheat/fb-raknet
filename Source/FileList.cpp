@@ -90,6 +90,7 @@ void FLP_Printf::OnDirectory(FileList *fileList, char *dir, unsigned int directo
    (void)fileList;
    RAKNET_DEBUG_PRINTF("Adding %s. %i remaining.\n", dir, directoriesRemaining);
 }
+
 void FLP_Printf::OnFilePushesComplete(SystemAddress systemAddress, unsigned short setID) {
    (void)setID;
 
@@ -97,11 +98,13 @@ void FLP_Printf::OnFilePushesComplete(SystemAddress systemAddress, unsigned shor
    systemAddress.ToString(true, (char *)str);
    RAKNET_DEBUG_PRINTF("File pushes complete to %s\n", str);
 }
+
 void FLP_Printf::OnSendAborted(SystemAddress systemAddress) {
    char str[32];
    systemAddress.ToString(true, (char *)str);
    RAKNET_DEBUG_PRINTF("Send aborted to %s\n", str);
 }
+
 FileList::FileList() {}
 FileList::~FileList() { Clear(); }
 void FileList::AddFile(const char *filepath, const char *filename, FileListNodeContext context) {
@@ -146,6 +149,7 @@ void FileList::AddFile(const char *filepath, const char *filename, FileListNodeC
 #endif
       rakFree_Ex(data, _FILE_AND_LINE_);
 }
+
 void FileList::AddFile(const char *filename, const char *fullPathToFile, const char *data,
                        const unsigned dataLength, const unsigned fileLength,
                        FileListNodeContext context, bool isAReference, bool takeDataPointer) {
@@ -198,6 +202,7 @@ void FileList::AddFile(const char *filename, const char *fullPathToFile, const c
 
    fileList.Insert(n, _FILE_AND_LINE_);
 }
+
 void FileList::AddFilesFromDirectory(const char *applicationDirectory, const char *subDirectory,
                                      bool writeHash, bool writeData, bool recursive,
                                      FileListNodeContext context) {
@@ -299,7 +304,7 @@ void FileList::AddFilesFromDirectory(const char *applicationDirectory, const cha
 
                // Hash only
                //	AddFile((const char*)fullPath+rootLen, (const char*)sha1.GetHash(),
-               //HASH_LENGTH,
+               // HASH_LENGTH,
                // fileInfo.size, context);
                AddFile((const char *)fullPath + rootLen, fullPath, (const char *)&hash, HASH_LENGTH,
                        fileInfo.size, context);
@@ -335,6 +340,7 @@ void FileList::AddFilesFromDirectory(const char *applicationDirectory, const cha
       rakFree_Ex(dirSoFar, _FILE_AND_LINE_);
    }
 }
+
 void FileList::Clear(void) {
    unsigned i;
    for (i = 0; i < fileList.Size(); i++) {
@@ -342,6 +348,7 @@ void FileList::Clear(void) {
    }
    fileList.Clear(false, _FILE_AND_LINE_);
 }
+
 void FileList::Serialize(RakNet::BitStream *outBitStream) {
    outBitStream->WriteCompressed(fileList.Size());
    unsigned i;
@@ -364,6 +371,7 @@ void FileList::Serialize(RakNet::BitStream *outBitStream) {
          outBitStream->WriteCompressed(fileList[i].fileLengthBytes);
    }
 }
+
 bool FileList::Deserialize(RakNet::BitStream *inBitStream) {
    bool b, dataLenNonZero = false, fileLenMatchesDataLen = false;
    char filename[512];
@@ -420,6 +428,7 @@ bool FileList::Deserialize(RakNet::BitStream *inBitStream) {
 
    return true;
 }
+
 void FileList::GetDeltaToCurrent(FileList *input, FileList *output, const char *dirSubset,
                                  const char *remoteSubdir) {
    // For all files in this list that do not match the input list, write them to the output list.
@@ -488,6 +497,7 @@ void FileList::GetDeltaToCurrent(FileList *input, FileList *output, const char *
       }
    }
 }
+
 void FileList::ListMissingOrChangedFiles(const char *applicationDirectory,
                                          FileList *missingOrChangedFiles, bool alwaysWriteHash,
                                          bool neverWriteHash) {
@@ -549,6 +559,7 @@ void FileList::ListMissingOrChangedFiles(const char *applicationDirectory,
       }
    }
 }
+
 void FileList::PopulateDataFromDisk(const char *applicationDirectory, bool writeFileData,
                                     bool writeFileHash, bool removeUnknownFiles) {
    FILE *fp;
@@ -584,7 +595,7 @@ void FileList::PopulateDataFromDisk(const char *applicationDirectory, bool write
                   if (RakNet::BitStream::DoEndianSwap())
                      RakNet::BitStream::ReverseBytesInPlace((unsigned char *)&hash, sizeof(hash));
                   //						memcpy(fileList[i].data,
-                  //sha1.GetHash(),
+                  // sha1.GetHash(),
                   // HASH_LENGTH);
                   memcpy(fileList[i].data, &hash, HASH_LENGTH);
                } else {
@@ -599,7 +610,7 @@ void FileList::PopulateDataFromDisk(const char *applicationDirectory, bool write
                   fread(fileList[i].data, fileList[i].fileLengthBytes, 1, fp);
                   //		sha1.Reset();
                   //		sha1.Update((unsigned char*)fileList[i].data,
-                  //fileList[i].fileLength); 		sha1.Final();
+                  // fileList[i].fileLength); 		sha1.Final();
                   unsigned int hash = SuperFastHash(fileList[i].data, fileList[i].fileLengthBytes);
                   if (RakNet::BitStream::DoEndianSwap())
                      RakNet::BitStream::ReverseBytesInPlace((unsigned char *)&hash, sizeof(hash));
@@ -629,12 +640,14 @@ void FileList::PopulateDataFromDisk(const char *applicationDirectory, bool write
       }
    }
 }
+
 void FileList::FlagFilesAsReferences(void) {
    for (unsigned int i = 0; i < fileList.Size(); i++) {
       fileList[i].isAReference = true;
       fileList[i].dataLengthBytes = fileList[i].fileLengthBytes;
    }
 }
+
 void FileList::WriteDataToDisk(const char *applicationDirectory) {
    char fullPath[512];
    unsigned i, j;
@@ -703,10 +716,12 @@ void FileList::AddCallback(FileListProgress *cb) {
    if ((unsigned int)fileListProgressCallbacks.GetIndexOf(cb) == (unsigned int)-1)
       fileListProgressCallbacks.Push(cb, _FILE_AND_LINE_);
 }
+
 void FileList::RemoveCallback(FileListProgress *cb) {
    unsigned int idx = fileListProgressCallbacks.GetIndexOf(cb);
    if (idx != (unsigned int)-1) fileListProgressCallbacks.RemoveAtIndex(idx);
 }
+
 void FileList::ClearCallbacks(void) { fileListProgressCallbacks.Clear(true, _FILE_AND_LINE_); }
 void FileList::GetCallbacks(DataStructures::List<FileListProgress *> &callbacks) {
    callbacks = fileListProgressCallbacks;

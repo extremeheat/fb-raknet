@@ -35,6 +35,7 @@ int RakNet::FilterSetComp(const int &key, FilterSet *const &data) {
    else
       return 1;
 }
+
 STATIC_FACTORY_DEFINITIONS(MessageFilter, MessageFilter);
 
 MessageFilter::MessageFilter() { whenLastTimeoutCheck = RakNet::GetTime(); }
@@ -42,6 +43,7 @@ MessageFilter::~MessageFilter() { Clear(); }
 void MessageFilter::SetAutoAddNewConnectionsToFilter(int filterSetID) {
    autoAddNewConnectionsToFilter = filterSetID;
 }
+
 void MessageFilter::SetAllowMessageID(bool allow, int messageIDStart, int messageIDEnd,
                                       int filterSetID) {
    RakAssert(messageIDStart <= messageIDEnd);
@@ -49,6 +51,7 @@ void MessageFilter::SetAllowMessageID(bool allow, int messageIDStart, int messag
    int i;
    for (i = messageIDStart; i <= messageIDEnd; ++i) filterSet->allowedIDs[i] = allow;
 }
+
 void MessageFilter::SetAllowRPC4(bool allow, const char *uniqueID, int filterSetID) {
    FilterSet *filterSet = GetFilterSetByID(filterSetID);
    bool objectExists;
@@ -67,6 +70,7 @@ void MessageFilter::SetAllowRPC4(bool allow, const char *uniqueID, int filterSet
       }
    }
 }
+
 void MessageFilter::SetActionOnDisallowedMessage(bool kickOnDisallowed, bool banOnDisallowed,
                                                  RakNet::TimeMS banTimeMS, int filterSetID) {
    FilterSet *filterSet = GetFilterSetByID(filterSetID);
@@ -74,6 +78,7 @@ void MessageFilter::SetActionOnDisallowedMessage(bool kickOnDisallowed, bool ban
    filterSet->disallowedMessageBanTimeMS = banTimeMS;
    filterSet->banOnDisallowedMessage = banOnDisallowed;
 }
+
 void MessageFilter::SetDisallowedMessageCallback(
     int filterSetID, void *userData,
     void (*invalidMessageCallback)(RakPeerInterface *peer, AddressOrGUID systemAddress,
@@ -82,6 +87,7 @@ void MessageFilter::SetDisallowedMessageCallback(
    filterSet->invalidMessageCallback = invalidMessageCallback;
    filterSet->disallowedCallbackUserData = userData;
 }
+
 void MessageFilter::SetTimeoutCallback(int filterSetID, void *userData,
                                        void (*invalidMessageCallback)(RakPeerInterface *peer,
                                                                       AddressOrGUID systemAddress,
@@ -91,6 +97,7 @@ void MessageFilter::SetTimeoutCallback(int filterSetID, void *userData,
    filterSet->timeoutCallback = invalidMessageCallback;
    filterSet->timeoutUserData = userData;
 }
+
 void MessageFilter::SetFilterMaxTime(int allowedTimeMS, bool banOnExceed, RakNet::TimeMS banTimeMS,
                                      int filterSetID) {
    FilterSet *filterSet = GetFilterSetByID(filterSetID);
@@ -98,6 +105,7 @@ void MessageFilter::SetFilterMaxTime(int allowedTimeMS, bool banOnExceed, RakNet
    filterSet->banOnFilterTimeExceed = banOnExceed;
    filterSet->timeExceedBanTimeMS = banTimeMS;
 }
+
 int MessageFilter::GetSystemFilterSet(AddressOrGUID systemAddress) {
    // 	bool objectExists;
    // 	unsigned index = systemList.GetIndexFromKey(systemAddress, &objectExists);
@@ -112,6 +120,7 @@ int MessageFilter::GetSystemFilterSet(AddressOrGUID systemAddress) {
    else
       return systemList.ItemAtIndex(index).filter->filterSetID;
 }
+
 void MessageFilter::SetSystemFilterSet(AddressOrGUID addressOrGUID, int filterSetID) {
    // Allocate this filter set if it doesn't exist.
    RakAssert(addressOrGUID.IsUndefined() == false);
@@ -138,6 +147,7 @@ void MessageFilter::SetSystemFilterSet(AddressOrGUID addressOrGUID, int filterSe
       }
    }
 }
+
 unsigned MessageFilter::GetSystemCount(int filterSetID) const {
    if (filterSetID == -1) {
       return systemList.Size();
@@ -152,6 +162,7 @@ unsigned MessageFilter::GetSystemCount(int filterSetID) const {
       return count;
    }
 }
+
 unsigned MessageFilter::GetFilterSetCount(void) const { return filterList.Size(); }
 int MessageFilter::GetFilterSetIDByIndex(unsigned index) { return filterList[index]->filterSetID; }
 void MessageFilter::DeleteFilterSet(int filterSetID) {
@@ -186,15 +197,18 @@ void MessageFilter::DeleteFilterSet(int filterSetID) {
       */
    }
 }
+
 void MessageFilter::Clear(void) {
    unsigned i;
    systemList.Clear(_FILE_AND_LINE_);
    for (i = 0; i < filterList.Size(); i++) DeallocateFilterSet(filterList[i]);
    filterList.Clear(false, _FILE_AND_LINE_);
 }
+
 void MessageFilter::DeallocateFilterSet(FilterSet *filterSet) {
    RakNet::OP_DELETE(filterSet, _FILE_AND_LINE_);
 }
+
 FilterSet *MessageFilter::GetFilterSetByID(int filterSetID) {
    RakAssert(filterSetID >= 0);
    bool objectExists;
@@ -219,6 +233,7 @@ FilterSet *MessageFilter::GetFilterSetByID(int filterSetID) {
       return newFilterSet;
    }
 }
+
 void MessageFilter::OnInvalidMessage(FilterSet *filterSet, AddressOrGUID systemAddress,
                                      unsigned char messageID) {
    if (filterSet->invalidMessageCallback)
@@ -237,6 +252,7 @@ void MessageFilter::OnInvalidMessage(FilterSet *filterSet, AddressOrGUID systemA
 #endif
    }
 }
+
 void MessageFilter::Update(void) {
    // Update all timers for all systems.  If those systems' filter sets are expired, take the
    // appropriate action.
@@ -274,6 +290,7 @@ void MessageFilter::Update(void) {
       whenLastTimeoutCheck = curTime + 1000;
    }
 }
+
 void MessageFilter::OnNewConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                     bool isIncoming) {
    (void)systemAddress;
@@ -288,6 +305,7 @@ void MessageFilter::OnNewConnection(const SystemAddress &systemAddress, RakNetGU
    if (autoAddNewConnectionsToFilter >= 0 && systemList.HasData(aog) == false)
       SetSystemFilterSet(aog, autoAddNewConnectionsToFilter);
 }
+
 void MessageFilter::OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                        PI2_LostConnectionReason lostConnectionReason) {
    (void)rakNetGUID;
@@ -300,6 +318,7 @@ void MessageFilter::OnClosedConnection(const SystemAddress &systemAddress, RakNe
    // Lost system, remove from the list
    systemList.Remove(aog, _FILE_AND_LINE_);
 }
+
 PluginReceiveResult MessageFilter::OnReceive(Packet *packet) {
    DataStructures::HashIndex index;
    unsigned char messageId;

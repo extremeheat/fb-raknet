@@ -31,6 +31,7 @@ void StringCompressor::AddReference(void) {
       instance = RakNet::OP_NEW<StringCompressor>(_FILE_AND_LINE_);
    }
 }
+
 void StringCompressor::RemoveReference(void) {
    RakAssert(referenceCount > 0);
 
@@ -72,6 +73,7 @@ StringCompressor::StringCompressor() {
 
    huffmanEncodingTrees.Set(0, huffmanEncodingTree);
 }
+
 void StringCompressor::GenerateTreeFromStrings(unsigned char *input, unsigned inputLength,
                                                uint8_t languageId) {
    HuffmanEncodingTree *huffmanEncodingTree;
@@ -165,6 +167,7 @@ void StringCompressor::EncodeString(const CString &input, int maxCharsToWrite,
    LPTSTR p = input;
    EncodeString(p, maxCharsToWrite * sizeof(TCHAR), output, languageID);
 }
+
 bool StringCompressor::DecodeString(CString &output, int maxCharsToWrite, RakNet::BitStream *input,
                                     uint8_t languageId) {
    LPSTR p = output.GetBuffer(maxCharsToWrite * sizeof(TCHAR));
@@ -177,6 +180,7 @@ void StringCompressor::EncodeString(const std::string &input, int maxCharsToWrit
                                     RakNet::BitStream *output, uint8_t languageId) {
    EncodeString(input.c_str(), maxCharsToWrite, output, languageId);
 }
+
 bool StringCompressor::DecodeString(std::string *output, int maxCharsToWrite,
                                     RakNet::BitStream *input, uint8_t languageId) {
    if (maxCharsToWrite <= 0) {
@@ -208,6 +212,7 @@ void StringCompressor::EncodeString(const RakString *input, int maxCharsToWrite,
                                     RakNet::BitStream *output, uint8_t languageId) {
    EncodeString(input->C_String(), maxCharsToWrite, output, languageId);
 }
+
 bool StringCompressor::DecodeString(RakString *output, int maxCharsToWrite,
                                     RakNet::BitStream *input, uint8_t languageId) {
    if (maxCharsToWrite <= 0) {

@@ -39,10 +39,12 @@ NatPunchthroughClient::NatPunchthroughClient() {
    portStride = 0;
    hasPortStride = UNKNOWN_PORT_STRIDE;
 }
+
 NatPunchthroughClient::~NatPunchthroughClient() {
    rakPeerInterface = 0;
    Clear();
 }
+
 void NatPunchthroughClient::FindRouterPortStride(const SystemAddress &facilitator) {
    ConnectionState cs = rakPeerInterface->GetConnectionState(facilitator);
    if (cs != IS_CONNECTED) return;
@@ -60,6 +62,7 @@ void NatPunchthroughClient::FindRouterPortStride(const SystemAddress &facilitato
    outgoingBs.Write((MessageID)ID_NAT_REQUEST_BOUND_ADDRESSES);
    rakPeerInterface->Send(&outgoingBs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, facilitator, false);
 }
+
 bool NatPunchthroughClient::OpenNAT(RakNetGUID destination, const SystemAddress &facilitator) {
    ConnectionState cs = rakPeerInterface->GetConnectionState(facilitator);
    if (cs != IS_CONNECTED) return false;
@@ -99,6 +102,7 @@ SystemAddress &facilitator)
 void NatPunchthroughClient::SetDebugInterface(NatPunchthroughDebugInterface *i) {
    natPunchthroughDebugInterface = i;
 }
+
 void NatPunchthroughClient::Update(void) {
    RakNet::Time time = RakNet::GetTime();
 
@@ -283,6 +287,7 @@ void NatPunchthroughClient::Update(void) {
    }
    */
 }
+
 void NatPunchthroughClient::PushFailure(void) {
    Packet *p = AllocatePacketUnified(sizeof(MessageID) + sizeof(unsigned char));
    p->data[0] = ID_NAT_PUNCHTHROUGH_FAILED;
@@ -296,6 +301,7 @@ void NatPunchthroughClient::PushFailure(void) {
    p->wasGeneratedLocally = true;
    rakPeerInterface->PushBackPacket(p, true);
 }
+
 void NatPunchthroughClient::OnPunchthroughFailure(void) {
    if (pc.retryOnFailure == false) {
       if (natPunchthroughDebugInterface) {
@@ -377,6 +383,7 @@ void NatPunchthroughClient::OnPunchthroughFailure(void) {
    // faciltiator
    if (sp.weAreSender) SendPunchthrough(sp.targetGuid, sp.facilitator);
 }
+
 PluginReceiveResult NatPunchthroughClient::OnReceive(Packet *packet) {
    switch (packet->data[0]) {
       case ID_NAT_GET_MOST_RECENT_PORT: {
@@ -721,6 +728,7 @@ void NatPunchthroughClient::OnConnectAtTime(Packet *packet) {
    bs.Read(sp.targetGuid);
    bs.Read(sp.weAreSender);
 }
+
 void NatPunchthroughClient::SendTTL(const SystemAddress &sa) {
    if (sa == UNASSIGNED_SYSTEM_ADDRESS) return;
    if (sa.GetPort() == 0) return;
@@ -764,6 +772,7 @@ const char *TestModeToString(NatPunchthroughClient::SendPing::TestMode tm) {
    }
    return "";
 }
+
 void NatPunchthroughClient::SendOutOfBand(SystemAddress sa, MessageID oobId) {
    if (sa == UNASSIGNED_SYSTEM_ADDRESS) return;
    if (sa.GetPort() == 0) return;
@@ -798,6 +807,7 @@ void NatPunchthroughClient::SendOutOfBand(SystemAddress sa, MessageID oobId) {
              serverTime, TestModeToString(sp.testMode), guidString, ipAddressString));
    }
 }
+
 void NatPunchthroughClient::OnNewConnection(const SystemAddress &systemAddress,
                                             RakNetGUID rakNetGUID, bool isIncoming) {
    (void)rakNetGUID;
@@ -872,6 +882,7 @@ void NatPunchthroughClient::OnClosedConnection(const SystemAddress &systemAddres
    }
    */
 }
+
 void NatPunchthroughClient::GetUPNPPortMappings(char *externalPort, char *internalPort,
                                                 const SystemAddress &natPunchthroughServerAddress) {
    DataStructures::List<RakNet::RakNetSocket2 *> sockets;
@@ -882,6 +893,7 @@ void NatPunchthroughClient::GetUPNPPortMappings(char *externalPort, char *intern
           rakPeerInterface->GetExternalID(natPunchthroughServerAddress).GetPort();
    Itoa(mostRecentExternalPort, externalPort, 10);
 }
+
 void NatPunchthroughClient::OnFailureNotification(Packet *packet) {
    RakNet::BitStream incomingBs(packet->data, packet->length, false);
    incomingBs.IgnoreBytes(sizeof(MessageID));
@@ -905,6 +917,7 @@ void NatPunchthroughClient::OnFailureNotification(Packet *packet) {
    }
    */
 }
+
 void NatPunchthroughClient::OnGetMostRecentPort(Packet *packet) {
    RakNet::BitStream incomingBs(packet->data, packet->length, false);
    incomingBs.IgnoreBytes(sizeof(MessageID));
@@ -955,12 +968,14 @@ void NatPunchthroughClient::QueueOpenNAT(RakNetGUID destination, const SystemAdd
    daf.facilitator = facilitator;
    queuedOpenNat.Push(daf, _FILE_AND_LINE_);
 }
+
 void NatPunchthroughClient::SendQueuedOpenNAT(void) {
    while (queuedOpenNat.IsEmpty() == false) {
       DSTAndFac daf = queuedOpenNat.Pop();
       SendPunchthrough(daf.destination, daf.facilitator);
    }
 }
+
 void NatPunchthroughClient::SendPunchthrough(RakNetGUID destination,
                                              const SystemAddress &facilitator) {
    RakNet::BitStream outgoingBs;
@@ -977,6 +992,7 @@ void NatPunchthroughClient::SendPunchthrough(RakNetGUID destination,
           RakNet::RakString("Starting ID_NAT_PUNCHTHROUGH_REQUEST to guid %s.", guidString));
    }
 }
+
 void NatPunchthroughClient::OnAttach(void) { Clear(); }
 void NatPunchthroughClient::OnDetach(void) { Clear(); }
 void NatPunchthroughClient::OnRakPeerShutdown(void) { Clear(); }
@@ -996,6 +1012,7 @@ void NatPunchthroughClient::Clear(void) {
    groupPunchRequests.Clear(true, _FILE_AND_LINE_);
    */
 }
+
 PunchthroughConfiguration *NatPunchthroughClient::GetPunchthroughConfiguration(void) { return &pc; }
 void NatPunchthroughClient::OnReadyForNextPunchthrough(void) {
    if (rakPeerInterface == 0) return;
@@ -1020,6 +1037,7 @@ void NatPunchthroughClient::PushSuccess(void) {
    p->wasGeneratedLocally = true;
    rakPeerInterface->PushBackPacket(p, true);
 }
+
 bool NatPunchthroughClient::RemoveFromFailureQueue(void) {
    unsigned int i;
    for (i = 0; i < failedAttemptList.Size(); i++) {

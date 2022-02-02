@@ -45,6 +45,7 @@ int TimeAndValueQueueCompDesc(StatisticsHistory::TimeAndValueQueue *const &key,
    if (key->key < data->key) return 1;
    return 0;
 }
+
 StatisticsHistory::TrackedObjectData::TrackedObjectData() {}
 StatisticsHistory::TrackedObjectData::TrackedObjectData(uint64_t _objectId, int _objectType,
                                                         void *_userData) {
@@ -52,11 +53,13 @@ StatisticsHistory::TrackedObjectData::TrackedObjectData(uint64_t _objectId, int 
    objectType = _objectType;
    userData = _userData;
 }
+
 StatisticsHistory::StatisticsHistory() { timeToTrack = 30000; }
 StatisticsHistory::~StatisticsHistory() { Clear(); }
 void StatisticsHistory::SetDefaultTimeToTrack(Time defaultTimeToTrack) {
    timeToTrack = defaultTimeToTrack;
 }
+
 Time StatisticsHistory::GetDefaultTimeToTrack(void) const { return timeToTrack; }
 bool StatisticsHistory::AddObject(TrackedObjectData tod) {
    bool objectExists;
@@ -67,6 +70,7 @@ bool StatisticsHistory::AddObject(TrackedObjectData tod) {
    objects.InsertAtIndex(to, idx, _FILE_AND_LINE_);
    return true;
 }
+
 bool StatisticsHistory::RemoveObject(uint64_t objectId, void **userData) {
    unsigned int idx = GetObjectIndex(objectId);
    if (idx == (unsigned int)-1) return false;
@@ -74,22 +78,26 @@ bool StatisticsHistory::RemoveObject(uint64_t objectId, void **userData) {
    RemoveObjectAtIndex(idx);
    return true;
 }
+
 void StatisticsHistory::RemoveObjectAtIndex(unsigned int index) {
    TrackedObject *to = objects[index];
    objects.RemoveAtIndex(index);
    RakNet::OP_DELETE(to, _FILE_AND_LINE_);
 }
+
 void StatisticsHistory::Clear(void) {
    for (unsigned int idx = 0; idx < objects.Size(); idx++) {
       RakNet::OP_DELETE(objects[idx], _FILE_AND_LINE_);
    }
    objects.Clear(false, _FILE_AND_LINE_);
 }
+
 unsigned int StatisticsHistory::GetObjectCount(void) const { return objects.Size(); }
 StatisticsHistory::TrackedObjectData *StatisticsHistory::GetObjectAtIndex(
     unsigned int index) const {
    return &objects[index]->trackedObjectData;
 }
+
 bool StatisticsHistory::AddValueByObjectID(uint64_t objectId, RakString key, SHValueType val,
                                            Time curTime, bool combineEqualTimes) {
    unsigned int idx = GetObjectIndex(objectId);
@@ -97,6 +105,7 @@ bool StatisticsHistory::AddValueByObjectID(uint64_t objectId, RakString key, SHV
    AddValueByIndex(idx, key, val, curTime, combineEqualTimes);
    return true;
 }
+
 void StatisticsHistory::AddValueByIndex(unsigned int index, RakString key, SHValueType val,
                                         Time curTime, bool combineEqualTimes) {
    TimeAndValueQueue *queue;
@@ -135,6 +144,7 @@ void StatisticsHistory::AddValueByIndex(unsigned int index, RakString key, SHVal
    if (queue->longTermLowest > tav.val) queue->longTermLowest = tav.val;
    if (queue->longTermHighest < tav.val) queue->longTermHighest = tav.val;
 }
+
 StatisticsHistory::SHErrorCode StatisticsHistory::GetHistoryForKey(
     uint64_t objectId, RakString key, StatisticsHistory::TimeAndValueQueue **values,
     Time curTime) const {
@@ -149,6 +159,7 @@ StatisticsHistory::SHErrorCode StatisticsHistory::GetHistoryForKey(
    (*values)->CullExpiredValues(curTime);
    return SH_OK;
 }
+
 bool StatisticsHistory::GetHistorySorted(
     uint64_t objectId, SHSortOperation sortType,
     DataStructures::List<StatisticsHistory::TimeAndValueQueue *> &values) const {
@@ -211,6 +222,7 @@ bool StatisticsHistory::GetHistorySorted(
       values.Push(sortedQueues[i], _FILE_AND_LINE_);
    return true;
 }
+
 void StatisticsHistory::MergeAllObjectsOnKey(RakString key, TimeAndValueQueue *tavqOutput,
                                              SHDataCategory dataCategory) const {
    tavqOutput->Clear();
@@ -229,6 +241,7 @@ void StatisticsHistory::MergeAllObjectsOnKey(RakString key, TimeAndValueQueue *t
       }
    }
 }
+
 void StatisticsHistory::GetUniqueKeyList(DataStructures::List<RakString> &keys) {
    keys.Clear(true, _FILE_AND_LINE_);
 
@@ -250,16 +263,19 @@ void StatisticsHistory::GetUniqueKeyList(DataStructures::List<RakString> &keys) 
       }
    }
 }
+
 StatisticsHistory::TimeAndValueQueue::TimeAndValueQueue() { Clear(); }
 StatisticsHistory::TimeAndValueQueue::~TimeAndValueQueue() {}
 void StatisticsHistory::TimeAndValueQueue::SetTimeToTrackValues(Time t) { timeToTrackValues = t; }
 Time StatisticsHistory::TimeAndValueQueue::GetTimeToTrackValues(void) const {
    return timeToTrackValues;
 }
+
 SHValueType StatisticsHistory::TimeAndValueQueue::GetRecentSum(void) const { return recentSum; }
 SHValueType StatisticsHistory::TimeAndValueQueue::GetRecentSumOfSquares(void) const {
    return recentSumOfSquares;
 }
+
 SHValueType StatisticsHistory::TimeAndValueQueue::GetLongTermSum(void) const { return longTermSum; }
 SHValueType StatisticsHistory::TimeAndValueQueue::GetRecentAverage(void) const {
    if (values.Size() > 0)
@@ -267,6 +283,7 @@ SHValueType StatisticsHistory::TimeAndValueQueue::GetRecentAverage(void) const {
    else
       return 0;
 }
+
 SHValueType StatisticsHistory::TimeAndValueQueue::GetRecentLowest(void) const {
    SHValueType out = SH_TYPE_MAX;
    for (unsigned int idx = 0; idx < values.Size(); idx++) {
@@ -274,6 +291,7 @@ SHValueType StatisticsHistory::TimeAndValueQueue::GetRecentLowest(void) const {
    }
    return out;
 }
+
 SHValueType StatisticsHistory::TimeAndValueQueue::GetRecentHighest(void) const {
    SHValueType out = -SH_TYPE_MAX;
    for (unsigned int idx = 0; idx < values.Size(); idx++) {
@@ -281,6 +299,7 @@ SHValueType StatisticsHistory::TimeAndValueQueue::GetRecentHighest(void) const {
    }
    return out;
 }
+
 SHValueType StatisticsHistory::TimeAndValueQueue::GetRecentStandardDeviation(void) const {
    if (values.Size() == 0) return 0;
 
@@ -289,20 +308,25 @@ SHValueType StatisticsHistory::TimeAndValueQueue::GetRecentStandardDeviation(voi
    SHValueType meanOfSquares = GetRecentSumOfSquares() / (SHValueType)values.Size();
    return meanOfSquares - squareOfMean;
 }
+
 SHValueType StatisticsHistory::TimeAndValueQueue::GetLongTermAverage(void) const {
    if (longTermCount == 0) return 0;
    return longTermSum / longTermCount;
 }
+
 SHValueType StatisticsHistory::TimeAndValueQueue::GetLongTermLowest(void) const {
    return longTermLowest;
 }
+
 SHValueType StatisticsHistory::TimeAndValueQueue::GetLongTermHighest(void) const {
    return longTermHighest;
 }
+
 Time StatisticsHistory::TimeAndValueQueue::GetTimeRange(void) const {
    if (values.Size() < 2) return 0;
    return values[values.Size() - 1].time - values[0].time;
 }
+
 SHValueType StatisticsHistory::TimeAndValueQueue::GetSumSinceTime(Time t) const {
    SHValueType sum = 0;
    for (int i = values.Size(); i > 0; --i) {
@@ -310,6 +334,7 @@ SHValueType StatisticsHistory::TimeAndValueQueue::GetSumSinceTime(Time t) const 
    }
    return sum;
 }
+
 void StatisticsHistory::TimeAndValueQueue::MergeSets(const TimeAndValueQueue *lhs,
                                                      SHDataCategory lhsDataCategory,
                                                      const TimeAndValueQueue *rhs,
@@ -463,6 +488,7 @@ void StatisticsHistory::TimeAndValueQueue::MergeSets(const TimeAndValueQueue *lh
 
    output->values = valuesOutput;
 }
+
 void StatisticsHistory::TimeAndValueQueue::ResizeSampleSet(
     int maxSamples, DataStructures::Queue<StatisticsHistory::TimeAndValue> &histogram,
     SHDataCategory dataCategory, Time timeClipStart, Time timeClipEnd) {
@@ -569,6 +595,7 @@ void StatisticsHistory::TimeAndValueQueue::ResizeSampleSet(
       }
    }
 }
+
 void StatisticsHistory::TimeAndValueQueue::CullExpiredValues(Time curTime) {
    while (values.Size()) {
       StatisticsHistory::TimeAndValue tav = values.Peek();
@@ -581,6 +608,7 @@ void StatisticsHistory::TimeAndValueQueue::CullExpiredValues(Time curTime) {
       }
    }
 }
+
 SHValueType StatisticsHistory::TimeAndValueQueue::Interpolate(StatisticsHistory::TimeAndValue t1,
                                                               StatisticsHistory::TimeAndValue t2,
                                                               Time time) {
@@ -596,6 +624,7 @@ SHValueType StatisticsHistory::TimeAndValueQueue::Interpolate(StatisticsHistory:
    // 		return t2.val + slope * (SHValueType) (time - t2.time);
    // 	}
 }
+
 void StatisticsHistory::TimeAndValueQueue::Clear(void) {
    recentSum = 0;
    recentSumOfSquares = 0;
@@ -605,6 +634,7 @@ void StatisticsHistory::TimeAndValueQueue::Clear(void) {
    longTermHighest = -SH_TYPE_MAX;
    values.Clear(_FILE_AND_LINE_);
 }
+
 StatisticsHistory::TimeAndValueQueue &StatisticsHistory::TimeAndValueQueue::operator=(
     const TimeAndValueQueue &input) {
    values = input.values;
@@ -618,6 +648,7 @@ StatisticsHistory::TimeAndValueQueue &StatisticsHistory::TimeAndValueQueue::oper
    longTermHighest = input.longTermHighest;
    return *this;
 }
+
 StatisticsHistory::TrackedObject::TrackedObject() {}
 StatisticsHistory::TrackedObject::~TrackedObject() {
    DataStructures::List<StatisticsHistory::TimeAndValueQueue *> itemList;
@@ -625,17 +656,20 @@ StatisticsHistory::TrackedObject::~TrackedObject() {
    for (unsigned int idx = 0; idx < itemList.Size(); idx++)
       RakNet::OP_DELETE(itemList[idx], _FILE_AND_LINE_);
 }
+
 unsigned int StatisticsHistory::GetObjectIndex(uint64_t objectId) const {
    bool objectExists;
    unsigned int idx = objects.GetIndexFromKey(objectId, &objectExists);
    if (objectExists) return idx;
    return (unsigned int)-1;
 }
+
 StatisticsHistoryPlugin::StatisticsHistoryPlugin() {
    addNewConnections = true;
    removeLostConnections = true;
    newConnectionsObjectType = 0;
 }
+
 StatisticsHistoryPlugin::~StatisticsHistoryPlugin() {}
 void StatisticsHistoryPlugin::SetTrackConnections(bool _addNewConnections,
                                                   int _newConnectionsObjectType,
@@ -644,6 +678,7 @@ void StatisticsHistoryPlugin::SetTrackConnections(bool _addNewConnections,
    removeLostConnections = _removeLostConnections;
    newConnectionsObjectType = _newConnectionsObjectType;
 }
+
 void StatisticsHistoryPlugin::Update(void) {
    DataStructures::List<SystemAddress> addresses;
    DataStructures::List<RakNetGUID> guids;
@@ -710,6 +745,7 @@ SystemAddress remoteSystemAddress)
 {
         // Would have to use GetGuidFromSystemAddress for every send
 }
+
 void StatisticsHistoryPlugin::OnDirectSocketReceive(const char *data, const BitSize_t bitsUsed,
 SystemAddress remoteSystemAddress)
 {
@@ -725,6 +761,7 @@ void StatisticsHistoryPlugin::OnClosedConnection(const SystemAddress &systemAddr
       statistics.RemoveObject(rakNetGUID.g, 0);
    }
 }
+
 void StatisticsHistoryPlugin::OnNewConnection(const SystemAddress &systemAddress,
                                               RakNetGUID rakNetGUID, bool isIncoming) {
    (void)systemAddress;

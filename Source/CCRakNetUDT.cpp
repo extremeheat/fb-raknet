@@ -188,6 +188,7 @@ int CCRakNetUDT::GetTransmissionBandwidth(CCTimeType curTime, CCTimeType timeSin
    if (bytesCanSendThisTick > 0) return bytesCanSendThisTick;
    return 0;
 }
+
 uint64_t CCRakNetUDT::GetBytesPerSecondLimitByCongestionControl(void) const {
    if (isInSlowStart) return 0;
 #if CC_TIME_TYPE_BYTES == 4
@@ -664,13 +665,16 @@ void CCRakNetUDT::PrintLowBandwidthWarning(void) {
    printf("---------------\n");
    */
 }
+
 BytesPerMicrosecond CCRakNetUDT::GetLocalReceiveRate(CCTimeType currentTime) const {
    return ReceiverCalculateDataArrivalRate(currentTime);
 }
+
 double CCRakNetUDT::GetRTT(void) const {
    if (RTT == UNSET_TIME_US) return 0.0;
    return RTT;
 }
+
 void CCRakNetUDT::CapMinSnd(const char *file, int line) {
    (void)file;
    (void)line;
@@ -683,6 +687,7 @@ void CCRakNetUDT::CapMinSnd(const char *file, int line) {
           file, line);
    }
 }
+
 void CCRakNetUDT::IncreaseTimeBetweenSends(void) {
    // In order to converge, bigger numbers have to increase slower and decrease faster
    // SND==500 then increment is .02
@@ -701,6 +706,7 @@ void CCRakNetUDT::IncreaseTimeBetweenSends(void) {
    // SND=500 then slow increase, fast decrease
    CapMinSnd(__FILE__, __LINE__);
 }
+
 void CCRakNetUDT::DecreaseTimeBetweenSends(void) {
    double increment;
    increment = .01 * ((SND + 1.0) * (SND + 1.0)) / (501.0 * 501.0);

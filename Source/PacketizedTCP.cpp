@@ -53,6 +53,7 @@ void PacketizedTCP::Send(const char *data, unsigned length, const SystemAddress 
    lengthsArray[1] = length;
    TCPInterface::SendList(dataArray, lengthsArray, 2, systemAddress, broadcast);
 }
+
 bool PacketizedTCP::SendList(const char **data, const unsigned int *lengths,
                              const int numParameters, const SystemAddress &systemAddress,
                              bool broadcast) {
@@ -86,6 +87,7 @@ bool PacketizedTCP::SendList(const char **data, const unsigned int *lengths,
    return TCPInterface::SendList(dataArray, lengthsArray, numParameters + 1, systemAddress,
                                  broadcast);
 }
+
 void PacketizedTCP::PushNotificationsToQueues(void) {
    SystemAddress sa;
    sa = TCPInterface::HasNewIncomingConnection();
@@ -111,6 +113,7 @@ void PacketizedTCP::PushNotificationsToQueues(void) {
       AddToConnectionList(sa);
    }
 }
+
 Packet *PacketizedTCP::Receive(void) {
    PushNotificationsToQueues();
 
@@ -232,6 +235,7 @@ Packet *PacketizedTCP::Receive(void) {
 
    return ReturnOutgoingPacket();
 }
+
 Packet *PacketizedTCP::ReturnOutgoingPacket(void) {
    Packet *outgoingPacket = 0;
    unsigned int i;
@@ -253,10 +257,12 @@ Packet *PacketizedTCP::ReturnOutgoingPacket(void) {
 
    return outgoingPacket;
 }
+
 void PacketizedTCP::CloseConnection(SystemAddress systemAddress) {
    RemoveFromConnectionList(systemAddress);
    TCPInterface::CloseConnection(systemAddress);
 }
+
 void PacketizedTCP::RemoveFromConnectionList(const SystemAddress &sa) {
    if (sa == UNASSIGNED_SYSTEM_ADDRESS) return;
    if (connections.Has(sa)) {
@@ -267,33 +273,39 @@ void PacketizedTCP::RemoveFromConnectionList(const SystemAddress &sa) {
       }
    }
 }
+
 void PacketizedTCP::AddToConnectionList(const SystemAddress &sa) {
    if (sa == UNASSIGNED_SYSTEM_ADDRESS) return;
    connections.SetNew(sa, RakNet::OP_NEW<DataStructures::ByteQueue>(_FILE_AND_LINE_));
 }
+
 void PacketizedTCP::ClearAllConnections(void) {
    unsigned int i;
    for (i = 0; i < connections.Size(); i++) RakNet::OP_DELETE(connections[i], _FILE_AND_LINE_);
    connections.Clear();
 }
+
 SystemAddress PacketizedTCP::HasCompletedConnectionAttempt(void) {
    PushNotificationsToQueues();
 
    if (_completedConnectionAttempts.IsEmpty() == false) return _completedConnectionAttempts.Pop();
    return UNASSIGNED_SYSTEM_ADDRESS;
 }
+
 SystemAddress PacketizedTCP::HasFailedConnectionAttempt(void) {
    PushNotificationsToQueues();
 
    if (_failedConnectionAttempts.IsEmpty() == false) return _failedConnectionAttempts.Pop();
    return UNASSIGNED_SYSTEM_ADDRESS;
 }
+
 SystemAddress PacketizedTCP::HasNewIncomingConnection(void) {
    PushNotificationsToQueues();
 
    if (_newIncomingConnections.IsEmpty() == false) return _newIncomingConnections.Pop();
    return UNASSIGNED_SYSTEM_ADDRESS;
 }
+
 SystemAddress PacketizedTCP::HasLostConnection(void) {
    PushNotificationsToQueues();
 

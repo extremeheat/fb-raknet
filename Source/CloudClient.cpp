@@ -25,11 +25,13 @@ CloudClient::CloudClient() {
    callback = 0;
    allocator = &unsetDefaultAllocator;
 }
+
 CloudClient::~CloudClient() {}
 void CloudClient::SetDefaultCallbacks(CloudAllocator *_allocator, CloudClientCallback *_callback) {
    callback = _callback;
    allocator = _allocator;
 }
+
 void CloudClient::Post(CloudKey *cloudKey, const unsigned char *data, uint32_t dataLengthBytes,
                        RakNetGUID systemIdentifier) {
    RakAssert(cloudKey);
@@ -42,6 +44,7 @@ void CloudClient::Post(CloudKey *cloudKey, const unsigned char *data, uint32_t d
    if (dataLengthBytes > 0) bsOut.WriteAlignedBytes((const unsigned char *)data, dataLengthBytes);
    SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, systemIdentifier, false);
 }
+
 void CloudClient::Release(DataStructures::List<CloudKey> &keys, RakNetGUID systemIdentifier) {
    RakNet::BitStream bsOut;
    bsOut.Write((MessageID)ID_CLOUD_RELEASE_REQUEST);
@@ -52,6 +55,7 @@ void CloudClient::Release(DataStructures::List<CloudKey> &keys, RakNetGUID syste
    }
    SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, systemIdentifier, false);
 }
+
 bool CloudClient::Get(CloudQuery *keyQuery, RakNetGUID systemIdentifier) {
    RakNet::BitStream bsOut;
    bsOut.Write((MessageID)ID_CLOUD_GET_REQUEST);
@@ -60,6 +64,7 @@ bool CloudClient::Get(CloudQuery *keyQuery, RakNetGUID systemIdentifier) {
    SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, systemIdentifier, false);
    return true;
 }
+
 bool CloudClient::Get(CloudQuery *keyQuery, DataStructures::List<RakNetGUID> &specificSystems,
                       RakNetGUID systemIdentifier) {
    RakNet::BitStream bsOut;
@@ -73,6 +78,7 @@ bool CloudClient::Get(CloudQuery *keyQuery, DataStructures::List<RakNetGUID> &sp
    SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, systemIdentifier, false);
    return true;
 }
+
 bool CloudClient::Get(CloudQuery *keyQuery, DataStructures::List<CloudQueryRow *> &specificSystems,
                       RakNetGUID systemIdentifier) {
    RakNet::BitStream bsOut;
@@ -92,6 +98,7 @@ bool CloudClient::Get(CloudQuery *keyQuery, DataStructures::List<CloudQueryRow *
    SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, systemIdentifier, false);
    return true;
 }
+
 void CloudClient::Unsubscribe(DataStructures::List<CloudKey> &keys, RakNetGUID systemIdentifier) {
    RakNet::BitStream bsOut;
    bsOut.Write((MessageID)ID_CLOUD_UNSUBSCRIBE_REQUEST);
@@ -103,6 +110,7 @@ void CloudClient::Unsubscribe(DataStructures::List<CloudKey> &keys, RakNetGUID s
    bsOut.WriteCasted<uint16_t>(0);
    SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, systemIdentifier, false);
 }
+
 void CloudClient::Unsubscribe(DataStructures::List<CloudKey> &keys,
                               DataStructures::List<RakNetGUID> &specificSystems,
                               RakNetGUID systemIdentifier) {
@@ -120,6 +128,7 @@ void CloudClient::Unsubscribe(DataStructures::List<CloudKey> &keys,
    }
    SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, systemIdentifier, false);
 }
+
 void CloudClient::Unsubscribe(DataStructures::List<CloudKey> &keys,
                               DataStructures::List<CloudQueryRow *> &specificSystems,
                               RakNetGUID systemIdentifier) {
@@ -143,11 +152,13 @@ void CloudClient::Unsubscribe(DataStructures::List<CloudKey> &keys,
    }
    SendUnified(&bsOut, HIGH_PRIORITY, RELIABLE_ORDERED, 0, systemIdentifier, false);
 }
+
 PluginReceiveResult CloudClient::OnReceive(Packet *packet) {
    (void)packet;
 
    return RR_CONTINUE_PROCESSING;
 }
+
 void CloudClient::OnGetReponse(Packet *packet, CloudClientCallback *_callback,
                                CloudAllocator *_allocator) {
    if (_callback == 0) _callback = callback;
@@ -168,6 +179,7 @@ void CloudClient::OnGetReponse(Packet *packet, CloudClientCallback *_callback,
       }
    }
 }
+
 void CloudClient::OnGetReponse(CloudQueryResult *cloudQueryResult, Packet *packet,
                                CloudAllocator *_allocator) {
    if (_allocator == 0) _allocator = allocator;
@@ -176,6 +188,7 @@ void CloudClient::OnGetReponse(CloudQueryResult *cloudQueryResult, Packet *packe
    bsIn.IgnoreBytes(sizeof(MessageID));
    cloudQueryResult->Serialize(false, &bsIn, _allocator);
 }
+
 void CloudClient::OnSubscriptionNotification(Packet *packet, CloudClientCallback *_callback,
                                              CloudAllocator *_allocator) {
    if (_callback == 0) _callback = callback;
@@ -194,6 +207,7 @@ void CloudClient::OnSubscriptionNotification(Packet *packet, CloudClientCallback
       _allocator->DeallocateRowData(row.data);
    }
 }
+
 void CloudClient::OnSubscriptionNotification(bool *wasUpdated, CloudQueryRow *row, Packet *packet,
                                              CloudAllocator *_allocator) {
    if (_allocator == 0) _allocator = allocator;
@@ -205,6 +219,7 @@ void CloudClient::OnSubscriptionNotification(bool *wasUpdated, CloudQueryRow *ro
    *wasUpdated = b;
    row->Serialize(false, &bsIn, _allocator);
 }
+
 void CloudClient::DeallocateWithDefaultAllocator(CloudQueryResult *cloudQueryResult) {
    unsigned int i;
    for (i = 0; i < cloudQueryResult->rowsReturned.Size(); i++) {
@@ -216,6 +231,7 @@ void CloudClient::DeallocateWithDefaultAllocator(CloudQueryResult *cloudQueryRes
    cloudQueryResult->resultKeyIndices.Clear(false, _FILE_AND_LINE_);
    cloudQueryResult->cloudQuery.keys.Clear(false, _FILE_AND_LINE_);
 }
+
 void CloudClient::DeallocateWithDefaultAllocator(CloudQueryRow *row) {
    allocator->DeallocateRowData(row->data);
 }

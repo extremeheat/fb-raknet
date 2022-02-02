@@ -48,6 +48,7 @@ void WSAStartupSingleton::AddRef(void) {
 
 #endif
 }
+
 void WSAStartupSingleton::Deref(void) {
 #if defined(_WIN32) && !defined(WINDOWS_STORE_RT)
    if (refCount == 0) return;

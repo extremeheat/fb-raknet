@@ -80,6 +80,7 @@ bool HTTPConnection2::TransmitRequest(const char *stringToTransmit, const char *
    }
    return true;
 }
+
 bool HTTPConnection2::GetResponse(RakString &stringTransmitted, RakString &hostTransmitted,
                                   RakString &responseReceived, SystemAddress &hostReceived,
                                   int &contentOffset) {
@@ -87,6 +88,7 @@ bool HTTPConnection2::GetResponse(RakString &stringTransmitted, RakString &hostT
    return GetResponse(stringTransmitted, hostTransmitted, responseReceived, hostReceived,
                       contentOffset, &userData);
 }
+
 bool HTTPConnection2::GetResponse(RakString &stringTransmitted, RakString &hostTransmitted,
                                   RakString &responseReceived, SystemAddress &hostReceived,
                                   int &contentOffset, void **userData) {
@@ -110,9 +112,11 @@ bool HTTPConnection2::GetResponse(RakString &stringTransmitted, RakString &hostT
    }
    return false;
 }
+
 bool HTTPConnection2::IsBusy(void) const {
    return pendingRequests.Size() > 0 || sentRequests.Size() > 0;
 }
+
 bool HTTPConnection2::HasResponse(void) const { return completedRequests.Size() > 0; }
 int ReadChunkSize(char *txtStart, char **txtEnd) {
    // 	char lengthStr[32];
@@ -121,6 +125,7 @@ int ReadChunkSize(char *txtStart, char **txtEnd) {
    return strtoul(txtStart, txtEnd, 16);
    // return atoi(lengthStr);
 }
+
 void ReadChunkBlock(size_t &currentChunkSize, size_t &bytesReadSoFar, char *txtIn,
                     RakString &txtOut) {
    size_t bytesToRead;
@@ -148,6 +153,7 @@ void ReadChunkBlock(size_t &currentChunkSize, size_t &bytesReadSoFar, char *txtI
       txtIn = newLine + 2;
    } while (txtIn);
 }
+
 PluginReceiveResult HTTPConnection2::OnReceive(Packet *packet) {
    unsigned int i;
 
@@ -355,6 +361,7 @@ void HTTPConnection2::OnNewConnection(const SystemAddress &systemAddress, RakNet
 
    SendPendingRequestToConnectedSystem(systemAddress);
 }
+
 void HTTPConnection2::SendPendingRequestToConnectedSystem(SystemAddress sa) {
    if (sa == UNASSIGNED_SYSTEM_ADDRESS) return;
 
@@ -416,6 +423,7 @@ void HTTPConnection2::SendPendingRequestToConnectedSystem(SystemAddress sa) {
       }
    }
 }
+
 void HTTPConnection2::RemovePendingRequest(SystemAddress sa) {
    unsigned int i;
    i = 0;
@@ -431,6 +439,7 @@ void HTTPConnection2::RemovePendingRequest(SystemAddress sa) {
 
    pendingRequestsMutex.Unlock();
 }
+
 void HTTPConnection2::SendNextPendingRequest(void) {
    // Send a pending request
    pendingRequestsMutex.Lock();
@@ -463,6 +472,7 @@ void HTTPConnection2::OnFailedConnectionAttempt(
 
    SendNextPendingRequest();
 }
+
 void HTTPConnection2::OnClosedConnection(const SystemAddress &systemAddress, RakNetGUID rakNetGUID,
                                          PI2_LostConnectionReason lostConnectionReason) {
    (void)lostConnectionReason;
@@ -506,6 +516,7 @@ void HTTPConnection2::OnClosedConnection(const SystemAddress &systemAddress, Rak
 
    SendNextPendingRequest();
 }
+
 bool HTTPConnection2::IsConnected(SystemAddress sa) {
    SystemAddress remoteSystems[64];
    unsigned short numberOfSystems = 64;
@@ -517,6 +528,7 @@ bool HTTPConnection2::IsConnected(SystemAddress sa) {
    }
    return false;
 }
+
 void HTTPConnection2::SendRequest(Request *request) {
    tcpInterface->Send(request->stringToTransmit.C_String(),
                       (unsigned int)request->stringToTransmit.GetLength(),

@@ -343,6 +343,7 @@ unsigned short SocketLayer::GetLocalPort(__UDPSOCKET__ s) {
    GetSystemAddress(s, &sa);
    return sa.GetPort();
 }
+
 void SocketLayer::GetSystemAddress_Old(__UDPSOCKET__ s, SystemAddress *systemAddressOut) {
 #if defined(__native_client__)
    *systemAddressOut = UNASSIGNED_SYSTEM_ADDRESS;

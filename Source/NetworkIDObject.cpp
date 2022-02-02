@@ -25,9 +25,11 @@ NetworkIDObject::NetworkIDObject() {
    networkIDManager = 0;
    nextInstanceForNetworkIDManager = 0;
 }
+
 NetworkIDObject::~NetworkIDObject() {
    if (networkIDManager) networkIDManager->StopTrackingNetworkIDObject(this);
 }
+
 void NetworkIDObject::SetNetworkIDManager(NetworkIDManager *manager) {
    if (manager == networkIDManager) return;
 
@@ -46,6 +48,7 @@ void NetworkIDObject::SetNetworkIDManager(NetworkIDManager *manager) {
 
    networkIDManager->TrackNetworkIDObject(this);
 }
+
 NetworkIDManager *NetworkIDObject::GetNetworkIDManager(void) const { return networkIDManager; }
 NetworkID NetworkIDObject::GetNetworkID(void) { return networkID; }
 void NetworkIDObject::SetNetworkID(NetworkID id) {
@@ -62,5 +65,6 @@ void NetworkIDObject::SetNetworkID(NetworkID id) {
 
    if (networkIDManager) networkIDManager->TrackNetworkIDObject(this);
 }
+
 void NetworkIDObject::SetParent(void *_parent) { parent = _parent; }
 void *NetworkIDObject::GetParent(void) const { return parent; }

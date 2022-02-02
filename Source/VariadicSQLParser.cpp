@@ -32,6 +32,7 @@ unsigned int GetTypeMappingIndex(char c) {
       if (typeMappings[i].inputType == c) return i;
    return (unsigned int)-1;
 }
+
 const char *VariadicSQLParser::GetTypeMappingAtIndex(int i) { return typeMappings[i].type; }
 void VariadicSQLParser::GetTypeMappingIndices(const char *format,
                                               DataStructures::List<IndexAndType> &indices) {
@@ -55,6 +56,7 @@ void VariadicSQLParser::GetTypeMappingIndices(const char *format,
       previousCharWasPercentSign = format[i] == '%';
    }
 }
+
 void VariadicSQLParser::ExtractArguments(va_list argptr,
                                          const DataStructures::List<IndexAndType> &indices,
                                          char ***argumentBinary, int **argumentLengths) {
@@ -129,6 +131,7 @@ void VariadicSQLParser::ExtractArguments(va_list argptr,
       }
    }
 }
+
 void VariadicSQLParser::FreeArguments(const DataStructures::List<IndexAndType> &indices,
                                       char **argumentBinary, int *argumentLengths) {
    if (indices.Size() == 0) return;
